@@ -192,7 +192,7 @@ const AddCropForm: React.FC<AddCropFormProps> = ({ farmId, onSuccess, onCancel }
           status: values.status,
           notes: values.notes,
         },
-        view: { crop: selectedCrop ?? null },
+        view: { crop: selectedCrop ?? null, fields: fields.find((f) => f.id === values.fieldId) ?? null },
       });
       if (result.status === 'failed') throw new Error(result.message);
 

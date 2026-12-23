@@ -38,6 +38,7 @@ flowchart LR
 | Layout | `src/components/layout` | Sidebar, top bar, organization switcher, notifications, language switcher |
 | Auth and tenancy | `src/contexts/AuthContext.tsx` | Session, the user's organizations, the selected organization and the user's role in it |
 | Data access | `@tanstack/react-query` + `src/integrations/supabase/client.ts` | Queries call Supabase directly; query keys include the selected farm so switching farms refetches |
+| Money per crop | `src/lib/cropProfit.ts` | An entry can be linked to a planting (`financial_transactions.field_crop_id`); Analytics adds them up per planting, crop or field. Entries without a link belong to the farm as a whole and are listed separately, not spread over the crops |
 | Pure logic | `src/lib` | Unit conversion, yield maths, market price summaries, telemetry shaping, CSV export, date ranges, compliance checks. Covered by Vitest |
 | UI primitives | `src/components/ui` | shadcn/ui components. Treat as vendored code; prefer composing over editing |
 

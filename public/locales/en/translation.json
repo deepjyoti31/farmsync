@@ -659,5 +659,36 @@
             "weather": "Dangerous weather",
             "weather_body": "Frost, extreme heat and heavy rain in the next three days"
         }
+    },
+    "profit": {
+        "tab": "Profit by crop",
+        "title": "Profit by crop",
+        "description": "Income and costs linked to a planting, most profitable first.",
+        "group_by": "Group by",
+        "by_planting": "Planting",
+        "by_crop": "Crop",
+        "by_field": "Field",
+        "income": "Income",
+        "cost": "Costs",
+        "profit": "Profit",
+        "cost_per_hectare": "Cost per hectare",
+        "harvested": "Harvested",
+        "break_even": "Break-even price",
+        "quintals_one": "{{count}} quintal",
+        "quintals_other": "{{count}} quintals",
+        "per_quintal": "{{price}} a quintal",
+        "break_even_note": "The break-even price is what a quintal has to sell for to cover its costs.",
+        "shared": "Not linked to a crop: {{cost}} in costs and {{income}} in income.",
+        "link_more": "Link entries on the Finances page",
+        "empty_title": "No money linked to a crop yet",
+        "empty_body": "Choose the crop when you record a cost or a sale, or set it in the list on the Finances page. This page then shows what each planting earned.",
+        "empty_action": "Go to Finances",
+        "crop": "Crop",
+        "entry": "entry",
+        "whole_farm": "Whole farm",
+        "belongs_to": "For which crop?",
+        "belongs_to_label": "Crop for {{entry}}",
+        "linked": "Entry updated",
+        "link_failed": "Could not update the entry"
     }
 }

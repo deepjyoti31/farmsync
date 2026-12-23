@@ -348,6 +348,21 @@ SET LOCAL request.jwt.claim.sub = 'dddddddd-1111-0000-0000-000000000008';
 SELECT public.refresh_alerts(CURRENT_DATE);
 SELECT pg_temp.expect('a stranger hears nothing about the farm', (SELECT count(*) FROM public.notifications WHERE farm_id = :alert_farm), 0);
 
+-- 6f. Money is linked to plantings of the same farm only -------------------------
+\set hill_field '''abababab-0000-0000-0000-000000000041'''
+\set hill_crop  '''abababab-0000-0000-0000-000000000042'''
+\set seed_cost  '''abababab-0000-0000-0000-000000000043'''
+SET LOCAL request.jwt.claim.sub = 'eeeeeeee-1111-0000-0000-000000000009';
+INSERT INTO public.fields (id, farm_id, name, area, area_unit) VALUES (:hill_field, :alert_farm, 'Terrace', 1, 'acres');
+INSERT INTO public.field_crops (id, field_id, name, planting_date) VALUES (:hill_crop, :hill_field, 'Maize', CURRENT_DATE);
+INSERT INTO public.financial_transactions (id, farm_id, amount, transaction_date, type, field_crop_id) VALUES (:seed_cost, :alert_farm, 900, CURRENT_DATE, 'expense', :hill_crop);
+SELECT pg_temp.expect('a cost is linked to its planting', (SELECT count(*) FROM public.financial_transactions WHERE field_crop_id = :hill_crop), 1);
+SELECT pg_temp.expect_invalid('a cost cannot be linked to a planting of another farm',
+    format('INSERT INTO public.financial_transactions (farm_id, amount, transaction_date, type, field_crop_id) VALUES (%L, 1, CURRENT_DATE, %L, %L)',
+           'abababab-0000-0000-0000-000000000032', 'expense', 'ffffffff-0000-0000-0000-000000000006'));
+DELETE FROM public.field_crops WHERE id = :hill_crop;
+SELECT pg_temp.expect('deleting the planting keeps the cost', (SELECT count(*) FROM public.financial_transactions WHERE id = :seed_cost AND field_crop_id IS NULL), 1);
+
 -- 7. Every public table has RLS enabled and at least one policy -----------------
 RESET ROLE;
 SELECT pg_temp.expect('all public tables have RLS enabled',

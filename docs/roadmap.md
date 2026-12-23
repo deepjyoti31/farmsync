@@ -19,7 +19,6 @@ Recently completed: task manager with repeating tasks, livestock health records 
 1. **Sensor alerts and push messages.** Threshold alerts from sensors (for example soil moisture below 20%), and delivery while the app is closed. Alerts are created today only while someone has the app open.
 2. **Crop photo diagnosis.** Photograph a leaf, get likely pests or diseases and treatment options, and log the treatment as an input.
 3. **Crop rotation planner.** Use each field's planting history to suggest the next crop and flag rotation problems.
-4. **Profit per field and per crop.** Link transactions and harvests to show cost per acre, break-even yield and margin.
 
 ## Later
 

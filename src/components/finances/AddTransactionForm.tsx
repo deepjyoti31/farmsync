@@ -2,6 +2,9 @@
 import { toDateValue } from '@/lib/dateRanges';
 import React, { useState, useEffect } from 'react';
 import { useQuery } from '@tanstack/react-query';
+import { useTranslation } from 'react-i18next';
+import PlantingPicker from '@/components/crops/PlantingPicker';
+import { usePlantings } from '@/hooks/usePlantings';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
@@ -45,6 +48,9 @@ const AddTransactionForm: React.FC<AddTransactionFormProps> = ({ farmId, onSucce
   const [selectedCategoryType, setSelectedCategoryType] = useState<'income' | 'expense'>('expense');
   
   const { data: categories = [] } = useQuery(financialCategories);
+  const { t } = useTranslation();
+  const { plantings } = usePlantings(farmId);
+  const [plantingId, setPlantingId] = useState<string | null>(null);
 
   const { register, handleSubmit, setValue, watch, formState: { errors } } = useForm<TransactionFormValues>({
     resolver: zodResolver(transactionSchema),
@@ -95,6 +101,7 @@ const AddTransactionForm: React.FC<AddTransactionFormProps> = ({ farmId, onSucce
           description: data.description || null,
           payment_method: data.payment_method || null,
           reference_number: data.reference_number || null,
+          field_crop_id: plantingId,
         },
         view: { category: category ? { name: category.name, type: category.type } : null },
       });
@@ -219,6 +226,13 @@ const AddTransactionForm: React.FC<AddTransactionFormProps> = ({ farmId, onSucce
           />
         </div>
         
+        {plantings.length > 0 && (
+          <div className="space-y-2">
+            <Label htmlFor="planting">{t('profit.belongs_to')}</Label>
+            <PlantingPicker id="planting" plantings={plantings} value={plantingId} onChange={setPlantingId} />
+          </div>
+        )}
+
         <div className="grid grid-cols-2 gap-4">
           <div className="space-y-2">
             <Label htmlFor="payment_method">Payment Method</Label>

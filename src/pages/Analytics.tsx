@@ -1,5 +1,7 @@
 import React, { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
+import { useTranslation } from 'react-i18next';
+import CropProfitCard from '@/components/finances/CropProfitCard';
 import { supabase } from '@/integrations/supabase/client';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
@@ -15,6 +17,7 @@ import PageHeader from '@/components/common/PageHeader';
 
 const Analytics = () => {
     const [selectedFarmId, setSelectedFarmId] = useState<string | null>(null);
+    const { t } = useTranslation();
 
     // Fetch Financial Data
     const { data: financialData, isLoading: isLoadingFinance } = useQuery({
@@ -94,6 +97,7 @@ const Analytics = () => {
                 <Tabs defaultValue="financial" className="space-y-4">
                     <TabsList>
                         <TabsTrigger value="financial">Financial Health</TabsTrigger>
+                        <TabsTrigger value="profit">{t('profit.tab')}</TabsTrigger>
                         <TabsTrigger value="yield">Yield Analysis</TabsTrigger>
                     </TabsList>
 
@@ -187,6 +191,10 @@ const Analytics = () => {
                                 </CardContent>
                             </Card>
                         </div>
+                    </TabsContent>
+
+                    <TabsContent value="profit">
+                        <CropProfitCard farmId={selectedFarmId} transactions={financialData?.transactions ?? []} />
                     </TabsContent>
 
                     <TabsContent value="yield" className="space-y-4">

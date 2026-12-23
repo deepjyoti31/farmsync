@@ -1,6 +1,7 @@
 import React, { useCallback, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { useTranslation } from 'react-i18next';
 import { format, parseISO } from 'date-fns';
 import { Download, FileText, Loader2, Plus, Search, Wallet } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
@@ -12,15 +13,18 @@ import PageHeader from '@/components/common/PageHeader';
 import Segmented from '@/components/common/Segmented';
 import DeleteButton from '@/components/common/DeleteButton';
 import NotSentYet from '@/components/common/NotSentYet';
+import PlantingPicker from '@/components/crops/PlantingPicker';
 import FarmSelector from '@/components/farms/FarmSelector';
 import NoFarmState from '@/components/farms/NoFarmState';
 import AddTransactionForm from '@/components/finances/AddTransactionForm';
 import MonthlyChart from '@/components/finances/MonthlyChart';
 import { KpiTile } from '@/components/dashboard/SideCards';
 import { usePendingRows, useWaitingIds } from '@/hooks/useOutbox';
+import { usePlantings } from '@/hooks/usePlantings';
 import { supabase } from '@/integrations/supabase/client';
 import type { Tables } from '@/integrations/supabase/types';
-import type { RowValues } from '@/lib/outbox';
+import { saveRow, type RowValues } from '@/lib/outbox';
+import { toastSaved } from '@/lib/saveToast';
 import { newestFirst } from '@/lib/pendingRows';
 import { formatMoney } from '@/lib/dashboard';
 import { getDateRange } from '@/lib/dateRanges';
@@ -57,6 +61,7 @@ const Finances = () => {
   const [shown, setShown] = useState(PAGE);
   const [addOpen, setAddOpen] = useState(false);
   const queryClient = useQueryClient();
+  const { t } = useTranslation();
 
   const { data: savedRows = NO_ROWS, isLoading } = useQuery({
     queryKey: ['financial_transactions', farmId],
@@ -78,6 +83,7 @@ const Finances = () => {
   const ofThisFarm = useCallback((row: RowValues) => (row.farm_id === farmId ? (row as unknown as MoneyRow) : null), [farmId]);
   const rows = usePendingRows('financial_transactions', savedRows, ofThisFarm, byDate);
   const waiting = useWaitingIds('financial_transactions');
+  const { plantings } = usePlantings(farmId);
 
   const { data: farmHectares = 0 } = useQuery({
     queryKey: ['fields', farmId, 'hectares'],
@@ -120,6 +126,18 @@ const Finances = () => {
   }, [inPeriod, kind, query]);
 
   const refresh = () => queryClient.invalidateQueries({ queryKey: ['financial_transactions'] });
+
+  const linkTo = async (row: MoneyRow, plantingId: string | null) => {
+    const label = row.description || row.category?.name || t('profit.entry');
+    const result = await saveRow({ table: 'financial_transactions', op: 'update', rowId: row.id, values: { field_crop_id: plantingId }, label });
+    if (result.status === 'failed') {
+      toast({ title: t('profit.link_failed'), description: result.message, variant: 'destructive' });
+      return;
+    }
+    toastSaved(result, t('profit.linked'));
+    refresh();
+    queryClient.invalidateQueries({ queryKey: ['analytics_finance'] });
+  };
 
   const remove = async (id: string) => {
     try {
@@ -252,6 +270,7 @@ const Finances = () => {
                     <TableHead className="ps-5 md:ps-6">Date</TableHead>
                     <TableHead>Entry</TableHead>
                     <TableHead>Category</TableHead>
+                    {plantings.length > 0 && <TableHead>{t('profit.crop')}</TableHead>}
                     <TableHead className="text-end">Amount</TableHead>
                     <TableHead className="w-12 pe-5 md:pe-6">
                       <span className="sr-only">Actions</span>
@@ -274,6 +293,17 @@ const Finances = () => {
                           </span>
                         </TableCell>
                         <TableCell>{r.category?.name ? <Badge variant="secondary">{r.category.name}</Badge> : <span className="text-muted-foreground">·</span>}</TableCell>
+                        {plantings.length > 0 && (
+                          <TableCell>
+                            <PlantingPicker
+                              plantings={plantings}
+                              value={r.field_crop_id}
+                              onChange={(plantingId) => linkTo(r, plantingId)}
+                              label={t('profit.belongs_to_label', { entry: r.description || r.category?.name || t('profit.entry') })}
+                              className={cn('h-9 w-[190px] text-[13px]', !r.field_crop_id && 'border-transparent bg-transparent text-muted-foreground')}
+                            />
+                          </TableCell>
+                        )}
                         <TableCell className={cn('whitespace-nowrap text-end font-mono', type === 'income' && 'font-medium text-[#1A5C33] dark:text-leaf')}>
                           {type === 'income' ? '+ ' : type === 'expense' ? '− ' : ''}
                           {formatMoney(Number(r.amount))}
@@ -286,7 +316,7 @@ const Finances = () => {
                   })}
                   {listed.length === 0 && (
                     <TableRow>
-                      <TableCell colSpan={5} className="py-8 text-center text-muted-foreground">
+                      <TableCell colSpan={plantings.length > 0 ? 6 : 5} className="py-8 text-center text-muted-foreground">
                         Nothing matches.
                       </TableCell>
                     </TableRow>

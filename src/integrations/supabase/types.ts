@@ -708,6 +708,7 @@ export type Database = {
           created_at: string | null
           description: string | null
           farm_id: string
+          field_crop_id: string | null
           id: string
           payment_method: string | null
           reference_number: string | null
@@ -721,6 +722,7 @@ export type Database = {
           created_at?: string | null
           description?: string | null
           farm_id: string
+          field_crop_id?: string | null
           id?: string
           payment_method?: string | null
           reference_number?: string | null
@@ -734,6 +736,7 @@ export type Database = {
           created_at?: string | null
           description?: string | null
           farm_id?: string
+          field_crop_id?: string | null
           id?: string
           payment_method?: string | null
           reference_number?: string | null
@@ -754,6 +757,13 @@ export type Database = {
             columns: ["farm_id"]
             isOneToOne: false
             referencedRelation: "farms"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "financial_transactions_field_crop_id_fkey"
+            columns: ["field_crop_id"]
+            isOneToOne: false
+            referencedRelation: "field_crops"
             referencedColumns: ["id"]
           },
         ]
