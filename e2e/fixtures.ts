@@ -96,8 +96,8 @@ export class Farmer {
 }
 
 export const test = base.extend<{ farmer: Farmer }>({
-  farmer: async ({ page }, use) => {
-    await use(new Farmer(page));
+  farmer: async ({ page }, provide) => {
+    await provide(new Farmer(page));
   },
 });
 
