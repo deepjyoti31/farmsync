@@ -85,7 +85,7 @@ const MonthlyChart = ({ months }: { months: MonthBucket[] }) => {
           </div>
           <div className="flex">
             {months.map((m) => (
-              <span key={m.key} className="flex-1 pt-2 text-center font-mono text-xs text-muted-foreground">
+              <span key={m.key} className="min-w-0 flex-1 truncate pt-2 text-center text-[11px] text-muted-foreground sm:text-xs">
                 {m.label}
               </span>
             ))}

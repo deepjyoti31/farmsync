@@ -10,9 +10,8 @@ If you would like to work on something, comment on (or open) the matching issue 
 | Loan and insurance entry forms | Pages read real records but there is no form to add one yet |
 | Translations reviewed by native speakers | Every screen is translated, but the Hindi, Spanish, French, Chinese and Arabic texts were written by a machine and nobody who farms in those languages has checked them yet |
 | Unicode fonts in PDF reports | The audit PDF is in English only and uses built-in Latin fonts; product names in Devanagari or other scripts are replaced with `?` |
-| Layout overflow at narrow widths | The top bar and page headers overflow horizontally on phones and at around 1280 px with the sidebar open |
 
-Recently completed: task manager with repeating tasks, livestock health records with due reminders, livestock production tracking, crop calendar, equipment maintenance logging and scheduling, audit-ready PDF report, and profile picture upload.
+Recently completed: saving without a signal, alerts, profit by crop, all screens in six languages, browser tests, task manager with repeating tasks, livestock health records with due reminders, livestock production tracking, crop calendar, equipment maintenance logging and scheduling, audit-ready PDF report, and profile picture upload.
 
 ## Next: high-impact features
 

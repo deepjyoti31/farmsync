@@ -1898,7 +1898,8 @@
         "crop_yield_performance": "أداء غلة المحاصيل",
         "tonnes_per_hectare_from_recorded_harvests": "طن لكل هكتار، من سجلات الحصاد",
         "no_harvests_recorded_yet": "لا يوجد حصاد مسجّل بعد",
-        "mark_a_crop_as_harvested_on": "ضع علامة \"محصود\" على محصول في صفحة المحاصيل وأدخل الكمية لترى الغلة هنا."
+        "mark_a_crop_as_harvested_on": "ضع علامة \"محصود\" على محصول في صفحة المحاصيل وأدخل الكمية لترى الغلة هنا.",
+        "yield_t_ha": "الغلة (طن/هكتار)"
     },
     "reports": {
         "other": "أخرى",

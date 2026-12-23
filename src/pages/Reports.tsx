@@ -599,14 +599,14 @@ const Reports = () => {
             </CardHeader>
             <CardContent>
               <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                <Button variant="outline" className="justify-start h-auto py-4 px-4" onClick={() => setReportType('financial')}>
+                <Button variant="outline" className="h-auto justify-start whitespace-normal px-4 py-4" onClick={() => setReportType('financial')}>
                   <FileText className="h-5 w-5 me-2" />
                   <div className="text-start">
                     <p className="font-semibold">{t('reports.financial_summary')}</p>
                     <p className="text-sm text-muted-foreground">{t('reports.income_and_expense_details')}</p>
                   </div>
                 </Button>
-                <Button variant="outline" className="justify-start h-auto py-4 px-4" asChild>
+                <Button variant="outline" className="h-auto justify-start whitespace-normal px-4 py-4" asChild>
                   <Link to="/dashboard/analytics">
                   <FileText className="h-5 w-5 me-2" />
                   <div className="text-start">
@@ -615,21 +615,21 @@ const Reports = () => {
                   </div>
                   </Link>
                 </Button>
-                <Button variant="outline" className="justify-start h-auto py-4 px-4" onClick={() => setReportType('equipment')}>
+                <Button variant="outline" className="h-auto justify-start whitespace-normal px-4 py-4" onClick={() => setReportType('equipment')}>
                   <FileText className="h-5 w-5 me-2" />
                   <div className="text-start">
                     <p className="font-semibold">{t('reports.equipment_usage')}</p>
                     <p className="text-sm text-muted-foreground">{t('reports.maintenance_and_utilization')}</p>
                   </div>
                 </Button>
-                <Button variant="outline" className="justify-start h-auto py-4 px-4" onClick={() => setReportType('production')}>
+                <Button variant="outline" className="h-auto justify-start whitespace-normal px-4 py-4" onClick={() => setReportType('production')}>
                   <FileText className="h-5 w-5 me-2" />
                   <div className="text-start">
                     <p className="font-semibold">{t('reports.field_analysis')}</p>
                     <p className="text-sm text-muted-foreground">{t('reports.soil_and_productivity_data')}</p>
                   </div>
                 </Button>
-                <Button variant="outline" className="justify-start h-auto py-4 px-4" asChild>
+                <Button variant="outline" className="h-auto justify-start whitespace-normal px-4 py-4" asChild>
                   <Link to="/dashboard/inventory">
                   <FileText className="h-5 w-5 me-2" />
                   <div className="text-start">

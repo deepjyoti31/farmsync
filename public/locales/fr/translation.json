@@ -1847,7 +1847,8 @@
         "crop_yield_performance": "Rendement des cultures",
         "tonnes_per_hectare_from_recorded_harvests": "Tonnes par hectare, d'après les récoltes notées",
         "no_harvests_recorded_yet": "Aucune récolte notée",
-        "mark_a_crop_as_harvested_on": "Marquez une culture comme récoltée et notez la quantité pour voir les rendements ici."
+        "mark_a_crop_as_harvested_on": "Marquez une culture comme récoltée et notez la quantité pour voir les rendements ici.",
+        "yield_t_ha": "Rendement (t/ha)"
     },
     "reports": {
         "other": "Autre",

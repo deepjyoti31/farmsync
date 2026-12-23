@@ -1830,7 +1830,8 @@
         "crop_yield_performance": "Crop Yield Performance",
         "tonnes_per_hectare_from_recorded_harvests": "Tonnes per hectare, from recorded harvests",
         "no_harvests_recorded_yet": "No harvests recorded yet",
-        "mark_a_crop_as_harvested_on": "Mark a crop as Harvested on the Crops page and enter the quantity to see yields here."
+        "mark_a_crop_as_harvested_on": "Mark a crop as Harvested on the Crops page and enter the quantity to see yields here.",
+        "yield_t_ha": "Yield (t/ha)"
     },
     "reports": {
         "other": "Other",

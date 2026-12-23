@@ -144,7 +144,7 @@ const Analytics = () => {
                         </div>
 
                         <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-7">
-                            <Card className="col-span-4">
+                            <Card className="lg:col-span-4">
                                 <CardHeader>
                                     <CardTitle>{t('analytics.income_vs_expenses')}</CardTitle>
                                 </CardHeader>
@@ -158,7 +158,7 @@ const Analytics = () => {
                                             <XAxis {...AXIS_PROPS} dataKey="name" />
                                             <YAxis {...AXIS_PROPS} tickFormatter={compactRupees} width={60} />
                                             <Tooltip {...TOOLTIP_PROPS} formatter={(value) => `₹${Number(value).toLocaleString()}`} />
-                                            <Bar dataKey="amount" radius={[4, 4, 0, 0]} maxBarSize={96}>
+                                            <Bar dataKey="amount" name={t('money.amount_2')} radius={[4, 4, 0, 0]} maxBarSize={96}>
                                                 <Cell fill={CHART.income} />
                                                 <Cell fill={CHART.expense} />
                                             </Bar>
@@ -166,7 +166,7 @@ const Analytics = () => {
                                     </ResponsiveContainer>
                                 </CardContent>
                             </Card>
-                            <Card className="col-span-3">
+                            <Card className="lg:col-span-3">
                                 <CardHeader>
                                     <CardTitle>{t('analytics.expense_breakdown')}</CardTitle>
                                     <CardDescription>{t('analytics.where_is_money_being_spent')}</CardDescription>
@@ -223,7 +223,7 @@ const Analytics = () => {
                                             <XAxis {...AXIS_PROPS} dataKey="name" />
                                             <YAxis {...AXIS_PROPS} />
                                             <Tooltip {...TOOLTIP_PROPS} />
-                                            <Bar dataKey="yieldPerHectare" fill={CHART.single} name="Yield (t/ha)" radius={[4, 4, 0, 0]} />
+                                            <Bar dataKey="yieldPerHectare" fill={CHART.single} name={t('analytics.yield_t_ha')} radius={[4, 4, 0, 0]} />
                                         </BarChart>
                                     </ResponsiveContainer>
                                 )}

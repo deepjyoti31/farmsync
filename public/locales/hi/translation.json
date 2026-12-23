@@ -1830,7 +1830,8 @@
         "crop_yield_performance": "फसलों की उपज",
         "tonnes_per_hectare_from_recorded_harvests": "दर्ज कटाई के अनुसार, टन प्रति हेक्टेयर",
         "no_harvests_recorded_yet": "अभी कोई कटाई दर्ज नहीं",
-        "mark_a_crop_as_harvested_on": "फसल पेज पर फसल को \"कटाई हो गई\" करें और मात्रा लिखें, फिर उपज यहाँ दिखेगी।"
+        "mark_a_crop_as_harvested_on": "फसल पेज पर फसल को \"कटाई हो गई\" करें और मात्रा लिखें, फिर उपज यहाँ दिखेगी।",
+        "yield_t_ha": "उपज (टन/हे.)"
     },
     "reports": {
         "other": "अन्य",

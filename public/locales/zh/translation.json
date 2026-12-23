@@ -1813,7 +1813,8 @@
         "crop_yield_performance": "作物产量表现",
         "tonnes_per_hectare_from_recorded_harvests": "根据收获记录，每公顷吨数",
         "no_harvests_recorded_yet": "尚无收获记录",
-        "mark_a_crop_as_harvested_on": "在作物页面将作物标为已收获并输入数量，即可在此查看产量。"
+        "mark_a_crop_as_harvested_on": "在作物页面将作物标为已收获并输入数量，即可在此查看产量。",
+        "yield_t_ha": "产量（吨/公顷）"
     },
     "reports": {
         "other": "其他",
