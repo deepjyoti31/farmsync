@@ -2,6 +2,7 @@
 import React, { useEffect } from 'react';
 import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { format, subDays } from 'date-fns';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -30,6 +31,7 @@ vi.mock('@/integrations/supabase/client', () => {
         }
         return (...args: number[]) => {
           if (method === 'range') [start, end] = args;
+          if (method === 'limit') end = args[0] - 1;
           if (method === 'single') single = true;
           return query;
         };
@@ -52,6 +54,7 @@ vi.mock('@/components/farms/FarmSelector', () => ({
 }));
 vi.mock('@/lib/csv', async (original) => ({ ...(await original<typeof import('@/lib/csv')>()), downloadCsv }));
 
+import Livestock from './Livestock';
 import StandardDetail from './compliance/StandardDetail';
 import Sustainability from './Sustainability';
 import Tasks from './Tasks';
@@ -161,5 +164,45 @@ describe('Compliance check', () => {
     fireEvent.click(await screen.findByRole('button', { name: /Run/ }));
     await waitFor(() => expect(toast).toHaveBeenCalled());
     expect(toast.mock.calls[0][0].title).toBe('1 rule failed');
+  });
+});
+
+describe('Livestock', () => {
+  const daysAgo = (n: number) => format(subDays(new Date(), n), 'yyyy-MM-dd');
+  const cow = (i: number) => ({ id: `c${i}`, tag_id: `T${i}`, status: 'active', breed: null, livestock_type: { name: 'Cow' } });
+  const checkup = (i: number) => ({ id: `h${i}`, livestock_id: `c${i % 60}`, record_type: 'checkup', record_date: daysAgo(1), next_due_date: null });
+  beforeEach(() => {
+    // The production chart measures its box, which jsdom cannot.
+    vi.stubGlobal('ResizeObserver', class { observe() {} unobserve() {} disconnect() {} });
+    db.tables.livestock = repeat(60, cow);
+  });
+  afterEach(() => vi.unstubAllGlobals());
+
+  it.each([250, 1100])('reminds of an old vaccination that comes after %i newer records', async (newer) => {
+    db.tables.livestock_health_records = [
+      ...repeat(newer, checkup),
+      { id: 'old', livestock_id: 'c7', record_type: 'vaccination', record_date: daysAgo(360), next_due_date: daysAgo(-5) },
+    ];
+    open(<Livestock />);
+    expect(await screen.findByText(/^vaccination: .*T7/)).toBeTruthy();
+  });
+
+  it('adds up every milking of the month', async () => {
+    // 40 milkings a day for 30 days, newest first, one litre each.
+    db.tables.livestock_production = repeat(1200, (i) => ({
+      id: `p${i}`, livestock_id: `c${i % 20}`, production_type: 'milk', production_date: daysAgo(Math.floor(i / 40)), quantity: 1, unit: 'liters',
+    }));
+    open(<Livestock />);
+    expect((await screen.findByText(/^30 days:/)).textContent).toBe('30 days: 1,200 liters');
+    expect(screen.getByText(/^7 days:/).textContent).toBe('7 days: 280 liters');
+  });
+
+  it('counts a large flock in full and draws it in steps', async () => {
+    db.tables.livestock = repeat(1300, cow);
+    open(<Livestock />);
+    expect(await screen.findByText('1300 of 1300 animals')).toBeTruthy();
+    expect(screen.getAllByRole('row')).toHaveLength(51); // with the heading
+    fireEvent.click(screen.getByRole('button', { name: 'Show more' }));
+    expect(screen.getAllByRole('row')).toHaveLength(101);
   });
 });

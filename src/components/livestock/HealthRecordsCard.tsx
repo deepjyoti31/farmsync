@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from 'react';
-import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { useQueryClient } from '@tanstack/react-query';
 import { format, parseISO } from 'date-fns';
 import { AlertTriangle, Heart, Loader2, Plus } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
@@ -11,6 +11,7 @@ import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Textarea } from '@/components/ui/textarea';
 import { toast } from '@/hooks/use-toast';
+import { useHealthRecords } from '@/hooks/useHealthRecords';
 import { supabase } from '@/integrations/supabase/client';
 import { HEALTH_RECORD_TYPES, animalLabel, upcomingHealthDue, type AnimalLike } from '@/lib/livestockRecords';
 
@@ -44,19 +45,7 @@ const HealthRecordsCard: React.FC<HealthRecordsCardProps> = ({ farmId, animals }
   const [saving, setSaving] = useState(false);
   const [form, setForm] = useState(emptyForm);
 
-  const { data: records = [], isLoading } = useQuery({
-    queryKey: ['livestock_health_records', farmId],
-    queryFn: async () => {
-      const { data, error } = await supabase
-        .from('livestock_health_records')
-        .select('*, livestock!inner(farm_id)')
-        .eq('livestock.farm_id', farmId)
-        .order('record_date', { ascending: false })
-        .limit(200);
-      if (error) throw error;
-      return data ?? [];
-    },
-  });
+  const { data: records = [], isLoading } = useHealthRecords(farmId);
 
   const animalsById = useMemo(() => new Map(animals.map((a) => [a.id, a])), [animals]);
   // No reminders for animals that were sold or died.
@@ -126,7 +115,7 @@ const HealthRecordsCard: React.FC<HealthRecordsCardProps> = ({ farmId, animals }
             <p className="mb-2 flex items-center gap-2 text-sm font-medium">
               <AlertTriangle className="h-4 w-4 text-warning" /> Due in the next two weeks
             </p>
-            <ul className="space-y-1 text-sm">
+            <ul className="max-h-60 space-y-1 overflow-y-auto text-sm">
               {reminders.map(({ record, daysUntilDue }) => (
                 <li key={record.id} className="flex justify-between gap-2">
                   <span className="capitalize">

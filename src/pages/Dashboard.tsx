@@ -164,16 +164,20 @@ const Dashboard = () => {
       const [stock, equipment, health] = await Promise.all([
         supabase.from('inventory').select('name, quantity, minimum_stock, unit, expiry_date').eq('farm_id', farmId!),
         supabase.from('equipment').select('name, next_maintenance_date').eq('farm_id', farmId!),
-        supabase
-          .from('livestock_health_records')
-          .select('id, livestock_id, record_type, record_date, next_due_date, livestock!inner(farm_id, status, tag_id, breed, livestock_type:livestock_types(name))')
-          .eq('livestock.farm_id', farmId!)
-          .order('record_date', { ascending: false })
-          .limit(200),
+        // The whole history: a vaccination given a year ago is the one due now.
+        fetchAllRows((from, to) =>
+          supabase
+            .from('livestock_health_records')
+            .select('id, livestock_id, record_type, record_date, next_due_date, livestock!inner(farm_id, status, tag_id, breed, livestock_type:livestock_types(name))', { count: 'exact' })
+            .eq('livestock.farm_id', farmId!)
+            .order('record_date', { ascending: false })
+            .order('id')
+            .range(from, to),
+        ),
       ]);
-      const failed = stock.error ?? equipment.error ?? health.error;
+      const failed = stock.error ?? equipment.error;
       if (failed) throw failed;
-      const live = (health.data ?? []).filter((r) => {
+      const live = health.filter((r) => {
         const status = (r.livestock as { status?: string | null } | null)?.status;
         return !status || status === 'active';
       });
