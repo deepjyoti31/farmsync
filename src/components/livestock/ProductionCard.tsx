@@ -12,6 +12,7 @@ import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { toast } from '@/hooks/use-toast';
 import { supabase } from '@/integrations/supabase/client';
+import { fetchAllRows } from '@/lib/fetchAllRows';
 import { PRODUCTION_TYPES, animalLabel, dailyProduction, productionTotal } from '@/lib/livestockRecords';
 import type { Animal } from './HealthRecordsCard';
 
@@ -42,14 +43,17 @@ const ProductionCard: React.FC<ProductionCardProps> = ({ farmId, animals }) => {
     queryKey: ['livestock_production', farmId],
     queryFn: async () => {
       const since = format(subDays(new Date(), 90), 'yyyy-MM-dd');
-      const { data, error } = await supabase
-        .from('livestock_production')
-        .select('*')
-        .eq('farm_id', farmId)
-        .gte('production_date', since)
-        .order('production_date', { ascending: false });
-      if (error) throw error;
-      return data ?? [];
+      // All of them: a dairy that logs every cow passes 1,000 entries in weeks.
+      return fetchAllRows((from, to) =>
+        supabase
+          .from('livestock_production')
+          .select('*', { count: 'exact' })
+          .eq('farm_id', farmId)
+          .gte('production_date', since)
+          .order('production_date', { ascending: false })
+          .order('id')
+          .range(from, to),
+      );
     },
   });
 

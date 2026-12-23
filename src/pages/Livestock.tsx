@@ -5,6 +5,7 @@ import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import PageHeader from '@/components/common/PageHeader';
 import Segmented from '@/components/common/Segmented';
+import ShowMore, { ROWS_PER_PAGE } from '@/components/common/ShowMore';
 import FarmSelector from '@/components/farms/FarmSelector';
 import NoFarmState from '@/components/farms/NoFarmState';
 import { KpiTile } from '@/components/dashboard/SideCards';
@@ -14,6 +15,8 @@ import HealthRecordsCard from '@/components/livestock/HealthRecordsCard';
 import ProductionCard from '@/components/livestock/ProductionCard';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from '@/hooks/use-toast';
+import { useHealthRecords } from '@/hooks/useHealthRecords';
+import { fetchAllRows } from '@/lib/fetchAllRows';
 import { herdSummary, upcomingHealthDue } from '@/lib/livestockRecords';
 import { deleteEntity } from '@/utils/deleteUtils';
 import { cn } from '@/lib/utils';
@@ -27,33 +30,27 @@ const Livestock = () => {
   const [type, setType] = useState<string>(ALL);
   const [status, setStatus] = useState<StatusFilter>('active');
   const [query, setQuery] = useState('');
+  // Rows drawn in the register.
+  const [shown, setShown] = useState(ROWS_PER_PAGE);
   const queryClient = useQueryClient();
 
   const { data: animals = [], isLoading } = useQuery({
     queryKey: ['livestock', farmId],
     enabled: !!farmId,
     queryFn: async () => {
-      const { data, error } = await supabase.from('livestock').select('*, livestock_type:livestock_types(*)').eq('farm_id', farmId!);
-      if (error) throw error;
-      return data ?? [];
+      return fetchAllRows((from, to) =>
+        supabase
+          .from('livestock')
+          .select('*, livestock_type:livestock_types(*)', { count: 'exact' })
+          .eq('farm_id', farmId!)
+          .order('id')
+          .range(from, to),
+      );
     },
   });
 
-  // Same query (and cache entry) as the health card, so this adds no extra request.
-  const { data: healthRecords = [] } = useQuery({
-    queryKey: ['livestock_health_records', farmId],
-    enabled: !!farmId,
-    queryFn: async () => {
-      const { data, error } = await supabase
-        .from('livestock_health_records')
-        .select('*, livestock!inner(farm_id)')
-        .eq('livestock.farm_id', farmId!)
-        .order('record_date', { ascending: false })
-        .limit(200);
-      if (error) throw error;
-      return data ?? [];
-    },
-  });
+  // Shares its cache entry with the health card, so this adds no extra request.
+  const { data: healthRecords = [] } = useHealthRecords(farmId);
 
   const herd = useMemo(() => herdSummary(animals), [animals]);
   // Reminders only matter for animals still on the farm.
@@ -187,8 +184,9 @@ const Livestock = () => {
             {visible.length === 0 ? (
               <p className="px-5 pb-8 pt-2 text-center text-muted-foreground md:px-6">No animals match.</p>
             ) : (
-              <LivestockTable livestock={visible} onDelete={remove} />
+              <LivestockTable livestock={visible.slice(0, shown)} onDelete={remove} />
             )}
+            <ShowMore shown={shown} total={visible.length} onShowMore={() => setShown((n) => n + ROWS_PER_PAGE)} className="border-t border-muted px-5 py-2 md:px-6" />
             <p className="border-t border-muted px-5 py-3 text-[13px] text-muted-foreground md:px-6">
               {visible.length} of {animals.length} animals
             </p>

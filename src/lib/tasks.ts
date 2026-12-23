@@ -131,7 +131,9 @@ export function groupTasksByDue<T extends TaskLike>(tasks: T[], today: Date = ne
       const state = dueState(task.due_date, today);
       key = state === 'overdue' ? 'overdue' : state === 'today' ? 'today' : state === 'soon' ? 'week' : state === 'later' ? 'later' : 'undated';
     }
-    buckets.set(key, [...(buckets.get(key) ?? []), task]);
+    const bucket = buckets.get(key);
+    if (bucket) bucket.push(task);
+    else buckets.set(key, [task]);
   }
   return GROUP_ORDER.filter((k) => buckets.has(k)).map((key) => ({ key, tasks: sortTasks(buckets.get(key)!) }));
 }

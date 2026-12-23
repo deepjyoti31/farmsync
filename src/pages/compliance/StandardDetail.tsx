@@ -7,6 +7,7 @@ import { Badge } from '@/components/ui/badge';
 import { ArrowLeft, PlayCircle, AlertCircle } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
 import { ComplianceStandard, ComplianceRule } from '@/types/compliance';
+import { fetchAllRows } from '@/lib/fetchAllRows';
 import { runAudit, type RuleResult } from '@/lib/complianceEngine';
 import { toast } from '@/hooks/use-toast';
 import PageHeader from '@/components/common/PageHeader';
@@ -49,13 +50,17 @@ const StandardDetail = () => {
         if (!farmId) return;
         setIsAuditing(true);
         try {
-            const { data, error } = await supabase
-                .from('sustainability_logs')
-                .select('product_name, fields!inner(farm_id)')
-                .eq('fields.farm_id', farmId);
-            if (error) throw error;
+            // The whole log: a banned product in a part that was not read would pass the audit.
+            const logs = await fetchAllRows((from, to) =>
+                supabase
+                    .from('sustainability_logs')
+                    .select('product_name, fields!inner(farm_id)', { count: 'exact' })
+                    .eq('fields.farm_id', farmId)
+                    .order('id')
+                    .range(from, to),
+            );
 
-            const audit = runAudit(rules, (data || []).map((l) => l.product_name));
+            const audit = runAudit(rules, logs.map((l) => l.product_name));
             setResults(Object.fromEntries(audit.map((r) => [r.ruleId, r])));
 
             const failed = audit.filter((r) => r.status === 'fail').length;

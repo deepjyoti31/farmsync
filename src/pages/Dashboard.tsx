@@ -106,16 +106,19 @@ const Dashboard = () => {
     enabled,
     queryFn: async () => {
       const soon = format(addDays(new Date(), 3), 'yyyy-MM-dd');
-      const { data, error } = await supabase
-        .from('tasks')
-        .select('*')
-        .eq('farm_id', farmId!)
-        .or(`and(status.not.in.(completed,cancelled),due_date.lte.${soon}),completed_at.gte."${startOfDay(new Date()).toISOString()}"`)
-        // No row limit: the counts in the headline and the KPI tile come from
-        // this list. The date filter keeps it short; the card shows the first few.
-        .order('due_date', { ascending: true, nullsFirst: false });
-      if (error) throw error;
-      return (data ?? []) as TaskRow[];
+      const today = startOfDay(new Date()).toISOString();
+      // All of them: the counts in the headline and the KPI tile come from this
+      // list. The date filter keeps it short; the card shows the first few.
+      return fetchAllRows<TaskRow>((from, to) =>
+        supabase
+          .from('tasks')
+          .select('*', { count: 'exact' })
+          .eq('farm_id', farmId!)
+          .or(`and(status.not.in.(completed,cancelled),due_date.lte.${soon}),completed_at.gte."${today}"`)
+          .order('due_date', { ascending: true, nullsFirst: false })
+          .order('id')
+          .range(from, to),
+      );
     },
   });
 
@@ -161,16 +164,20 @@ const Dashboard = () => {
       const [stock, equipment, health] = await Promise.all([
         supabase.from('inventory').select('name, quantity, minimum_stock, unit, expiry_date').eq('farm_id', farmId!),
         supabase.from('equipment').select('name, next_maintenance_date').eq('farm_id', farmId!),
-        supabase
-          .from('livestock_health_records')
-          .select('id, livestock_id, record_type, record_date, next_due_date, livestock!inner(farm_id, status, tag_id, breed, livestock_type:livestock_types(name))')
-          .eq('livestock.farm_id', farmId!)
-          .order('record_date', { ascending: false })
-          .limit(200),
+        // The whole history: a vaccination given a year ago is the one due now.
+        fetchAllRows((from, to) =>
+          supabase
+            .from('livestock_health_records')
+            .select('id, livestock_id, record_type, record_date, next_due_date, livestock!inner(farm_id, status, tag_id, breed, livestock_type:livestock_types(name))', { count: 'exact' })
+            .eq('livestock.farm_id', farmId!)
+            .order('record_date', { ascending: false })
+            .order('id')
+            .range(from, to),
+        ),
       ]);
-      const failed = stock.error ?? equipment.error ?? health.error;
+      const failed = stock.error ?? equipment.error;
       if (failed) throw failed;
-      const live = (health.data ?? []).filter((r) => {
+      const live = health.filter((r) => {
         const status = (r.livestock as { status?: string | null } | null)?.status;
         return !status || status === 'active';
       });
