@@ -25,6 +25,8 @@ test('a visitor logs in and gets to the page they asked for', async ({ farmer, p
 test('asking for a password link sends one that leads to the right page', async ({ farmer, page }) => {
   await page.goto('/login');
   await page.getByRole('link', { name: 'Forgot password?' }).click();
+  // The login page stays until the next one has loaded, and has an "Email" of its own.
+  await expect(page.getByRole('heading', { name: 'Forgot your password?' })).toBeVisible();
   await page.getByLabel('Email').fill(farmer.email);
   await page.getByRole('button', { name: 'Send the link' }).click();
   await expect(page.getByText('Check your email')).toBeVisible();
