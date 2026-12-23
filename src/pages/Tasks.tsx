@@ -9,6 +9,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { DeleteButton } from '@/components/common/DeleteButton';
 import PageHeader from '@/components/common/PageHeader';
 import Segmented from '@/components/common/Segmented';
+import ShowMore, { ROWS_PER_PAGE } from '@/components/common/ShowMore';
 import FarmSelector from '@/components/farms/FarmSelector';
 import NoFarmState from '@/components/farms/NoFarmState';
 import TaskFormDialog from '@/components/tasks/TaskFormDialog';
@@ -16,6 +17,7 @@ import { setTaskCompleted, setTaskStatus, type TaskRow } from '@/components/task
 import { toast } from '@/hooks/use-toast';
 import { useFarmMembers } from '@/hooks/useFarmMembers';
 import { supabase } from '@/integrations/supabase/client';
+import { fetchAllRows } from '@/lib/fetchAllRows';
 import { deleteById } from '@/utils/deleteUtils';
 import {
   PRIORITY_LABELS,
@@ -66,6 +68,9 @@ const Tasks = () => {
   const [formOpen, setFormOpen] = useState(false);
   const [editing, setEditing] = useState<TaskRow | null>(null);
   const [pendingId, setPendingId] = useState<string | null>(null);
+  // Rows drawn per section or board column.
+  const [shown, setShown] = useState(ROWS_PER_PAGE);
+  const showMore = () => setShown((n) => n + ROWS_PER_PAGE);
   const queryClient = useQueryClient();
   const { data: members = [] } = useFarmMembers(selectedFarmId);
 
@@ -73,9 +78,10 @@ const Tasks = () => {
     queryKey: ['tasks', selectedFarmId, 'all'],
     enabled: !!selectedFarmId,
     queryFn: async () => {
-      const { data, error } = await supabase.from('tasks').select('*').eq('farm_id', selectedFarmId!);
-      if (error) throw error;
-      return data ?? [];
+      // All of them: finished tasks pile up, and must not crowd out open ones.
+      return fetchAllRows((from, to) =>
+        supabase.from('tasks').select('*', { count: 'exact' }).eq('farm_id', selectedFarmId!).order('id').range(from, to),
+      );
     },
   });
 
@@ -264,7 +270,7 @@ const Tasks = () => {
                     <span className="font-mono text-xs font-medium opacity-80">{g.tasks.length}</span>
                   </h2>
                   <ul>
-                    {g.tasks.map((task) => {
+                    {g.tasks.slice(0, shown).map((task) => {
                       const done = isCompleted(task);
                       const late = !done && dueState(task.due_date) === 'overdue';
                       const isSel = selected?.id === task.id;
@@ -317,6 +323,7 @@ const Tasks = () => {
                       );
                     })}
                   </ul>
+                  <ShowMore shown={shown} total={g.tasks.length} onShowMore={showMore} className="border-t border-muted px-5 py-2" />
                 </section>
               ))
             ) : (
@@ -327,7 +334,7 @@ const Tasks = () => {
                       {BOARD_LABELS[col]}
                       <span className="font-mono font-medium text-muted-foreground">{colTasks.length}</span>
                     </h2>
-                    {colTasks.map((task) => {
+                    {colTasks.slice(0, shown).map((task) => {
                       const late = !isCompleted(task) && dueState(task.due_date) === 'overdue';
                       const who = task.assigned_to ? memberName.get(task.assigned_to) : undefined;
                       return (
@@ -362,6 +369,7 @@ const Tasks = () => {
                         </article>
                       );
                     })}
+                    <ShowMore shown={shown} total={colTasks.length} onShowMore={showMore} className="px-1" />
                   </section>
                 ))}
               </div>

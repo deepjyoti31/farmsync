@@ -10,13 +10,18 @@ import FarmSelector from '@/components/farms/FarmSelector';
 import { format, parseISO } from 'date-fns';
 import { toast } from '@/hooks/use-toast';
 import { downloadBlob, downloadCsv, toCsv } from '@/lib/csv';
+import { fetchAllRows } from '@/lib/fetchAllRows';
 import { buildComplianceReport } from '@/lib/complianceReport';
 import PageHeader from '@/components/common/PageHeader';
+import ShowMore, { ROWS_PER_PAGE } from '@/components/common/ShowMore';
 import LogEntryDialog, { type LogKind } from '@/components/sustainability/LogEntryDialog';
 
 const Sustainability = () => {
     const [selectedFarmId, setSelectedFarmId] = useState<string | null>(null);
     const [logKind, setLogKind] = useState<LogKind | null>(null);
+    // Rows drawn in each table; the exports always hold every record.
+    const [shown, setShown] = useState(ROWS_PER_PAGE);
+    const showMore = () => setShown((n) => n + ROWS_PER_PAGE);
 
     // Fetch Sustainability Logs
     const { data: logs, isLoading: isLoadingLogs } = useQuery({
@@ -24,14 +29,16 @@ const Sustainability = () => {
         queryFn: async () => {
             if (!selectedFarmId) return [];
             // Inner join on fields so only this farm's logs are returned.
-            const { data, error } = await supabase
-                .from('sustainability_logs')
-                .select('*, fields!inner(name, farm_id)')
-                .eq('fields.farm_id', selectedFarmId)
-                .order('log_date', { ascending: false });
-
-            if (error) throw error;
-            return data;
+            // All of them: the exports and the audit report must be complete.
+            return fetchAllRows((from, to) =>
+                supabase
+                    .from('sustainability_logs')
+                    .select('*, fields!inner(name, farm_id)', { count: 'exact' })
+                    .eq('fields.farm_id', selectedFarmId)
+                    .order('log_date', { ascending: false })
+                    .order('id')
+                    .range(from, to),
+            );
         },
         enabled: !!selectedFarmId
     });
@@ -41,21 +48,30 @@ const Sustainability = () => {
         queryKey: ['water_usage', selectedFarmId],
         queryFn: async () => {
             if (!selectedFarmId) return [];
-            const { data, error } = await supabase
-                .from('water_usage')
-                .select('*, fields!inner(name, farm_id)')
-                .eq('fields.farm_id', selectedFarmId)
-                .order('usage_date', { ascending: false });
-
-            if (error) throw error;
-            return data;
+            return fetchAllRows((from, to) =>
+                supabase
+                    .from('water_usage')
+                    .select('*, fields!inner(name, farm_id)', { count: 'exact' })
+                    .eq('fields.farm_id', selectedFarmId)
+                    .order('usage_date', { ascending: false })
+                    .order('id')
+                    .range(from, to),
+            );
         },
         enabled: !!selectedFarmId
     });
 
     const today = format(new Date(), 'yyyy-MM-dd');
 
+    // An export made before a log has loaded would leave records out without saying so.
+    const loaded = (...lists: (unknown[] | undefined)[]) => {
+        if (lists.every(Boolean)) return true;
+        toast({ title: "Still loading", description: "The records have not loaded yet. Try again in a moment.", variant: "destructive" });
+        return false;
+    };
+
     const handleExportInputs = () => {
+        if (!loaded(logs)) return;
         if (!logs?.length) {
             toast({ title: "Nothing to export", description: "No input logs recorded for this farm yet." });
             return;
@@ -67,6 +83,7 @@ const Sustainability = () => {
     };
 
     const handleExportWater = () => {
+        if (!loaded(waterUsage)) return;
         if (!waterUsage?.length) {
             toast({ title: "Nothing to export", description: "No water usage recorded for this farm yet." });
             return;
@@ -81,7 +98,7 @@ const Sustainability = () => {
 
     // Audit-ready PDF combining both logs. jsPDF is loaded only when needed.
     const handleExportPdf = async () => {
-        if (!selectedFarmId) return;
+        if (!selectedFarmId || !loaded(logs, waterUsage)) return;
         if (!logs?.length && !waterUsage?.length) {
             toast({ title: "Nothing to report", description: "Record inputs or water use for this farm first." });
             return;
@@ -161,7 +178,7 @@ const Sustainability = () => {
                                                     No input logs found.
                                                 </TableCell>
                                             </TableRow>
-                                        ) : logs?.map((log: any) => (
+                                        ) : logs?.slice(0, shown).map((log) => (
                                             <TableRow key={log.id}>
                                                 <TableCell>{format(parseISO(log.log_date), 'dd MMM yyyy')}</TableCell>
                                                 <TableCell>{log.fields?.name}</TableCell>
@@ -173,6 +190,7 @@ const Sustainability = () => {
                                         ))}
                                     </TableBody>
                                 </Table>
+                                <ShowMore shown={shown} total={logs?.length ?? 0} onShowMore={showMore} className="pt-3" />
                             </CardContent>
                         </Card>
                     </TabsContent>
@@ -203,7 +221,7 @@ const Sustainability = () => {
                                                     No water usage records found.
                                                 </TableCell>
                                             </TableRow>
-                                        ) : waterUsage?.map((record: any) => (
+                                        ) : waterUsage?.slice(0, shown).map((record) => (
                                             <TableRow key={record.id}>
                                                 <TableCell>{format(parseISO(record.usage_date), 'dd MMM yyyy')}</TableCell>
                                                 <TableCell>{record.fields?.name}</TableCell>
@@ -213,6 +231,7 @@ const Sustainability = () => {
                                         ))}
                                     </TableBody>
                                 </Table>
+                                <ShowMore shown={shown} total={waterUsage?.length ?? 0} onShowMore={showMore} className="pt-3" />
                             </CardContent>
                         </Card>
                     </TabsContent>

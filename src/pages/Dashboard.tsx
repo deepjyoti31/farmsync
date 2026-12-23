@@ -106,16 +106,19 @@ const Dashboard = () => {
     enabled,
     queryFn: async () => {
       const soon = format(addDays(new Date(), 3), 'yyyy-MM-dd');
-      const { data, error } = await supabase
-        .from('tasks')
-        .select('*')
-        .eq('farm_id', farmId!)
-        .or(`and(status.not.in.(completed,cancelled),due_date.lte.${soon}),completed_at.gte."${startOfDay(new Date()).toISOString()}"`)
-        // No row limit: the counts in the headline and the KPI tile come from
-        // this list. The date filter keeps it short; the card shows the first few.
-        .order('due_date', { ascending: true, nullsFirst: false });
-      if (error) throw error;
-      return (data ?? []) as TaskRow[];
+      const today = startOfDay(new Date()).toISOString();
+      // All of them: the counts in the headline and the KPI tile come from this
+      // list. The date filter keeps it short; the card shows the first few.
+      return fetchAllRows<TaskRow>((from, to) =>
+        supabase
+          .from('tasks')
+          .select('*', { count: 'exact' })
+          .eq('farm_id', farmId!)
+          .or(`and(status.not.in.(completed,cancelled),due_date.lte.${soon}),completed_at.gte."${today}"`)
+          .order('due_date', { ascending: true, nullsFirst: false })
+          .order('id')
+          .range(from, to),
+      );
     },
   });
 
