@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import AlertSettings from '@/components/settings/AlertSettings';
 import { useAuth } from '@/contexts/AuthContext';
 import { toast } from '@/hooks/use-toast';
 import { Button } from '@/components/ui/button';
@@ -7,9 +8,8 @@ import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle }
 import { Separator } from '@/components/ui/separator';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
-import { Switch } from '@/components/ui/switch';
 import { Label } from '@/components/ui/label';
-import { AlertCircle, Key, Loader2, Bell, Lock, Globe, Save } from 'lucide-react';
+import { AlertCircle, Key, Loader2, Lock, Globe, Save } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
 import PageHeader from '@/components/common/PageHeader';
 import { useTranslation } from 'react-i18next';
@@ -30,10 +30,6 @@ const Settings = () => {
   const [newPassword, setNewPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
   const [isUpdatingPassword, setIsUpdatingPassword] = useState(false);
-  // Stored in the user's auth metadata so they follow the account across devices.
-  const [emailNotifications, setEmailNotifications] = useState<boolean>(user?.user_metadata?.email_notifications ?? true);
-  const [smsNotifications, setSmsNotifications] = useState<boolean>(user?.user_metadata?.sms_notifications ?? false);
-  const [isUpdatingNotifications, setIsUpdatingNotifications] = useState(false);
   const [language, setLanguage] = useState(() => {
     const active = i18n.resolvedLanguage ?? i18n.language ?? 'en';
     return LANGUAGES.some((l) => l.code === active) ? active : 'en';
@@ -91,30 +87,6 @@ const Settings = () => {
       });
     } finally {
       setIsUpdatingPassword(false);
-    }
-  };
-
-  const handleNotificationSettingsChange = async () => {
-    if (!user) return;
-    
-    setIsUpdatingNotifications(true);
-    try {
-      const { error } = await supabase.auth.updateUser({
-        data: { email_notifications: emailNotifications, sms_notifications: smsNotifications },
-      });
-      if (error) throw error;
-      toast({
-        title: "Notification settings updated",
-        description: "Your notification preferences have been saved.",
-      });
-    } catch (error: any) {
-      toast({
-        title: "Error",
-        description: error.message || "Failed to update notification settings",
-        variant: "destructive",
-      });
-    } finally {
-      setIsUpdatingNotifications(false);
     }
   };
 
@@ -241,86 +213,7 @@ const Settings = () => {
           </TabsContent>
           
           <TabsContent value="notifications">
-            <Card>
-              <CardHeader>
-                <CardTitle className="flex items-center">
-                  <Bell className="mr-2 h-5 w-5" />
-                  Notification Preferences
-                </CardTitle>
-                <CardDescription>
-                  Control how and when you receive notifications
-                </CardDescription>
-              </CardHeader>
-              <CardContent>
-                <div className="space-y-6">
-                  <div className="space-y-4">
-                    <div className="flex items-center justify-between">
-                      <div className="space-y-0.5">
-                        <Label htmlFor="email-notifications" className="text-base">Email Notifications</Label>
-                        <p className="text-sm text-muted-foreground">
-                          Receive notifications via email
-                        </p>
-                      </div>
-                      <Switch 
-                        id="email-notifications" 
-                        checked={emailNotifications}
-                        onCheckedChange={setEmailNotifications}
-                      />
-                    </div>
-                    
-                    <Separator />
-                    
-                    <div className="flex items-center justify-between">
-                      <div className="space-y-0.5">
-                        <Label htmlFor="sms-notifications" className="text-base">SMS Notifications</Label>
-                        <p className="text-sm text-muted-foreground">
-                          Receive important notifications via SMS
-                        </p>
-                      </div>
-                      <Switch 
-                        id="sms-notifications" 
-                        checked={smsNotifications}
-                        onCheckedChange={setSmsNotifications}
-                      />
-                    </div>
-                    
-                    <Separator />
-                    
-                    <div className="flex items-center justify-between">
-                      <div className="space-y-0.5">
-                        <Label htmlFor="app-notifications" className="text-base">App Notifications</Label>
-                        <p className="text-sm text-muted-foreground">
-                          Receive notifications in the app
-                        </p>
-                      </div>
-                      <Switch 
-                        id="app-notifications" 
-                        checked={true}
-                        disabled
-                      />
-                    </div>
-                  </div>
-                </div>
-              </CardContent>
-              <CardFooter className="flex justify-end border-t px-6 py-4">
-                <Button 
-                  onClick={handleNotificationSettingsChange}
-                  disabled={isUpdatingNotifications}
-                >
-                  {isUpdatingNotifications ? (
-                    <>
-                      <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                      Saving...
-                    </>
-                  ) : (
-                    <>
-                      <Save className="mr-2 h-4 w-4" />
-                      Save Preferences
-                    </>
-                  )}
-                </Button>
-              </CardFooter>
-            </Card>
+            <AlertSettings />
           </TabsContent>
           
           <TabsContent value="preferences">

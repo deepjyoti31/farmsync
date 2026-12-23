@@ -566,5 +566,98 @@
             "sustainability_logs": "Input log",
             "water_usage": "Water use"
         }
+    },
+    "alerts": {
+        "title": "Notifications",
+        "description": "What needs attention on your farms. An alert goes away by itself once it is dealt with.",
+        "stock_out": {
+            "title": "{{item}} is out of stock",
+            "body": "{{farm}}"
+        },
+        "stock_low": {
+            "title": "{{item}} is running low",
+            "body": "{{quantity}} {{unit}} left, reorder level {{minimum}} · {{farm}}"
+        },
+        "expired": {
+            "title": "{{item}} has expired",
+            "body": "On {{date}} · {{farm}}"
+        },
+        "expiring": {
+            "title": "{{item}} expires soon",
+            "body": "On {{date}}. Use it first · {{farm}}"
+        },
+        "health_due": {
+            "title_one": "{{record}} due for {{animal}}",
+            "title_other": "{{record}} due for {{count}} animals",
+            "body": "On {{date}} · {{farm}}"
+        },
+        "health_late": {
+            "title_one": "{{record}} overdue for {{animal}}",
+            "title_other": "{{record}} overdue for {{count}} animals",
+            "body": "Since {{date}} · {{farm}}"
+        },
+        "service_due": {
+            "title": "{{machine}} is due for service",
+            "body": "On {{date}} · {{farm}}"
+        },
+        "service_late": {
+            "title": "{{machine}} is overdue for service",
+            "body": "Since {{date}} · {{farm}}"
+        },
+        "tasks_late": {
+            "title_one": "Late: {{task}}",
+            "title_other": "{{count}} tasks are late",
+            "body": "Since {{date}} · {{farm}}"
+        },
+        "frost": {
+            "title": "Frost risk on {{date}}",
+            "body": "Down to {{temperature}}°. Cover seedlings and bring young animals in · {{farm}}"
+        },
+        "heat": {
+            "title": "Extreme heat on {{date}}",
+            "body": "Up to {{temperature}}°. Give animals shade and water, and irrigate early · {{farm}}"
+        },
+        "heavy_rain": {
+            "title": "Heavy rain on {{date}}",
+            "body": "About {{rain}} mm. Clear drains and hold off fertiliser and spraying · {{farm}}"
+        },
+        "record": {
+            "vaccination": "Vaccination",
+            "deworming": "Deworming",
+            "treatment": "Treatment",
+            "checkup": "Check-up",
+            "breeding": "Breeding",
+            "other": "Follow-up"
+        },
+        "none": "Nothing needs attention",
+        "none_body": "Alerts about stock, animals, machines, tasks and weather appear here.",
+        "all_read": "You have read everything",
+        "filter": "Show",
+        "all": "All",
+        "unread": "Unread",
+        "mark_read": "Mark as read",
+        "mark_all_read": "Mark all as read",
+        "dismiss": "Dismiss",
+        "view_all": "View all notifications",
+        "unread_label": "Notifications, {{count}} unread",
+        "failed": "Could not update the notification",
+        "settings": {
+            "title": "Alerts",
+            "description": "Choose what FarmSync tells you about. Alerts appear under the bell and on the Notifications page.",
+            "saved": "Alert settings saved",
+            "failed": "Could not save the alert settings",
+            "save": "Save",
+            "saving": "Saving...",
+            "stock": "Stock",
+            "stock_body": "Running low, out of stock, or close to its expiry date",
+            "health": "Animal health",
+            "health_body": "Vaccinations and treatments that are due or overdue",
+            "equipment": "Machines",
+            "equipment_body": "Services that are due or overdue",
+            "tasks": "Late tasks",
+            "tasks_body": "Your own, and those nobody is assigned to",
+            "weather": "Dangerous weather",
+            "weather_body": "Frost, extreme heat and heavy rain in the next three days"
+        }
     }
 }

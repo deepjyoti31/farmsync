@@ -9,6 +9,7 @@ import PageHeader from '@/components/common/PageHeader';
 import FarmSelector from '@/components/farms/FarmSelector';
 import NoFarmState from '@/components/farms/NoFarmState';
 import WeatherIcon from '@/components/weather/WeatherIcon';
+import { useWeatherAlerts } from '@/hooks/useAlerts';
 import { supabase } from '@/integrations/supabase/client';
 import { AXIS_PROPS, CATEGORICAL, CHART, GRID_PROPS, TOOLTIP_PROPS } from '@/lib/chartPalette';
 import { WEATHER_RULES, fieldWorkAdvice, isCurrentForecast } from '@/lib/weatherAdvice';
@@ -53,6 +54,7 @@ const Weather = () => {
   });
 
   const weather = isCurrentForecast(dataUpdatedAt) ? savedWeather : null;
+  useWeatherAlerts(farmId && farm ? { id: farmId, name: farm.name } : null, weather?.forecast);
   const place = [farm?.village, farm?.district, farm?.state].filter(Boolean).join(', ');
   const days = weather?.forecast ?? [];
   const chart = days.map((d) => ({ day: format(parseISO(d.date), 'EEE'), high: Math.round(d.temperature_max), low: Math.round(d.temperature_min), rain: d.precipitation_chance }));

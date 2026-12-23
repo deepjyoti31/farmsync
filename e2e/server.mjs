@@ -37,6 +37,8 @@ const RELATIONS = {
   sustainability_logs: [['fields', 'fields', 'field_id']],
   water_usage: [['fields', 'fields', 'field_id']],
 };
+/** Column defaults, for rows added without them. */
+const DEFAULTS = { notifications: { read: false, dismissed: false, params: {} } };
 const embed = (user, table, row, depth = 0) => {
   const full = { ...row };
   if (depth > 3) return full;
@@ -168,10 +170,17 @@ const handle = (request, response, body) => {
     const rows = tableOf(user, table);
     const wantsRows = (request.headers.prefer ?? '').includes('return=representation');
     if (request.method === 'POST') {
-      const added = [JSON.parse(body)].flat().map((row) => ({ id: crypto.randomUUID(), created_at: new Date().toISOString(), ...row }));
+      const added = [JSON.parse(body)].flat().map((row) => ({ id: crypto.randomUUID(), created_at: new Date().toISOString(), ...DEFAULTS[table], ...row }));
+      // An upsert that ignores duplicates answers with the rows it did add.
+      const unique = url.searchParams.get('on_conflict')?.split(',');
+      if (unique) {
+        const fresh = added.filter((row) => !rows.some((r) => unique.every((column) => r[column] === row[column])));
+        rows.push(...fresh);
+        return json(201, wantsRows ? fresh : undefined);
+      }
       const taken = added.find((row) => rows.some((r) => r.id === row.id));
-      if (taken && !url.searchParams.has('on_conflict')) return json(409, { code: '23505', message: `duplicate key value violates unique constraint "${table}_pkey"`, details: `Key (id)=(${taken.id}) already exists.` });
-      rows.push(...added.filter((row) => !rows.some((r) => r.id === row.id)));
+      if (taken) return json(409, { code: '23505', message: `duplicate key value violates unique constraint "${table}_pkey"`, details: `Key (id)=(${taken.id}) already exists.` });
+      rows.push(...added);
       return json(201, wantsRows ? added : undefined);
     }
     const found = select(user, table, url.searchParams);

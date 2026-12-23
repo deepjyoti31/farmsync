@@ -6,6 +6,8 @@ export interface ForecastDayLike {
   temperature_max: number;
   condition: string;
   precipitation_chance: number;
+  /** Missing until the get-weather function has been redeployed. */
+  precipitation_mm?: number;
 }
 
 export interface CurrentLike {

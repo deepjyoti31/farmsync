@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { WifiOff } from 'lucide-react';
 import AppSidebar from './AppSidebar';
 import TopBar from './TopBar';
-import OutboxSync from './OutboxSync';
+import BackgroundWork from './BackgroundWork';
 import ErrorBoundary from '@/components/common/ErrorBoundary';
 import PageLoader from '@/components/common/PageLoader';
 import { Sheet, SheetContent, SheetTitle } from '@/components/ui/sheet';
@@ -18,7 +18,7 @@ const MainLayout = () => {
 
   return (
     <div className="flex min-h-screen bg-background">
-      <OutboxSync />
+      <BackgroundWork />
       <a
         href="#main"
         className="sr-only z-50 rounded-lg bg-primary px-4 py-2 text-primary-foreground focus:not-sr-only focus:fixed focus:left-4 focus:top-4"

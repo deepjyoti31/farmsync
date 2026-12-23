@@ -48,6 +48,14 @@ Policy patterns:
 
 `telemetry` has no write policy on purpose: only the `ingest-telemetry` edge function writes it, using the service role, which bypasses RLS.
 
+### Alerts
+
+`refresh_alerts(p_today)` compares the farms the caller can see with their rows in `notifications` and makes the two agree: a new alert when stock runs low, is out or expires, when animals or machines are due, or when tasks are late, and none any more once that has been dealt with. The app calls it on opening, on moving between pages and every 15 minutes; nothing runs while the app is closed. Frost, heat and heavy rain alerts are written by the app, which has the forecast.
+
+- `kind` and `params` say what an alert is about, so the app can show it in the reader's language. `dedupe_key` makes sure there is one alert per user and subject.
+- Dismissing sets `dismissed` instead of deleting the row, which would bring the alert back.
+- Groups switched off in Settings are stored as `muted_alerts` in the user's auth metadata.
+
 ### File storage
 
 Profile pictures live in the public `avatars` bucket, created by migration. Policies on `storage.objects` allow a signed-in user to upload, replace and delete files only under `avatars/<their user id>/`. The bucket accepts JPG, PNG and WebP up to 2 MB.

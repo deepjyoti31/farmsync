@@ -6,6 +6,7 @@ import { CloudSun, Droplets, Loader2, RefreshCw } from 'lucide-react';
 import WeatherIcon from '@/components/weather/WeatherIcon';
 import { supabase } from '@/integrations/supabase/client';
 import { Button } from '@/components/ui/button';
+import { useWeatherAlerts } from '@/hooks/useAlerts';
 import { rainAdvice } from '@/lib/dashboard';
 import { cn } from '@/lib/utils';
 import { isCurrentForecast } from '@/lib/weatherAdvice';
@@ -72,6 +73,7 @@ const WeatherWidget: React.FC<WeatherWidgetProps> = ({ farmId }) => {
   });
 
   const weather = isCurrentForecast(dataUpdatedAt) ? savedWeather : null;
+  useWeatherAlerts(farmId && farm ? { id: farmId, name: farm.name } : null, weather?.forecast);
   const wet = rainAdvice(weather?.forecast);
   const place = [farm?.village, farm?.district].filter(Boolean).join(', ');
 

@@ -37,7 +37,7 @@ export interface WeatherApiForecast {
   forecast?: {
     forecastday?: {
       date: string;
-      day: { mintemp_c: number; maxtemp_c: number; condition: { text: string }; daily_chance_of_rain: number };
+      day: { mintemp_c: number; maxtemp_c: number; condition: { text: string }; daily_chance_of_rain: number; totalprecip_mm?: number };
     }[];
   };
 }
@@ -58,6 +58,7 @@ export function toWeather(data: WeatherApiForecast) {
       temperature_max: day.day.maxtemp_c,
       condition: day.day.condition.text,
       precipitation_chance: day.day.daily_chance_of_rain,
+      precipitation_mm: day.day.totalprecip_mm,
     })),
   };
 }
