@@ -363,6 +363,85 @@ SELECT pg_temp.expect_invalid('a cost cannot be linked to a planting of another 
 DELETE FROM public.field_crops WHERE id = :hill_crop;
 SELECT pg_temp.expect('deleting the planting keeps the cost', (SELECT count(*) FROM public.financial_transactions WHERE id = :seed_cost AND field_crop_id IS NULL), 1);
 
+-- 6g. Loans and insurance policies are kept by owners and admins ------------------
+INSERT INTO public.loans (farm_id, provider, amount, interest_rate, term_months, start_date, repayment, status)
+    VALUES (:alert_farm, 'Kisan Credit Card', 50000, 7, 12, CURRENT_DATE, 'at_end', 'active');
+SELECT pg_temp.expect('an owner records a loan repaid in one go', (SELECT count(*) FROM public.loans WHERE repayment = 'at_end'), 1);
+SELECT pg_temp.expect_invalid('a loan is repaid monthly or at the end',
+    format('INSERT INTO public.loans (farm_id, provider, amount, interest_rate, term_months, repayment) VALUES (%L, %L, 1, 1, 1, %L)',
+           'abababab-0000-0000-0000-000000000032', 'x', 'never'));
+SELECT pg_temp.expect_invalid('a policy cannot end before it starts',
+    format('INSERT INTO public.insurance_policies (farm_id, provider, policy_number, coverage_type, premium_amount, coverage_amount, start_date, end_date) VALUES (%L, %L, %L, %L, 1, 1, CURRENT_DATE, CURRENT_DATE - 1)',
+           'abababab-0000-0000-0000-000000000032', 'x', '1', 'Crop'));
+SET LOCAL request.jwt.claim.sub = 'ffffffff-1111-0000-0000-00000000000a';
+SELECT pg_temp.expect_denied('a team viewer cannot record a loan',
+    format('INSERT INTO public.loans (farm_id, provider, amount, interest_rate, term_months) VALUES (%L, %L, 1, 1, 1)', 'abababab-0000-0000-0000-000000000032', 'x'));
+SELECT pg_temp.expect_denied('a team viewer cannot record a policy',
+    format('INSERT INTO public.insurance_policies (farm_id, provider, policy_number, coverage_type, premium_amount, coverage_amount, start_date, end_date) VALUES (%L, %L, %L, %L, 1, 1, CURRENT_DATE, CURRENT_DATE)',
+           'abababab-0000-0000-0000-000000000032', 'x', '1', 'Crop'));
+
+-- 6h. Alerts on a device while the app is closed ----------------------------------
+SET LOCAL request.jwt.claim.sub = 'eeeeeeee-1111-0000-0000-000000000009';
+INSERT INTO public.push_subscriptions (endpoint, p256dh, auth, time_zone) VALUES ('https://fcm.googleapis.com/esha', 'key', 'secret', 'Asia/Kolkata');
+SELECT pg_temp.expect('a device is stored for whoever is signed in', (SELECT count(*) FROM public.push_subscriptions WHERE user_id = :esha), 1);
+SELECT pg_temp.expect_denied('nobody can put a device on the account of someone else',
+    format('INSERT INTO public.push_subscriptions (user_id, endpoint, p256dh, auth) VALUES (%L, %L, %L, %L)', 'ffffffff-1111-0000-0000-00000000000a', 'https://fcm.googleapis.com/x', 'k', 'a'));
+SELECT pg_temp.expect_invalid('an address that is not https is refused',
+    format('INSERT INTO public.push_subscriptions (endpoint, p256dh, auth) VALUES (%L, %L, %L)', 'http://example.com', 'k', 'a'));
+SELECT pg_temp.expect_denied('users cannot run the alerts of others', format('SELECT public.refresh_alerts_for(%L, CURRENT_DATE)', 'ffffffff-1111-0000-0000-00000000000a'));
+SELECT pg_temp.expect_denied('users cannot list the farms of others', format('SELECT * FROM public.weather_farms_for(%L)', 'ffffffff-1111-0000-0000-00000000000a'));
+SET LOCAL request.jwt.claim.sub = 'ffffffff-1111-0000-0000-00000000000a';
+SELECT pg_temp.expect('devices of others are not visible', (SELECT count(*) FROM public.push_subscriptions), 0);
+-- The browser gives a device the same address again: it must not end up with two owners.
+WITH taken AS (INSERT INTO public.push_subscriptions (endpoint, p256dh, auth) VALUES ('https://fcm.googleapis.com/esha', 'k', 'a') ON CONFLICT (endpoint) DO NOTHING RETURNING 1)
+SELECT pg_temp.expect('the device of someone else cannot be taken over', (SELECT count(*) FROM taken), 0);
+
+RESET ROLE;
+UPDATE auth.users SET raw_user_meta_data = '{"muted_alerts": ["stock"]}' WHERE id = :esha;
+UPDATE public.farms SET gps_latitude = 26.9, gps_longitude = 94.2 WHERE id = :alert_farm;
+DELETE FROM public.notifications WHERE user_id = :esha;
+SET LOCAL request.jwt.claim.sub = '';
+SET LOCAL ROLE service_role;
+SELECT public.refresh_alerts_for(:esha, CURRENT_DATE);
+RESET ROLE;
+SELECT pg_temp.expect('the schedule makes the alerts of a user, without the muted ones',
+    (SELECT count(*) FROM public.notifications WHERE user_id = :esha AND kind IN ('health_late', 'service_due', 'tasks_late')), 3);
+SELECT pg_temp.expect('and none of a kind that is switched off', (SELECT count(*) FROM public.notifications WHERE user_id = :esha AND kind LIKE 'stock%'), 0);
+SELECT pg_temp.expect('it does not stay signed in as that user', (SELECT count(*) WHERE auth.uid() IS NULL), 1);
+SET LOCAL ROLE service_role;
+SELECT pg_temp.expect('it finds the farms to get a forecast for', (SELECT count(*) FROM public.weather_farms_for(:esha) WHERE id = :alert_farm), 1);
+RESET ROLE;
+UPDATE auth.users SET raw_user_meta_data = '{"muted_alerts": ["weather"]}' WHERE id = :esha;
+SET LOCAL ROLE service_role;
+SELECT pg_temp.expect('and none for someone who does not want weather alerts', (SELECT count(*) FROM public.weather_farms_for(:esha)), 0);
+RESET ROLE;
+
+-- 6i. Mandi prices --------------------------------------------------------------
+SELECT pg_temp.expect('the made-up price is gone', (SELECT count(*) FROM public.market_data WHERE source = 'Ministry of Agriculture'), 0);
+INSERT INTO public.market_data (source, price_date, state, district, market_location, crop_name, variety, grade, unit, price_per_unit, min_price, modal_price, max_price) VALUES
+    ('agmarknet', CURRENT_DATE,      'Assam',  'Jorhat', 'Jorhat',  'Potato', 'Local', 'FAQ', 'quintal', 1200, 1000, 1200, 1300),
+    ('agmarknet', CURRENT_DATE,      'Assam',  'Cachar', 'Silchar', 'Potato', 'Local', 'FAQ', 'quintal', 1400, 1200, 1400, 1500),
+    ('agmarknet', CURRENT_DATE - 1,  'Assam',  'Jorhat', 'Jorhat',  'Potato', 'Local', 'FAQ', 'quintal', 1000, 900, 1000, 1100),
+    ('agmarknet', CURRENT_DATE - 30, 'Assam',  'Jorhat', 'Jorhat',  'Potato', 'Local', 'FAQ', 'quintal', 1, 1, 1, 1),
+    ('agmarknet', CURRENT_DATE,      'Punjab', 'Moga',   'Moga',    'Potato', 'Local', 'FAQ', 'quintal', 5000, 5000, 5000, 5000),
+    ('by hand',   CURRENT_DATE,      'Assam',  NULL,     'Majuli',  'Honey',  NULL,    NULL,  'kg',      300, NULL, NULL, NULL);
+WITH again AS (
+    INSERT INTO public.market_data (source, price_date, state, district, market_location, crop_name, variety, grade, unit, price_per_unit)
+    VALUES ('agmarknet', CURRENT_DATE, 'Assam', 'Jorhat', 'Jorhat', 'Potato', 'Local', 'FAQ', 'quintal', 1)
+    ON CONFLICT (source, price_date, state, district, market_location, crop_name, variety, grade) DO NOTHING RETURNING 1)
+SELECT pg_temp.expect('the same price is stored once', (SELECT count(*) FROM again), 0);
+SET LOCAL ROLE authenticated;
+SELECT pg_temp.expect('the board averages the markets of the latest day in a state',
+    (SELECT (modal_price * 1000 + markets)::bigint FROM public.mandi_board('Assam') WHERE crop_name = 'Potato'), 1300002);
+SELECT pg_temp.expect('and shows the days before, without old prices',
+    (SELECT (series[1] + array_length(series, 1))::bigint FROM public.mandi_board('Assam') WHERE crop_name = 'Potato'), 1002);
+SELECT pg_temp.expect('a price per kilogram is shown per quintal', (SELECT modal_price::bigint FROM public.mandi_board('Assam') WHERE crop_name = 'Honey'), 30000);
+SELECT pg_temp.expect('all states together', (SELECT modal_price::bigint FROM public.mandi_board() WHERE crop_name = 'Potato'), 2533);
+SELECT pg_temp.expect('the states that have prices', (SELECT count(*) FROM public.mandi_states()), 2);
+SELECT pg_temp.expect_denied('users cannot write prices', 'INSERT INTO public.market_data (crop_name, price_per_unit, unit, price_date) VALUES (''x'', 1, ''kg'', CURRENT_DATE)');
+SELECT pg_temp.expect_denied('users cannot list where others farm', 'SELECT * FROM public.farm_states()');
+RESET ROLE;
+
 -- 7. Every public table has RLS enabled and at least one policy -----------------
 RESET ROLE;
 SELECT pg_temp.expect('all public tables have RLS enabled',

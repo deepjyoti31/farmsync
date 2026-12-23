@@ -2,7 +2,7 @@ import { named } from '@/lib/names';
 import { t } from 'i18next';
 import React, { useMemo, useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { Info, Loader2, MapPin, MoreHorizontal, Pencil, Plus, Rows3, Trash2, TriangleAlert } from 'lucide-react';
+import { Info, Loader2, MapPin, MoreHorizontal, Pencil, Plus, Rows3, Ruler, Trash2, TriangleAlert } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
 import { useFarmScope } from '@/hooks/useFarmScope';
 import { deleteById } from '@/utils/deleteUtils';
@@ -23,9 +23,11 @@ import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSepara
 import PageHeader from '@/components/common/PageHeader';
 import AddFarmForm from '@/components/farms/AddFarmForm';
 import EditFarmForm from '@/components/farms/EditFarmForm';
+import BighaDialog from '@/components/farms/BighaDialog';
 import FarmDetailsDialog from '@/components/farms/FarmDetailsDialog';
 import AddFieldForm from '@/components/fields/AddFieldForm';
 import { fieldShapes } from '@/lib/fieldShapes';
+import { needsBighaSize, usesBigha } from '@/lib/bighaChange';
 import { toHectares } from '@/lib/yieldAnalytics';
 import type { Farm } from '@/types';
 
@@ -61,6 +63,7 @@ const FarmsList = () => {
   const [deleting, setDeleting] = useState<FarmRow | null>(null);
   const [isDeleting, setIsDeleting] = useState(false);
   const [viewingId, setViewingId] = useState<string | null>(null);
+  const [bighaFor, setBighaFor] = useState<FarmRow | null>(null);
   const [addFieldFor, setAddFieldFor] = useState<string | null>(null);
 
   const scope = useFarmScope();
@@ -80,7 +83,7 @@ const FarmsList = () => {
     queryKey: ['fields', 'all-farms', farmIds.join(',')],
     enabled: farmIds.length > 0,
     queryFn: async () => {
-      const { data, error } = await supabase.from('fields').select('id, farm_id, area, area_unit, boundaries').in('farm_id', farmIds);
+      const { data, error } = await supabase.from('fields').select('id, farm_id, name, area, area_unit, boundaries').in('farm_id', farmIds);
       if (error) throw error;
       return data ?? [];
     },
@@ -163,6 +166,11 @@ const FarmsList = () => {
                       <DropdownMenuItem onClick={() => setEditing(farm as unknown as Farm)}>
                         <Pencil className="h-4 w-4" /> {t('farms.edit_farm_2')}
                       </DropdownMenuItem>
+                      {usesBigha(farm, farmFields) && (
+                        <DropdownMenuItem onClick={() => setBighaFor(farm)}>
+                          <Ruler className="h-4 w-4" /> {t('bigha.menu')}
+                        </DropdownMenuItem>
+                      )}
                       <DropdownMenuSeparator />
                       <DropdownMenuItem onClick={() => setDeleting(farm)} className="text-destructive focus:text-destructive">
                         <Trash2 className="h-4 w-4" /> {t('farms.delete_farm')}
@@ -188,6 +196,14 @@ const FarmsList = () => {
                     <TriangleAlert className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
                     {t('farms.no_location_yet_edit_the_farm')}
                   </p>
+                )}
+                {needsBighaSize(farm, farmFields) && (
+                  <div className="flex flex-col items-start gap-1 rounded-[10px] bg-warning-tint px-3 py-2.5 text-[13px] text-[#5C3A00] dark:text-warning">
+                    <p>{t('bigha.notice')}</p>
+                    <Button variant="link" className="h-auto whitespace-normal p-0 text-start text-[13px] font-bold text-inherit underline" onClick={() => setBighaFor(farm)}>
+                      {t('bigha.choose')}
+                    </Button>
+                  </div>
                 )}
                 <div className="mt-auto flex gap-2">
                   <Button variant="outline" className="flex-1" onClick={() => setAddFieldFor(farm.id)}>
@@ -263,6 +279,8 @@ const FarmsList = () => {
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
+
+      {bighaFor && <BighaDialog farm={bighaFor} fields={byFarm.get(bighaFor.id) ?? []} onClose={() => setBighaFor(null)} />}
 
       <FarmDetailsDialog farmId={viewingId} isOpen={!!viewingId} onClose={() => setViewingId(null)} />
 

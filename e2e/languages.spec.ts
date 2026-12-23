@@ -16,7 +16,7 @@ const records = (farmer: Farmer) => ({
   financial_transactions: [{ id: 'm1', farm_id: farmer.farmId, type: 'expense', amount: 24_000, transaction_date: day(), category_id: null, description: 'Xx', payment_method: 'cash', field_crop_id: null }],
 });
 
-const pages = ['', '/tasks', '/farms', '/fields', '/crops', '/livestock', '/equipment', '/inventory', '/finances', '/weather', '/analytics', '/settings'];
+const pages = ['', '/tasks', '/farms', '/fields', '/crops', '/livestock', '/equipment', '/inventory', '/finances', '/weather', '/analytics', '/settings', '/finance/loans', '/finance/insurance'];
 
 /** Every text on the page, spoken labels included. */
 const textsOn = (page: Page) =>

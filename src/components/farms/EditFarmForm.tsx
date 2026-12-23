@@ -1,3 +1,5 @@
+import { areaUnitOptions } from '@/lib/fieldOptions';
+import { named } from '@/lib/names';
 import { errorMessage } from '@/lib/errorMessage';
 import { t } from 'i18next';
 
@@ -297,9 +299,9 @@ const EditFarmForm: React.FC<EditFarmFormProps> = ({ farm, onClose, onSuccess })
                           </SelectTrigger>
                         </FormControl>
                         <SelectContent>
-                          <SelectItem value="acres">{t('farms.acres')}</SelectItem>
-                          <SelectItem value="hectares">{t('farms.hectares')}</SelectItem>
-                          <SelectItem value="bigha">{t('farms.bigha')}</SelectItem>
+                          {areaUnitOptions(form.watch('state'), field.value).map((unit) => (
+                            <SelectItem key={unit.value} value={unit.value}>{unit.label}</SelectItem>
+                          ))}
                         </SelectContent>
                       </Select>
                       <FormMessage />
@@ -409,7 +411,7 @@ const EditFarmForm: React.FC<EditFarmFormProps> = ({ farm, onClose, onSuccess })
                   <dl className="grid grid-cols-2 gap-1 text-sm mb-3">
                     <dt className="text-muted-foreground font-medium">{t('farms.calculated_area')}</dt>
                     <dd className="font-semibold">
-                      {formatArea(calculatedArea)} {form.getValues().areaUnit}
+                      {formatArea(calculatedArea)} {named(form.getValues().areaUnit)}
                     </dd>
 
                     <dt className="text-muted-foreground font-medium">{t('farms.gps_coordinates')}</dt>

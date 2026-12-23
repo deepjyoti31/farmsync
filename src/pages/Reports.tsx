@@ -46,6 +46,7 @@ import {
 import { useQuery } from '@tanstack/react-query';
 import { Link } from 'react-router-dom';
 import { format, parseISO } from 'date-fns';
+import { unitForFile } from '@/lib/bigha';
 import { fromHectares, toHectares } from '@/lib/yieldAnalytics';
 import { supabase } from '@/integrations/supabase/client';
 import { getDateRange } from '@/lib/dateRanges';
@@ -250,7 +251,7 @@ const Reports = () => {
     } else if (reportType === 'production' && fieldsData.length > 0) {
       csv = toCsv(
         ['Field', 'Area', 'Unit', 'Soil type', 'Soil pH'],
-        fieldsData.map((f) => [f.name, f.area, f.area_unit, f.soil_type, f.soil_ph]),
+        fieldsData.map((f) => [f.name, f.area, unitForFile(f.area_unit), f.soil_type, f.soil_ph]),
       );
     } else if (reportType === 'equipment' && equipmentData.length > 0) {
       csv = toCsv(

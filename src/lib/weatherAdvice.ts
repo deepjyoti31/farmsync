@@ -1,4 +1,5 @@
 import { t } from 'i18next';
+import { DANGER } from '../../supabase/functions/_shared/dangerousWeather';
 import { format, parseISO } from 'date-fns';
 
 export interface ForecastDayLike {
@@ -33,7 +34,7 @@ export const WEATHER_RULES = {
   wetChance: 60,
   sprayMaxWind: 15,
   heatMax: 35,
-  frostMin: 4,
+  frostMin: DANGER.frostMin,
 };
 
 /** Weekday of a yyyy-MM-dd date in local time (new Date() would read it as UTC midnight). */

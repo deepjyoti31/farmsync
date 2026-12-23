@@ -26,7 +26,7 @@ import { FieldFormData, Farm } from '@/types';
 import { supabase } from '@/integrations/supabase/client';
 import { useFarmScope } from '@/hooks/useFarmScope';
 import { toast } from '@/hooks/use-toast';
-import { AREA_UNITS, SOIL_TYPE_OPTIONS, withCurrent } from '@/lib/fieldOptions';
+import { SOIL_TYPE_OPTIONS, areaUnitOptions, withCurrent } from '@/lib/fieldOptions';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 
 const fieldFormSchema = z.object({
@@ -226,7 +226,7 @@ const AddFieldForm: React.FC<AddFieldFormProps> = ({ farmId: initialFarmId, onCl
                       </SelectTrigger>
                     </FormControl>
                     <SelectContent>
-                      {withCurrent(AREA_UNITS, field.value).map((u) => (
+                      {areaUnitOptions(null, field.value).map((u) => (
                         <SelectItem key={u.value} value={u.value}>{u.label}</SelectItem>
                       ))}
                     </SelectContent>

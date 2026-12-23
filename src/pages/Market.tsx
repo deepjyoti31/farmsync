@@ -1,47 +1,16 @@
 import { named } from '@/lib/names';
 import { t } from 'i18next';
 import React, { useState, useEffect } from 'react';
-import {
-  Card,
-  CardContent,
-  CardHeader,
-  CardTitle,
-  CardDescription
-} from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import {
-  Search,
-  RefreshCw,
-  Store,
-  Leaf,
-  Users,
-  Star
-} from 'lucide-react';
+import { Search, Store, Leaf, Users } from 'lucide-react';
 import { Input } from '@/components/ui/input';
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from '@/components/ui/select';
-import { Badge } from '@/components/ui/badge';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { useFarmScope } from '@/hooks/useFarmScope';
-import { toast } from '@/hooks/use-toast';
 import FarmSelector from '@/components/farms/FarmSelector';
 import { Skeleton } from '@/components/ui/skeleton';
-import {
-  Table,
-  TableHeader,
-  TableBody,
-  TableHead,
-  TableRow,
-  TableCell
-} from '@/components/ui/table';
-
 
 // New Components and Types
 import ListingCard from '@/components/market/ListingCard';
@@ -49,23 +18,8 @@ import SupplierCard from '@/components/market/SupplierCard';
 import CreateListingDialog from '@/components/market/CreateListingDialog';
 import InquiryDialog from '@/components/market/InquiryDialog';
 import { MarketplaceListing, Supplier, MARKET_CATEGORIES } from '@/types/marketplace';
-import {
-  MarketPrice,
-  filterMarketPrices,
-  priceBoard,
-  toMarketPrice,
-} from '@/lib/marketPrices';
 import PageHeader from '@/components/common/PageHeader';
-import PriceBoard from '@/components/market/PriceBoard';
-
-/** Shown only while the market_data table is empty, and labelled as sample data in the UI. */
-const SAMPLE_MARKET_PRICES: MarketPrice[] = [
-  { commodity: 'Onion', variety: 'Red', market: 'Lasalgaon', state: 'Maharashtra', district: 'Nashik', min_price: 1200, max_price: 1800, modal_price: 1500, date: '2025-12-18' },
-  { commodity: 'Potato', variety: 'Local', market: 'Indore', state: 'Madhya Pradesh', district: 'Indore', min_price: 800, max_price: 1100, modal_price: 950, date: '2025-12-18' },
-  { commodity: 'Tomato', variety: 'Hybrid', market: 'Kolar', state: 'Karnataka', district: 'Kolar', min_price: 1500, max_price: 2200, modal_price: 1800, date: '2025-12-18' },
-  { commodity: 'Wheat', variety: 'Lokwan', market: 'Khanna', state: 'Punjab', district: 'Ludhiana', min_price: 2100, max_price: 2300, modal_price: 2200, date: '2025-12-18' },
-];
-
+import MandiPrices from '@/components/market/MandiPrices';
 
 const Market = () => {
   const [selectedFarmId, setSelectedFarmId] = useState<string | null>(null);
@@ -77,7 +31,6 @@ const Market = () => {
   const [selectedListing, setSelectedListing] = useState<MarketplaceListing | null>(null);
   const [inquiryOpen, setInquiryOpen] = useState(false);
   const [currentUser, setCurrentUser] = useState<string | null>(null);
-
 
   // Fetch Current User
   useEffect(() => {
@@ -110,50 +63,6 @@ const Market = () => {
     },
   });
 
-  // --- MARKET PRICES DATA (Existing Logic) ---
-  const [marketSearchQuery, setMarketSearchQuery] = useState('');
-  const [marketCategory, setMarketCategory] = useState<string | null>(null);
-  const [marketState, setMarketState] = useState<string | null>(null);
-
-  const { data: marketData = [], isLoading: isMarketLoading, refetch: refetchMarket } = useQuery({
-    queryKey: ['market_data'],
-    queryFn: async () => {
-      const { data, error } = await supabase
-        .from('market_data')
-        .select('*')
-        .order('price_date', { ascending: false })
-        .limit(500);
-
-      if (error) throw error;
-      return (data || []).map(toMarketPrice);
-    },
-    enabled: activeTab === 'prices'
-  });
-
-  // Until real prices are loaded into market_data, show clearly labelled sample prices.
-  const isSampleMarketData = marketData.length === 0;
-  const safeMarketData: MarketPrice[] = isSampleMarketData ? SAMPLE_MARKET_PRICES : marketData;
-
-  const marketStates = Array.from(new Set(safeMarketData.map((item) => item.state).filter(Boolean))).sort();
-  const marketCommodities = Array.from(new Set(safeMarketData.map((item) => item.commodity))).sort();
-
-  const filteredMarketData = filterMarketPrices(safeMarketData, {
-    search: marketSearchQuery,
-    commodity: marketCategory,
-    state: marketState,
-  });
-
-  // Prices arrive newest first, so the first row per crop and market is that market's latest.
-  const latestPerMarket = filteredMarketData.filter((item, i, all) =>
-    all.findIndex((o) => o.commodity === item.commodity && o.market === item.market && o.variety === item.variety) === i,
-  );
-
-  const board = priceBoard(
-    filterMarketPrices(safeMarketData, { search: marketSearchQuery, commodity: marketCategory, state: marketState }),
-    grownCrops,
-  );
-
-
   // --- MARKETPLACE LISTINGS DATA ---
   const { data: listings = [], isLoading: isListingsLoading, refetch: refetchListings } = useQuery({
     queryKey: ['marketplace_listings'],
@@ -177,7 +86,6 @@ const Market = () => {
 
   const myListings = listings.filter(l => l.seller_id === currentUser);
 
-
   // --- SUPPLIERS DATA ---
   const { data: suppliers = [], isLoading: isSuppliersLoading } = useQuery({
     queryKey: ['suppliers'],
@@ -188,7 +96,6 @@ const Market = () => {
     },
     enabled: activeTab === 'suppliers'
   });
-
 
   const handleContact = (listing: MarketplaceListing) => {
     setSelectedListing(listing);
@@ -217,109 +124,8 @@ const Market = () => {
         </TabsList>
 
         {/* --- TAB 1: MARKET PRICES --- */}
-        <TabsContent value="prices" className="space-y-6">
-          <div className="flex flex-col md:flex-row gap-4">
-            <div className="relative flex-grow">
-              <Search className="absolute start-3 top-1/2 transform -translate-y-1/2 text-muted-foreground h-4 w-4" />
-              <Input
-                className="ps-10"
-                placeholder={t('market.search_by_crop_or_market')}
-                value={marketSearchQuery}
-                onChange={(e) => setMarketSearchQuery(e.target.value)}
-              />
-            </div>
-            <div className="flex gap-2">
-              <Select value={marketCategory || undefined} onValueChange={setMarketCategory}>
-                <SelectTrigger className="w-[150px]">
-                  <SelectValue placeholder={t('market.commodity')} />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="all_commodities">{t('market.all_commodities')}</SelectItem>
-                  {marketCommodities.map((c) => (
-                    <SelectItem key={c} value={c}>{named(c)}</SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-              <Select value={marketState || undefined} onValueChange={setMarketState}>
-                <SelectTrigger className="w-[150px]">
-                  <SelectValue placeholder={t('market.state')} />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="all_states">{t('market.all_states')}</SelectItem>
-                  {marketStates.map((s) => (
-                    <SelectItem key={s} value={s}>{s}</SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-              <Button variant="outline" size="icon" onClick={() => refetchMarket()}>
-                <RefreshCw className="h-4 w-4" />
-              </Button>
-            </div>
-          </div>
-
-          <section aria-labelledby="board-h" className="surface overflow-hidden">
-            <div className="flex flex-wrap items-center gap-x-3 gap-y-1 px-5 pb-2 pt-5">
-              <h2 id="board-h" className="text-xl font-bold">{t('market.price_board')}</h2>
-              {isSampleMarketData && <Badge variant="warning">{t('market.sample_data')}</Badge>}
-              <span className="text-sm text-muted-foreground">{t('market.per_quintal_averaged_across_markets')}</span>
-              {grownCrops.length > 0 && (
-                <span className="ms-auto inline-flex items-center gap-1.5 text-[13px] text-[#34453A] dark:text-muted-foreground">
-                  <Star className="h-3.5 w-3.5 fill-harvest text-[#B26B00]" aria-hidden="true" /> {t('market.crops_you_grow_come_first')}
-                </span>
-              )}
-            </div>
-            {board.length > 0 ? (
-              <PriceBoard rows={board} />
-            ) : (
-              <p className="px-5 pb-6 text-muted-foreground">{t('market.no_prices_match')}</p>
-            )}
-          </section>
-
-          <Card>
-            <CardHeader>
-              <CardTitle className="flex items-center gap-2">
-                {t('market.every_market')}
-                {isSampleMarketData && <Badge variant="warning">{t('market.sample_data')}</Badge>}
-              </CardTitle>
-              <CardDescription>{t('market.each_markets_latest_prices_newest_first')}</CardDescription>
-            </CardHeader>
-            <CardContent>
-              <Table>
-                <TableHeader>
-                  <TableRow>
-                    <TableHead>{t('market.commodity')}</TableHead>
-                    <TableHead>{t('market.market')}</TableHead>
-                    <TableHead>{t('market.location')}</TableHead>
-                    <TableHead>{t('market.min_max')}</TableHead>
-                    <TableHead>{t('market.modal_price')}</TableHead>
-                    <TableHead>{t('market.date')}</TableHead>
-                  </TableRow>
-                </TableHeader>
-                <TableBody>
-                  {latestPerMarket.map((item, idx) => (
-                    <TableRow key={idx}>
-                      <TableCell className="font-medium">
-                        {named(item.commodity)}
-                        {item.variety && <span className="text-xs text-muted-foreground"> ({item.variety})</span>}
-                      </TableCell>
-                      <TableCell>{item.market}</TableCell>
-                      <TableCell>{item.district}, {item.state}</TableCell>
-                      <TableCell className="font-mono text-[13px]">{t('market.to', { minprice: item.min_price, maxprice: item.max_price })}</TableCell>
-                      <TableCell className="font-mono font-medium">{item.modal_price}</TableCell>
-                      <TableCell className="font-mono text-[13px]">{item.date}</TableCell>
-                    </TableRow>
-                  ))}
-                  {latestPerMarket.length === 0 && (
-                    <TableRow>
-                      <TableCell colSpan={6} className="text-center py-8 text-muted-foreground">
-                        {t('market.no_market_data_found')}
-                      </TableCell>
-                    </TableRow>
-                  )}
-                </TableBody>
-              </Table>
-            </CardContent>
-          </Card>
+        <TabsContent value="prices">
+          <MandiPrices farmState={farms.find((farm) => farm.id === selectedFarmId)?.state} grownCrops={grownCrops} />
         </TabsContent>
 
         {/* --- TAB 2: BROWSE LISTINGS --- */}

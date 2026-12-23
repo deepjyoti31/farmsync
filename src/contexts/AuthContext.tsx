@@ -7,6 +7,7 @@ import { supabase } from '@/integrations/supabase/client';
 import { useNavigate } from 'react-router-dom';
 import { toast } from '@/hooks/use-toast';
 import { getOutbox } from '@/lib/outbox';
+import { turnPushOff } from '@/lib/push';
 import { endPasswordRecovery, openedFromRecoveryLink } from '@/lib/passwordRecovery';
 import { readStoredSession, removeStoredSession, sessionOutOfReach } from '@/lib/storedSession';
 
@@ -322,6 +323,8 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     try {
       // Records not sent yet stay on this device for the next time this person logs in.
       const waiting = getOutbox().items.length;
+      // Before signing out: afterwards the server no longer takes the address off the list.
+      await Promise.race([turnPushOff().catch(() => undefined), new Promise((done) => setTimeout(done, 3000))]);
       const { error } = sessionOutOfReach() ? { error: null } : await supabase.auth.signOut();
       if (error && !isAuthRetryableFetchError(error)) throw error;
 

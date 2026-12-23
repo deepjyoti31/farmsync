@@ -7,15 +7,13 @@ If you would like to work on something, comment on (or open) the matching issue 
 
 | Item | Notes |
 | --- | --- |
-| Loan and insurance entry forms | Pages read real records but there is no form to add one yet |
 | Translations reviewed by native speakers | Every screen is translated, but the Hindi, Spanish, French, Chinese and Arabic texts were written by a machine and nobody who farms in those languages has checked them yet |
-| Unicode fonts in PDF reports | The audit PDF is in English only and uses built-in Latin fonts; product names in Devanagari or other scripts are replaced with `?` |
 
-Recently completed: saving without a signal, alerts, profit by crop, all screens in six languages, browser tests, task manager with repeating tasks, livestock health records with due reminders, livestock production tracking, crop calendar, equipment maintenance logging and scheduling, audit-ready PDF report, and profile picture upload.
+Recently completed: alerts on phones, real mandi prices, loan and insurance records, regional bigha sizes, names in every script in the PDF report, saving without a signal, alerts, profit by crop, all screens in six languages, browser tests, task manager with repeating tasks, livestock health records with due reminders, livestock production tracking, crop calendar, equipment maintenance logging and scheduling, audit-ready PDF report, and profile picture upload.
 
 ## Next: high-impact features
 
-1. **Sensor alerts and push messages.** Threshold alerts from sensors (for example soil moisture below 20%), and delivery while the app is closed. Alerts are created today only while someone has the app open.
+1. **Sensor alerts.** An alert when a reading passes a limit, for example soil moisture below 20%, using the alerts that already reach phones.
 2. **Crop photo diagnosis.** Photograph a leaf, get likely pests or diseases and treatment options, and log the treatment as an input.
 3. **Crop rotation planner.** Use each field's planting history to suggest the next crop and flag rotation problems.
 
@@ -23,7 +21,7 @@ Recently completed: saving without a signal, alerts, profit by crop, all screens
 
 - Satellite vegetation index (NDVI) overlays on field boundaries
 - Irrigation scheduling from evapotranspiration estimates and soil moisture
-- Market price alerts and automatic import of official mandi prices
+- Alerts when the price of a crop you grow passes a limit
 - Carbon footprint estimates from input and fuel logs
 - SMS or WhatsApp alerts for low-connectivity users
 - Livestock genealogy and breeding planner
@@ -31,6 +29,5 @@ Recently completed: saving without a signal, alerts, profit by crop, all screens
 ## Known limitations
 
 - Adding or editing farms, fields, machines and animals, and deleting anything, requires a network connection. Everyday records can be saved offline.
-- The mandi price board shows labelled sample data until `market_data` is populated.
+- Mandi prices cover India, from Agmarknet. The board shows labelled sample data until they are set up (`docs/deployment.md`).
 - Compliance checks automate banned-input rules only; other rule types are flagged for manual review.
-- The bigha conversion uses 0.25 ha, which is common in north India but varies by region (`src/lib/yieldAnalytics.ts`).

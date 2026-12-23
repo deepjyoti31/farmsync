@@ -1314,6 +1314,8 @@ export type Database = {
           id: string
           interest_rate: number
           provider: string
+          repayment: string
+          start_date: string | null
           status: string | null
           term_months: number
         }
@@ -1324,6 +1326,8 @@ export type Database = {
           id?: string
           interest_rate: number
           provider: string
+          repayment?: string
+          start_date?: string | null
           status?: string | null
           term_months: number
         }
@@ -1334,6 +1338,8 @@ export type Database = {
           id?: string
           interest_rate?: number
           provider?: string
+          repayment?: string
+          start_date?: string | null
           status?: string | null
           term_months?: number
         }
@@ -1352,6 +1358,7 @@ export type Database = {
           created_at: string
           crop_name: string
           district: string | null
+          grade: string | null
           id: string
           market_location: string | null
           max_price: number | null
@@ -1369,6 +1376,7 @@ export type Database = {
           created_at?: string
           crop_name: string
           district?: string | null
+          grade?: string | null
           id?: string
           market_location?: string | null
           max_price?: number | null
@@ -1386,6 +1394,7 @@ export type Database = {
           created_at?: string
           crop_name?: string
           district?: string | null
+          grade?: string | null
           id?: string
           market_location?: string | null
           max_price?: number | null
@@ -1546,6 +1555,7 @@ export type Database = {
           kind: string | null
           message: string | null
           params: Json
+          pushed_at: string | null
           read: boolean
           title: string
           type: string
@@ -1560,6 +1570,7 @@ export type Database = {
           kind?: string | null
           message?: string | null
           params?: Json
+          pushed_at?: string | null
           read?: boolean
           title: string
           type: string
@@ -1574,6 +1585,7 @@ export type Database = {
           kind?: string | null
           message?: string | null
           params?: Json
+          pushed_at?: string | null
           read?: boolean
           title?: string
           type?: string
@@ -1908,6 +1920,42 @@ export type Database = {
         }
         Relationships: []
       }
+      push_subscriptions: {
+        Row: {
+          auth: string
+          created_at: string
+          endpoint: string
+          id: string
+          language: string
+          p256dh: string
+          time_zone: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          auth: string
+          created_at?: string
+          endpoint: string
+          id?: string
+          language?: string
+          p256dh: string
+          time_zone?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Update: {
+          auth?: string
+          created_at?: string
+          endpoint?: string
+          id?: string
+          language?: string
+          p256dh?: string
+          time_zone?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       sustainability_logs: {
         Row: {
           created_at: string
@@ -2170,6 +2218,24 @@ export type Database = {
       migrate_users_to_organizations: {
         Args: Record<PropertyKey, never>
         Returns: undefined
+      }
+      mandi_board: {
+        Args: {
+          p_state?: string
+        }
+        Returns: {
+          crop_name: string
+          price_date: string
+          min_price: number
+          modal_price: number
+          max_price: number
+          markets: number
+          series: number[]
+        }[]
+      }
+      mandi_states: {
+        Args: Record<PropertyKey, never>
+        Returns: string[]
       }
       refresh_alerts: {
         Args: {

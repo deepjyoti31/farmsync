@@ -59,6 +59,7 @@ const matches = (row, column, condition) => {
     eq: () => text === plain(wanted),
     neq: () => text !== plain(wanted),
     is: () => (wanted === 'null' ? text === null : text === wanted),
+    ilike: () => text !== null && text.toLowerCase().includes(plain(wanted).replace(/%/g, '').toLowerCase()),
     in: () => wanted.slice(1, -1).split(',').map(plain).includes(text),
     gt: () => text !== null && text > plain(wanted),
     gte: () => text !== null && text >= plain(wanted),
@@ -165,6 +166,11 @@ const handle = (request, response, body) => {
     const table = url.pathname.slice('/rest/v1/'.length);
     if (!requests.has(user)) requests.set(user, []);
     requests.get(user).push(`${request.method} ${table}`);
+    if (table === 'rpc/mandi_states') return json(200, [...new Set(tableOf(user, '_mandi_board').map((row) => row.state))].sort());
+    if (table === 'rpc/mandi_board') {
+      const { p_state: state } = JSON.parse(body || '{}');
+      return json(200, tableOf(user, '_mandi_board').filter((row) => !state || row.state === state));
+    }
     if (table.startsWith('rpc/')) return json(200, null);
 
     const rows = tableOf(user, table);
@@ -174,6 +180,14 @@ const handle = (request, response, body) => {
       // An upsert that ignores duplicates answers with the rows it did add.
       const unique = url.searchParams.get('on_conflict')?.split(',');
       if (unique) {
+        if ((request.headers.prefer ?? '').includes('resolution=merge-duplicates')) {
+          for (const row of added) {
+            const known = rows.find((r) => unique.every((column) => r[column] === row[column]));
+            if (known) Object.assign(known, row, { id: known.id, created_at: known.created_at });
+            else rows.push(row);
+          }
+          return json(201, wantsRows ? added : undefined);
+        }
         const fresh = added.filter((row) => !rows.some((r) => unique.every((column) => r[column] === row[column])));
         rows.push(...fresh);
         return json(201, wantsRows ? fresh : undefined);
@@ -197,6 +211,7 @@ const handle = (request, response, body) => {
     return json(200, one ? page[0] : page, { 'content-range': `${page.length ? `${offset}-${offset + page.length - 1}` : '*'}/${found.length}` });
   }
 
+  if (url.pathname === '/functions/v1/send-alerts') return json(200, { sent: tableOf(user, 'push_subscriptions').length });
   if (url.pathname === '/functions/v1/get-weather') {
     const [weather] = tableOf(user, '_weather');
     return weather ? json(200, weather) : json(500, { error: 'Internal server error' });

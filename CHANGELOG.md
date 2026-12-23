@@ -7,6 +7,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ### Added
 
+- **Real mandi prices** from the Government of India (Agmarknet), for the state of the farm, with its own crops first. Needs a free key and a one-time setup, see `docs/deployment.md`. Migration `20261223170000_mandi_prices.sql`.
+- **Alerts on the phone while the app is closed**, early in the morning, at noon and in the evening, in the language of the device. Switch them on in Settings. Needs a one-time setup, see `docs/deployment.md`. Migration `20261223160000_push_alerts.sql`.
+- **Loans and insurance can be recorded**, changed and deleted. A loan shows its next payment and what is left to repay, for monthly payments and for crop loans repaid in one go. A policy says when it has to be renewed. Migration `20261223150000_loan_terms.sql`.
+- **The bigha of your region.** Nine common sizes can be chosen, from 632 m² in western Uttar Pradesh to 6,773 m² in Nepal, or any other size. The usual one is suggested from the farm's state.
 - **Every screen in six languages**: English, Hindi, Spanish, French, Chinese and Arabic, including dates, units, categories, crop and animal names and weather. Before, most pages were in English whatever the language. The translations are machine-made and need a review by native speakers.
 - **Saving without a signal**: tasks, money, plantings and harvests, stock, animal health and production, and input and water logs are kept on the device and sent in order when the connection returns. The top bar shows how many are waiting, and lists any the server refused.
 - **Profit by crop** on Analytics: income, costs, cost per hectare and break-even price for each planting, crop or field. Link an entry to a planting when recording it or in the list on Finances. Migration `20261223130000_money_per_planting.sql`.
@@ -29,6 +33,11 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ### Fixed
 
+- In Arabic, the knob of a switch slid out of its track when it was on. Long titles of dialogs ran under the close button on phones.
+- Every installation came with one made-up price, rice at ₹22.50 "from the Ministry of Agriculture", shown as if it were per quintal and without the "sample data" label. It is removed.
+- The Loans page added up the full amount of every loan as still owed, however much had been repaid, and showed loans and policies of every workspace at once.
+- Every bigha was counted as 2,500 m². In Assam and West Bengal, where it is 1,338 m², yields per hectare came out at about half of what they were, and so did costs per hectare. The Farms page now asks farms measured in bigha for their size, and shows what changes before saving.
+- The audit report PDF printed `?` for every letter of a name in Hindi, Bengali, Arabic, Chinese or any other script. Names, notes and places now print as they were typed. Its dates also came out unreadable when the app was in Hindi, Arabic or Chinese; they are always in English now, like the rest of the report.
 - A wrong password, an unconfirmed email, too many attempts and similar problems were always explained in English, in Supabase's words. They now appear in the language of the app.
 - In Arabic, everything inside tabs, and menus and lists, was still laid out from left to right, spacing and icons were on the wrong side in many places, and chart labels covered the chart.
 - On phones, the two chart cards on Analytics were squeezed into part of the screen.

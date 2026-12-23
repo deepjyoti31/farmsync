@@ -39,6 +39,7 @@ flowchart LR
 | Auth and tenancy | `src/contexts/AuthContext.tsx` | Session, the user's organizations, the selected organization and the user's role in it |
 | Data access | `@tanstack/react-query` + `src/integrations/supabase/client.ts` | Queries call Supabase directly; query keys include the selected farm so switching farms refetches |
 | Money per crop | `src/lib/cropProfit.ts` | An entry can be linked to a planting (`financial_transactions.field_crop_id`); Analytics adds them up per planting, crop or field. Entries without a link belong to the farm as a whole and are listed separately, not spread over the crops |
+| Mandi prices | `src/hooks/useMandiPrices.ts`, `src/components/market/MandiPrices.tsx` | A state has over a thousand prices a day, so the database sums them up per crop (`mandi_board()`), and single markets are loaded 200 at a time |
 | Pure logic | `src/lib` | Unit conversion, yield maths, market price summaries, telemetry shaping, CSV export, date ranges, compliance checks. Covered by Vitest |
 | UI primitives | `src/components/ui` | shadcn/ui components. Treat as vendored code; prefer composing over editing |
 
@@ -85,7 +86,7 @@ Every text on screen comes from `public/locales/<lang>/translation.json`, in Eng
 - Values stored in the database (categories, crops, animals, units, statuses, weather conditions) stay in English there and are shown with `named(value)` from `src/lib/names.ts`. What people typed themselves is not in its list and is shown as it is.
 - `src/lib/dateLocale.ts` sets the language of dates for date-fns.
 - Arabic is laid out from right to left. Use the start and end classes (`ms-`, `pe-`, `start-`, `text-end`), not left and right ones. Charts and maps keep their direction (`src/index.css`).
-- CSV files and the audit PDF are in English in every language.
+- CSV files and the audit PDF are in English in every language. Names in other scripts are drawn by the browser and placed in the PDF as pictures (`src/lib/pdf/anyScript.ts`), because jsPDF cannot join or reorder letters.
 - `src/locales.test.ts` fails when a language lacks a text, a plural form or a filled-in value, or when the code asks for a text that does not exist. `e2e/languages.spec.ts` looks for English texts left on the everyday screens.
 
 ## Edge functions
@@ -93,7 +94,17 @@ Every text on screen comes from `public/locales/<lang>/translation.json`, in Eng
 | Function | Called by | Purpose |
 | --- | --- | --- |
 | `get-weather` | Weather page and dashboard widget, with the user's JWT | Proxies WeatherAPI.com so the API key never reaches the browser |
+| `send-alerts` | A schedule in the database, every hour | Brings the alerts of people who want them on a device up to date, and sends what is new. See [below](#alerts-while-the-app-is-closed) |
+| `fetch-mandi-prices` | A schedule in the database, three times a day | Loads the government's mandi prices for the states people farm in. See [deployment.md](deployment.md#5-mandi-prices) |
 | `ingest-telemetry` | IoT devices | Authenticates a device by its API key and inserts a telemetry row using the service role. See [iot-integration.md](iot-integration.md) |
+
+### Alerts while the app is closed
+
+- A device is stored in `push_subscriptions` when someone switches alerts on (`src/lib/push.ts`), and removed when they switch them off or sign out.
+- `supabase/functions/send-alerts/run.ts` decides who gets what and when, without touching the network, so it is unit tested. It calls `refresh_alerts_for()`, which is `refresh_alerts()` in the name of a user, and adds weather alerts from the forecast.
+- Dangerous weather is defined once, in `supabase/functions/_shared/dangerousWeather.ts`, for the app and the function.
+- The message holds what an alert is about, not its text. `public/push-worker.js`, part of the service worker, puts it into words from the stored translation files. A test compares every alert in every language with the one in the app.
+- Encryption and signing (`_shared/webPush.ts`) use only WebCrypto and are tested with the example of RFC 8291.
 
 ## Build
 

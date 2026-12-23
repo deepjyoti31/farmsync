@@ -14,28 +14,24 @@ export interface MarketPrice {
   date: string;
 }
 
-export interface CommoditySummary {
-  commodity: string;
-  avgPrice: number;
-  /** Percentage change of the latest day's average versus the previous day's, or null if unknown. */
-  trendPercent: number | null;
-}
-
 /** Select values that mean "do not filter". */
 export const ALL_COMMODITIES = 'all_commodities';
 export const ALL_STATES = 'all_states';
 
-/** Convert a `market_data` row into the shape used by the UI. */
-export function toMarketPrice(row: Tables<'market_data'>): MarketPrice {
-  const modal = Number(row.modal_price ?? row.price_per_unit);
+const QUINTALS: Record<string, number> = { quintal: 1, kg: 0.01, tonne: 10, tonnes: 10 };
+
+/** Convert a `market_data` row into the shape used by the UI, where every price is per quintal. */
+export function toMarketPrice(row: Omit<Tables<'market_data'>, 'grade'>): MarketPrice {
+  const perQuintal = (price: number) => Math.round((Number(price) / (QUINTALS[row.unit?.toLowerCase() ?? ''] ?? 1)) * 100) / 100;
+  const modal = perQuintal(row.modal_price ?? row.price_per_unit);
   return {
     commodity: row.crop_name,
     variety: row.variety ?? '',
     market: row.market_location ?? '',
     state: row.state ?? '',
     district: row.district ?? '',
-    min_price: Number(row.min_price ?? modal),
-    max_price: Number(row.max_price ?? modal),
+    min_price: row.min_price == null ? modal : perQuintal(row.min_price),
+    max_price: row.max_price == null ? modal : perQuintal(row.max_price),
     modal_price: modal,
     date: row.price_date,
   };
@@ -66,36 +62,6 @@ function average(values: number[]): number {
   return values.length === 0 ? 0 : values.reduce((sum, v) => sum + v, 0) / values.length;
 }
 
-/**
- * Average modal price per commodity, plus the trend between the two most recent
- * price dates. The trend is null when there is only one date of data.
- */
-export function summarizeCommodities(prices: MarketPrice[], limit = 4): CommoditySummary[] {
-  const byCommodity = new Map<string, MarketPrice[]>();
-  for (const p of prices) {
-    const list = byCommodity.get(p.commodity) ?? [];
-    list.push(p);
-    byCommodity.set(p.commodity, list);
-  }
-
-  return Array.from(byCommodity.keys())
-    .sort()
-    .slice(0, limit)
-    .map((commodity) => {
-      const items = byCommodity.get(commodity)!;
-      const dates = Array.from(new Set(items.map((i) => i.date))).sort().reverse();
-      const latest = items.filter((i) => i.date === dates[0]).map((i) => i.modal_price);
-      const previous = items.filter((i) => i.date === dates[1]).map((i) => i.modal_price);
-
-      const latestAvg = average(latest);
-      const previousAvg = average(previous);
-      const trendPercent =
-        previous.length > 0 && previousAvg > 0 ? ((latestAvg - previousAvg) / previousAvg) * 100 : null;
-
-      return { commodity, avgPrice: latestAvg, trendPercent };
-    });
-}
-
 export interface BoardRow {
   commodity: string;
   /** Latest price date for this commodity */
@@ -112,13 +78,65 @@ export interface BoardRow {
   markets: number;
 }
 
+/** What a crop is called when it is sold: rice leaves the farm as paddy. */
+const SOLD_AS: Record<string, string[]> = { rice: ['paddy', 'rice'], corn: ['maize'] };
+
+const namesSold = (crops: string[]) =>
+  new Set(crops.map((crop) => crop.trim().toLowerCase()).flatMap((crop) => SOLD_AS[crop] ?? [crop]));
+
+const pinnedFirst = (a: BoardRow, b: BoardRow) => Number(b.pinned) - Number(a.pinned) || a.commodity.localeCompare(b.commodity);
+
+/** A row of mandi_board(), which sums the prices up in the database. */
+export interface BoardSource {
+  crop_name: string;
+  price_date: string;
+  min_price: number;
+  modal_price: number;
+  max_price: number;
+  markets: number;
+  series: number[];
+}
+
+/** The price board as the database worked it out, with the crops the farm grows first. */
+export function boardRows(rows: BoardSource[], grown: string[] = []): BoardRow[] {
+  const pin = namesSold(grown);
+  return rows
+    .map((row) => {
+      const series = row.series.map(Number);
+      const before = series.at(-2);
+      const last = Number(row.modal_price);
+      return {
+        commodity: row.crop_name,
+        date: row.price_date,
+        min: Number(row.min_price),
+        modal: last,
+        max: Number(row.max_price),
+        series,
+        changePercent: before ? ((last - before) / before) * 100 : null,
+        pinned: pin.has(row.crop_name.toLowerCase()),
+        markets: row.markets,
+      };
+    })
+    .sort(pinnedFirst);
+}
+
+/** A few prices for the Today page: the farm's own crops, then what is sold in most markets. */
+export const pricesForToday = (rows: BoardRow[], limit = 4): BoardRow[] =>
+  [...rows].sort((a, b) => Number(b.pinned) - Number(a.pinned) || b.markets - a.markets || a.commodity.localeCompare(b.commodity)).slice(0, limit);
+
+export function filterBoard(rows: BoardRow[], filters: Pick<MarketFilters, 'search' | 'commodity'>): BoardRow[] {
+  const search = filters.search?.trim().toLowerCase() ?? '';
+  const commodity = filters.commodity && filters.commodity !== ALL_COMMODITIES ? filters.commodity : null;
+  return rows.filter((row) => (!commodity || row.commodity === commodity) && (!search || `${row.commodity} ${named(row.commodity)}`.toLowerCase().includes(search)));
+}
+
 /**
  * One row per commodity for the price board: the latest day's min / modal / max
  * (averaged over markets), a short trend, and the change since the previous day.
  * Crops in `pinned` (matched case-insensitively) come first, then alphabetical.
  */
 export function priceBoard(prices: MarketPrice[], pinned: string[] = [], days = 7): BoardRow[] {
-  const pin = new Set(pinned.map((p) => p.trim().toLowerCase()));
+  const pin = namesSold(pinned);
   const by = new Map<string, MarketPrice[]>();
   for (const p of prices) by.set(p.commodity, [...(by.get(p.commodity) ?? []), p]);
 
@@ -142,7 +160,7 @@ export function priceBoard(prices: MarketPrice[], pinned: string[] = [], days = 
       markets: new Set(today.map((i) => i.market)).size,
     });
   }
-  return rows.sort((a, b) => Number(b.pinned) - Number(a.pinned) || a.commodity.localeCompare(b.commodity));
+  return rows.sort(pinnedFirst);
 }
 
 /** SVG polyline points for a sparkline of `values` in a `w` x `h` box. */

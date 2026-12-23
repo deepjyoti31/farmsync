@@ -1,7 +1,8 @@
 import { named } from './names';
 import type { TFunction } from 'i18next';
-import type { Tables, TablesInsert } from '@/integrations/supabase/types';
-import { WEATHER_RULES, type ForecastDayLike } from './weatherAdvice';
+import type { Tables } from '@/integrations/supabase/types';
+
+export { weatherAlerts } from '../../supabase/functions/_shared/dangerousWeather';
 
 export type NotificationRow = Tables<'notifications'>;
 
@@ -47,42 +48,6 @@ export const describeAlert = (row: Pick<NotificationRow, 'kind' | 'params' | 'ti
   if (params.unit) values.unit = named(String(params.unit));
   return { ...kind, title: t(`alerts.${row.kind}.title`, values), body: t(`alerts.${row.kind}.body`, values) };
 };
-
-/** Weather bad enough to warn about, as opposed to the everyday advice on the Weather page. */
-const DANGER = { heatMax: 40, heavyRainMm: 50, daysAhead: 3 };
-
-type Day = ForecastDayLike & { precipitation_mm?: number };
-
-/** The alerts a forecast calls for, ready to store. One per farm, day and kind. */
-export const weatherAlerts = (
-  forecast: Day[],
-  farm: { id: string; name: string },
-  userId: string,
-  today: string,
-): TablesInsert<'notifications'>[] =>
-  forecast
-    .filter((day) => day.date >= today)
-    .slice(0, DANGER.daysAhead)
-    .flatMap((day) => {
-      const alert = (kind: string, title: string, params: Record<string, number>) => ({
-        user_id: userId,
-        farm_id: farm.id,
-        kind,
-        type: 'warning',
-        dedupe_key: `${kind}:${farm.id}:${day.date}`,
-        title,
-        message: `${day.date}, ${farm.name}`,
-        params: { farm: farm.name, date: day.date, ...params },
-      });
-      const low = Math.round(day.temperature_min);
-      const high = Math.round(day.temperature_max);
-      const rain = Math.round(day.precipitation_mm ?? 0);
-      return [
-        ...(day.temperature_min <= WEATHER_RULES.frostMin ? [alert('frost', `Frost risk: down to ${low}°`, { temperature: low })] : []),
-        ...(day.temperature_max >= DANGER.heatMax ? [alert('heat', `Extreme heat: up to ${high}°`, { temperature: high })] : []),
-        ...(rain >= DANGER.heavyRainMm ? [alert('heavy_rain', `Heavy rain: about ${rain} mm`, { rain })] : []),
-      ];
-    });
 
 /** The alert groups a user has switched off. */
 export const mutedAlerts = (metadata: Record<string, unknown> | undefined): AlertGroup[] => {

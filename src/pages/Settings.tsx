@@ -2,6 +2,7 @@ import { errorMessage } from '@/lib/errorMessage';
 import { t } from 'i18next';
 import React, { useState } from 'react';
 import AlertSettings from '@/components/settings/AlertSettings';
+import PushSettings from '@/components/settings/PushSettings';
 import { useAuth } from '@/contexts/AuthContext';
 import { toast } from '@/hooks/use-toast';
 import { Button } from '@/components/ui/button';
@@ -214,7 +215,8 @@ const Settings = () => {
             </Card>
           </TabsContent>
           
-          <TabsContent value="notifications">
+          <TabsContent value="notifications" className="space-y-6">
+            <PushSettings />
             <AlertSettings />
           </TabsContent>
           

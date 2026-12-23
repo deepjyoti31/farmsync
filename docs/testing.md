@@ -37,6 +37,8 @@ Add `--headed` to watch it, or `--ui` to step through it. Build again after chan
 - It refuses filters it does not know, rather than returning everything. Add the filter to `matches` when a page starts using a new one.
 - `farmer` from `e2e/fixtures.ts` is a signed-in person with a farm, a field and a cow. `farmer.start(path, rows)` opens the app, `farmer.goOffline()` cuts the connection, and `farmer.rows(table)` shows what reached the server.
 
+- Tests of alerts on phones run in the full Chromium (`channel: 'chromium'`), because the slim one the others use cannot show notifications. `npx playwright install chromium` installs both.
+
 ### What to test here
 
 Use a browser test for what unit tests cannot see: the service worker, reloads, a lost connection, moving between pages, and layout. Everything else is faster and clearer as a unit test.
