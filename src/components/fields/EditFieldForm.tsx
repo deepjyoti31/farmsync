@@ -28,14 +28,14 @@ import { useQueryClient } from '@tanstack/react-query';
 
 const fieldFormSchema = z.object({
   name: z.string().min(2, { message: 'Field name must be at least 2 characters' }),
-  area: z.coerce.number().positive({ message: 'Area must be a positive number' }),
+  area: z.coerce.number<number>().positive({ message: 'Area must be a positive number' }),
   areaUnit: z.string().default('acres'),
   // Optional when editing: a field saved without soil details must not gain
   // made-up ones ("Clay", pH 7) just because its name or area was changed.
   soilType: z.string().optional(),
   soilPH: z.union([
     z.literal(''),
-    z.coerce.number().min(0, { message: 'Soil pH must be at least 0' }).max(14, { message: 'Soil pH must be at most 14' }),
+    z.coerce.number<number>().min(0, { message: 'Soil pH must be at least 0' }).max(14, { message: 'Soil pH must be at most 14' }),
   ]).optional(),
 });
 
@@ -54,7 +54,7 @@ const EditFieldForm: React.FC<EditFieldFormProps> = ({ field, onClose, onSuccess
   const unitOptions = withCurrent(AREA_UNITS, field.areaUnit);
   const soilOptions = withCurrent(SOIL_TYPE_OPTIONS, field.soilType);
 
-  const form = useForm<FieldFormData>({
+  const form = useForm<z.input<typeof fieldFormSchema>, unknown, FieldFormData>({
     resolver: zodResolver(fieldFormSchema),
     defaultValues: {
       name: field.name,

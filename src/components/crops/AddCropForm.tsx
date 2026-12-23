@@ -41,7 +41,7 @@ const cropTypes = ['vegetables', 'fruits', 'cereals', 'flowers'] as const;
 
 const formSchema = z.object({
   cropType: z.enum(cropTypes, {
-    required_error: "Please select a crop type"
+    error: "Please select a crop type"
   }),
   cropId: z.string().uuid({
     message: "Please select a crop"
@@ -50,11 +50,11 @@ const formSchema = z.object({
     message: "Please select a field"
   }),
   plantingDate: z.date({
-    required_error: "Planting date is required",
+    error: "Planting date is required",
   }),
   expectedHarvestDate: z.date().optional(),
   status: z.enum(['planned', 'planted', 'growing', 'harvested', 'failed'], {
-    required_error: "Please select a status",
+    error: "Please select a status",
   }),
   notes: z.string().optional(),
 });

@@ -21,7 +21,7 @@ const equipmentSchema = z.object({
   manufacturer: z.string().optional(),
   model: z.string().optional(),
   purchase_date: z.string().optional(),
-  purchase_price: z.coerce.number().optional(),
+  purchase_price: z.coerce.number<number>().optional(),
   status: z.enum(['operational', 'needs maintenance', 'in repair', 'inactive']),
   last_maintenance_date: z.string().optional(),
   next_maintenance_date: z.string().optional(),

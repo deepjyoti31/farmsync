@@ -56,7 +56,7 @@ export async function setTaskCompleted(task: TaskRow, completed: boolean): Promi
   // Remember the day the series aims for when a short month moved this
   // occurrence earlier (31 Jan, 28 Feb, then 31 Mar again, not 28 Mar).
   const anchor = nextRecurrenceDay(task.due_date, task.recurrence, task.recurrence_day);
-  let { error: insertError } = await supabase.from('tasks').insert(anchor ? { ...occurrence, recurrence_day: anchor } : occurrence);
+  let { error: insertError } = await supabase.from('tasks').insert({ ...occurrence, ...(anchor ? { recurrence_day: anchor } : {}) });
   // A database without the recurrence_day column (migration not applied yet)
   // must still get its next occurrence.
   if (insertError && anchor && (insertError.code === 'PGRST204' || insertError.code === '42703')) {

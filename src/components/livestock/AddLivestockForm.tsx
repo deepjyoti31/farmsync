@@ -41,10 +41,10 @@ const formSchema = z.object({
   }),
   breed: z.string().optional(),
   gender: z.enum(['male', 'female', 'unknown'], {
-    required_error: "Please select a gender",
+    error: "Please select a gender",
   }),
   status: z.enum(['active', 'sold', 'deceased'], {
-    required_error: "Please select a status",
+    error: "Please select a status",
   }).default('active'),
   tagId: z.string().optional(),
   birthDate: z.date().optional(),
@@ -76,7 +76,7 @@ const AddLivestockForm: React.FC<AddLivestockFormProps> = ({ farmId, onSuccess, 
     },
   });
 
-  const form = useForm<FormValues>({
+  const form = useForm<z.input<typeof formSchema>, unknown, FormValues>({
     resolver: zodResolver(formSchema),
     defaultValues: {
       status: 'active',

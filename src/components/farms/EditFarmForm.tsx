@@ -53,7 +53,7 @@ const EditFarmForm: React.FC<EditFarmFormProps> = ({ farm, onClose, onSuccess })
   const [calculatedArea, setCalculatedArea] = useState<number>(0);
   const [centerCoordinates, setCenterCoordinates] = useState<[number, number]>([0, 0]);
 
-  const form = useForm<FarmFormData>({
+  const form = useForm<z.input<typeof farmFormSchema>, unknown, FarmFormData>({
     resolver: zodResolver(farmFormSchema),
     defaultValues: {
       name: farm.name || '',

@@ -53,7 +53,7 @@ const AddFarmForm: React.FC<AddFarmFormProps> = ({ onClose, onSuccess }) => {
   const [centerCoordinates, setCenterCoordinates] = useState<[number, number]>([0, 0]);
   const { user, currentOrganization } = useAuth();
 
-  const form = useForm<FarmFormData>({
+  const form = useForm<z.input<typeof farmFormSchema>, unknown, FarmFormData>({
     resolver: zodResolver(farmFormSchema),
     defaultValues: {
       name: '',

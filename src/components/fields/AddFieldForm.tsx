@@ -30,10 +30,10 @@ import { useQuery, useQueryClient } from '@tanstack/react-query';
 const fieldFormSchema = z.object({
   name: z.string().min(2, { message: 'Field name must be at least 2 characters' }),
   farmId: z.string().min(1, { message: 'Please select a farm' }),
-  area: z.coerce.number().positive({ message: 'Area must be a positive number' }),
+  area: z.coerce.number<number>().positive({ message: 'Area must be a positive number' }),
   areaUnit: z.string().default('acres'),
   soilType: z.string().min(2, { message: 'Soil type must be at least 2 characters' }),
-  soilPH: z.coerce.number().min(0, { message: 'Soil pH must be at least 0' }).max(14, { message: 'Soil pH must be at most 14' }),
+  soilPH: z.coerce.number<number>().min(0, { message: 'Soil pH must be at least 0' }).max(14, { message: 'Soil pH must be at most 14' }),
 });
 
 interface AddFieldFormProps {
@@ -71,7 +71,7 @@ const AddFieldForm: React.FC<AddFieldFormProps> = ({ farmId: initialFarmId, onCl
     },
   });
 
-  const form = useForm<FieldFormData & { farmId: string }>({
+  const form = useForm<z.input<typeof fieldFormSchema>, unknown, z.output<typeof fieldFormSchema>>({
     resolver: zodResolver(fieldFormSchema),
     defaultValues: {
       name: '',
@@ -104,7 +104,7 @@ const AddFieldForm: React.FC<AddFieldFormProps> = ({ farmId: initialFarmId, onCl
     }
   };
 
-  const onSubmit = async (data: FieldFormData & { farmId: string }) => {
+  const onSubmit = async (data: z.output<typeof fieldFormSchema>) => {
     try {
       setIsSubmitting(true);
 

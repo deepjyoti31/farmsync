@@ -7,7 +7,7 @@ Plan for about 15 minutes.
 
 | Tool | Version | Notes |
 | --- | --- | --- |
-| Node.js | 18.18 or newer (20 recommended) | `nvm use` picks the version in `.nvmrc` |
+| Node.js | 22.12 or newer | `nvm use` picks the version in `.nvmrc` |
 | npm | Comes with Node | The repository uses `package-lock.json` |
 | Supabase account | Free tier is enough | <https://supabase.com> |
 | Mapbox token | Optional | Needed for farm boundary maps |

@@ -53,7 +53,7 @@ FarmSync is designed the other way round:
 
 ## Quick start
 
-You need **Node.js 18.18+** (20 recommended) and a free **[Supabase](https://supabase.com)** project.
+You need **Node.js 22.12 or newer** and a free **[Supabase](https://supabase.com)** project.
 A [Mapbox](https://www.mapbox.com) token enables maps and a [WeatherAPI.com](https://www.weatherapi.com) key enables forecasts; both have free tiers.
 
 ```bash
