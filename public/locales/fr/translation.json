@@ -2328,5 +2328,22 @@
         "start": "Débute le",
         "end": "Se termine le",
         "ends_before_start": "Le contrat se termine avant de commencer. Vérifiez les deux dates."
+    },
+    "push": {
+        "title": "Alertes sur cet appareil",
+        "description": "Recevez les alertes ici même quand FarmSync est fermé : tôt le matin, à midi et le soir, s'il y a du nouveau.",
+        "switch": "Envoyer les alertes à cet appareil",
+        "install_first": "Sur iPhone ou iPad, cela fonctionne depuis l'écran d'accueil. Touchez Partager, puis « Sur l'écran d'accueil », ouvrez FarmSync de là et revenez sur cette page.",
+        "blocked": "Les notifications de FarmSync sont bloquées sur cet appareil. Autorisez-les dans les réglages du navigateur, puis rechargez cette page.",
+        "failed": "Cela n'a pas fonctionné",
+        "test": "Envoyer une alerte d'essai",
+        "test_sent": "Envoyée. Elle devrait s'afficher d'ici une minute.",
+        "test_none": "Envoi impossible. Désactivez puis réactivez les alertes et réessayez.",
+        "test_title": "Les alertes fonctionnent sur cet appareil",
+        "test_body": "Les nouvelles de vos fermes s'afficheront ici.",
+        "several_one": "{{count}} point à surveiller",
+        "several_many": "{{count}} points à surveiller",
+        "several_other": "{{count}} points à surveiller",
+        "several_body": "Ouvrez FarmSync pour les voir."
     }
 }

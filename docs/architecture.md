@@ -93,7 +93,16 @@ Every text on screen comes from `public/locales/<lang>/translation.json`, in Eng
 | Function | Called by | Purpose |
 | --- | --- | --- |
 | `get-weather` | Weather page and dashboard widget, with the user's JWT | Proxies WeatherAPI.com so the API key never reaches the browser |
+| `send-alerts` | A schedule in the database, every hour | Brings the alerts of people who want them on a device up to date, and sends what is new. See [below](#alerts-while-the-app-is-closed) |
 | `ingest-telemetry` | IoT devices | Authenticates a device by its API key and inserts a telemetry row using the service role. See [iot-integration.md](iot-integration.md) |
+
+### Alerts while the app is closed
+
+- A device is stored in `push_subscriptions` when someone switches alerts on (`src/lib/push.ts`), and removed when they switch them off or sign out.
+- `supabase/functions/send-alerts/run.ts` decides who gets what and when, without touching the network, so it is unit tested. It calls `refresh_alerts_for()`, which is `refresh_alerts()` in the name of a user, and adds weather alerts from the forecast.
+- Dangerous weather is defined once, in `supabase/functions/_shared/dangerousWeather.ts`, for the app and the function.
+- The message holds what an alert is about, not its text. `public/push-worker.js`, part of the service worker, puts it into words from the stored translation files. A test compares every alert in every language with the one in the app.
+- Encryption and signing (`_shared/webPush.ts`) use only WebCrypto and are tested with the example of RFC 8291.
 
 ## Build
 

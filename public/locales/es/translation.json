@@ -2328,5 +2328,22 @@
         "start": "Empieza el",
         "end": "Termina el",
         "ends_before_start": "La póliza termina antes de empezar. Revisa las dos fechas."
+    },
+    "push": {
+        "title": "Avisos en este dispositivo",
+        "description": "Recibe avisos aquí aunque FarmSync esté cerrado: de madrugada, al mediodía y por la tarde, cuando haya algo nuevo.",
+        "switch": "Enviar avisos a este dispositivo",
+        "install_first": "En un iPhone o iPad funciona desde la pantalla de inicio. Toca Compartir, luego \"Añadir a pantalla de inicio\", abre FarmSync desde ahí y vuelve a esta página.",
+        "blocked": "Las notificaciones de FarmSync están bloqueadas en este dispositivo. Permítelas en los ajustes del navegador y recarga esta página.",
+        "failed": "No funcionó",
+        "test": "Enviar un aviso de prueba",
+        "test_sent": "Enviado. Debería aparecer en menos de un minuto.",
+        "test_none": "No se pudo enviar. Desactiva y vuelve a activar los avisos e inténtalo de nuevo.",
+        "test_title": "Los avisos funcionan en este dispositivo",
+        "test_body": "Aquí verás las novedades de tus fincas.",
+        "several_one": "{{count}} asunto requiere atención",
+        "several_many": "{{count}} asuntos requieren atención",
+        "several_other": "{{count}} asuntos requieren atención",
+        "several_body": "Abre FarmSync para verlos."
     }
 }

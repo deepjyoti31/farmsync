@@ -45,6 +45,8 @@ export default defineConfig(({ mode }) => ({
         // PDF generation needs a connection anyway; skip ~1 MB of rarely used code on install.
         globIgnores: ['**/pdf-*.js', '**/pdf-extras-*.js', '**/complianceReportPdf-*.js'],
         navigateFallback: '/index.html',
+        // Alerts that arrive while the app is closed.
+        importScripts: ['push-worker.js'],
         // Keep the brand fonts available offline after the first visit.
         runtimeCaching: [
           {

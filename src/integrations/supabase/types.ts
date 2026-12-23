@@ -1552,6 +1552,7 @@ export type Database = {
           kind: string | null
           message: string | null
           params: Json
+          pushed_at: string | null
           read: boolean
           title: string
           type: string
@@ -1566,6 +1567,7 @@ export type Database = {
           kind?: string | null
           message?: string | null
           params?: Json
+          pushed_at?: string | null
           read?: boolean
           title: string
           type: string
@@ -1580,6 +1582,7 @@ export type Database = {
           kind?: string | null
           message?: string | null
           params?: Json
+          pushed_at?: string | null
           read?: boolean
           title?: string
           type?: string
@@ -1911,6 +1914,42 @@ export type Database = {
           location?: string
           name?: string
           verified?: boolean | null
+        }
+        Relationships: []
+      }
+      push_subscriptions: {
+        Row: {
+          auth: string
+          created_at: string
+          endpoint: string
+          id: string
+          language: string
+          p256dh: string
+          time_zone: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          auth: string
+          created_at?: string
+          endpoint: string
+          id?: string
+          language?: string
+          p256dh: string
+          time_zone?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Update: {
+          auth?: string
+          created_at?: string
+          endpoint?: string
+          id?: string
+          language?: string
+          p256dh?: string
+          time_zone?: string
+          updated_at?: string
+          user_id?: string
         }
         Relationships: []
       }

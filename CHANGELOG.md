@@ -7,6 +7,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ### Added
 
+- **Alerts on the phone while the app is closed**, early in the morning, at noon and in the evening, in the language of the device. Switch them on in Settings. Needs a one-time setup, see `docs/deployment.md`. Migration `20261223160000_push_alerts.sql`.
 - **Loans and insurance can be recorded**, changed and deleted. A loan shows its next payment and what is left to repay, for monthly payments and for crop loans repaid in one go. A policy says when it has to be renewed. Migration `20261223150000_loan_terms.sql`.
 - **The bigha of your region.** Nine common sizes can be chosen, from 632 m² in western Uttar Pradesh to 6,773 m² in Nepal, or any other size. The usual one is suggested from the farm's state.
 - **Every screen in six languages**: English, Hindi, Spanish, French, Chinese and Arabic, including dates, units, categories, crop and animal names and weather. Before, most pages were in English whatever the language. The translations are machine-made and need a review by native speakers.

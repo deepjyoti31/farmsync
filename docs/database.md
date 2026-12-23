@@ -18,7 +18,7 @@ FarmSync stores everything in a Supabase PostgreSQL database. The browser connec
 | Cooperatives | `bulk_orders`, `bulk_order_items`, `member_orders`, `produce_batches`, `batch_contributions` |
 | Market | `market_data` (mandi prices), `marketplace_listings`, `marketplace_inquiries`, `suppliers` |
 | Community | `forums`, `forum_posts`, `post_comments`, `post_likes`, `expert_tips` |
-| Notifications and marketing | `notifications`, `testimonials`, `app_screenshots` |
+| Notifications and marketing | `notifications`, `push_subscriptions`, `testimonials`, `app_screenshots` |
 
 Most operational data hangs off a farm, either directly (`farm_id`) or through a parent row (a harvest belongs to a planting, which belongs to a field, which belongs to a farm).
 
@@ -41,7 +41,7 @@ Policy patterns:
 | Financial products (`loans`, `insurance_policies`, `insurance_claims`) | `can_access_farm` | `can_edit_farm` with owner or admin only |
 | Child rows (`harvests`, `telemetry`, `equipment_maintenance`, ...) | Through the parent's farm | Through the parent's farm |
 | Organization data (`bulk_orders`, `produce_batches`) | Any member | Owner or admin |
-| Personal data (`notifications`, `payments`, own `profiles` row) | Owner only | Owner only |
+| Personal data (`notifications`, `push_subscriptions`, `payments`, own `profiles` row) | Owner only | Owner only |
 | Reference and community data (`crops`, `livestock_types`, `forums`, `forum_posts`, `market_data`, ...) | Everyone | Authors for their own posts; reference data via the service role |
 
 `livestock_production` rows always carry a `farm_id`, so an entry can describe a whole herd or flock (for example a day's eggs) as well as a single animal. A trigger fills `farm_id` from the animal when `livestock_id` is given.
@@ -55,6 +55,7 @@ Policy patterns:
 - `kind` and `params` say what an alert is about, so the app can show it in the reader's language. `dedupe_key` makes sure there is one alert per user and subject.
 - Dismissing sets `dismissed` instead of deleting the row, which would bring the alert back.
 - Groups switched off in Settings are stored as `muted_alerts` in the user's auth metadata.
+- `refresh_alerts_for(p_user, p_today)` does the same for someone who does not have the app open. Only the `send-alerts` function may call it. `pushed_at` marks what was sent to their devices, which are in `push_subscriptions`.
 
 ### File storage
 

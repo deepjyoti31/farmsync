@@ -2292,5 +2292,20 @@
         "start": "开始日期",
         "end": "结束日期",
         "ends_before_start": "保单结束日期早于开始日期，请检查。"
+    },
+    "push": {
+        "title": "本设备上的提醒",
+        "description": "即使 FarmSync 已关闭，也会在此收到提醒：清晨、中午和傍晚，有新情况时发送。",
+        "switch": "向本设备发送提醒",
+        "install_first": "在 iPhone 或 iPad 上需从主屏幕打开。点按“共享”，再点“添加到主屏幕”，从主屏幕打开 FarmSync 后返回此页面。",
+        "blocked": "本设备已屏蔽 FarmSync 的通知。请在浏览器设置中允许，然后重新加载此页面。",
+        "failed": "操作未成功",
+        "test": "发送测试提醒",
+        "test_sent": "已发送，应在一分钟内显示。",
+        "test_none": "无法发送。请关闭并重新开启提醒后重试。",
+        "test_title": "本设备可接收提醒",
+        "test_body": "农场的最新情况会显示在这里。",
+        "several_other": "{{count}} 件事需要处理",
+        "several_body": "打开 FarmSync 查看。"
     }
 }

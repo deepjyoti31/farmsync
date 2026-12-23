@@ -2310,5 +2310,21 @@
         "start": "Starts on",
         "end": "Ends on",
         "ends_before_start": "The policy ends before it starts. Check the two dates."
+    },
+    "push": {
+        "title": "Alerts on this device",
+        "description": "Get alerts here even when FarmSync is closed: in the early morning, at noon and in the evening, when there is something new.",
+        "switch": "Send alerts to this device",
+        "install_first": "On an iPhone or iPad this works from the home screen. Tap Share, then \"Add to Home Screen\", open FarmSync from there and come back to this page.",
+        "blocked": "Notifications from FarmSync are blocked on this device. Allow them in the settings of your browser, then reload this page.",
+        "failed": "That did not work",
+        "test": "Send a test alert",
+        "test_sent": "Sent. It should appear within a minute.",
+        "test_none": "It could not be sent. Switch alerts off and on again, then retry.",
+        "test_title": "Alerts work on this device",
+        "test_body": "You will see news from your farms here.",
+        "several_one": "{{count}} thing needs attention",
+        "several_other": "{{count}} things need attention",
+        "several_body": "Open FarmSync to see them."
     }
 }
