@@ -1,3 +1,6 @@
+import { errorMessage } from '@/lib/errorMessage';
+import { named } from '@/lib/names';
+import { t } from 'i18next';
 
 import { toDateValue } from '@/lib/dateRanges';
 import React, { useEffect, useMemo, useState } from 'react';
@@ -7,7 +10,9 @@ import { z } from 'zod';
 import { useQuery } from '@tanstack/react-query';
 import { CalendarIcon } from 'lucide-react';
 import { format, addDays } from 'date-fns';
-import { supabase } from '@/integrations/supabase/client';
+import { newRowId, saveRow } from '@/lib/outbox';
+import { cropCatalogue, fieldsWithFarm } from '@/lib/referenceData';
+import { toastSaved } from '@/lib/saveToast';
 import { useFarmScope } from '@/hooks/useFarmScope';
 import { toast } from '@/hooks/use-toast';
 
@@ -41,20 +46,20 @@ const cropTypes = ['vegetables', 'fruits', 'cereals', 'flowers'] as const;
 
 const formSchema = z.object({
   cropType: z.enum(cropTypes, {
-    required_error: "Please select a crop type"
+    error: () => t('crops.please_select_a_crop_type')
   }),
   cropId: z.string().uuid({
-    message: "Please select a crop"
+    error: () => t('crops.please_select_a_crop')
   }),
   fieldId: z.string().uuid({
-    message: "Please select a field"
+    error: () => t('crops.please_select_a_field')
   }),
   plantingDate: z.date({
-    required_error: "Planting date is required",
+    error: () => t('crops.planting_date_is_required'),
   }),
   expectedHarvestDate: z.date().optional(),
   status: z.enum(['planned', 'planted', 'growing', 'harvested', 'failed'], {
-    required_error: "Please select a status",
+    error: () => t('crops.please_select_a_status'),
   }),
   notes: z.string().optional(),
 });
@@ -72,45 +77,27 @@ const AddCropForm: React.FC<AddCropFormProps> = ({ farmId, onSuccess, onCancel }
   const [selectedCropType, setSelectedCropType] = useState<string | null>(null);
 
   // Query to get crop list
-  const { data: crops = [] } = useQuery({
-    queryKey: ['crops'],
-    queryFn: async () => {
-      const { data, error } = await supabase
-        .from('crops')
-        .select('*')
-        .order('name');
-
-      if (error) throw error;
-      return data || [];
-    },
-  });
+  const { data: crops = [] } = useQuery(cropCatalogue);
 
   // Query to get fields for selected farm
   const scope = useFarmScope();
-  const { data: fields = [] } = useQuery({
-    queryKey: ['fields', 'crop-form', scope.key],
-    enabled: scope.ready,
-    queryFn: async () => {
-      // Fields of every farm in this workspace, grouped by farm below.
-      const { data, error } = await supabase
-        .from('fields')
-        .select('*, farm:farm_id(id, name, organization_id)')
-        .order('name');
-
-      if (error) throw error;
-      return (data || []).filter((field) => {
+  const { data: allFields } = useQuery(fieldsWithFarm);
+  // Fields of every farm in this workspace, grouped by farm below.
+  const fields = useMemo(
+    () =>
+      (scope.ready ? allFields ?? [] : []).filter((field) => {
         const farm = field.farm as { organization_id?: string | null } | null;
         return !!farm && scope.includes(farm);
-      });
-    },
-  });
+      }),
+    [allFields, scope],
+  );
 
   // Group fields by farm for display
   const fieldsByFarm = useMemo(() => {
     const groupedFields: Record<string, any> = {};
 
     fields.forEach((field: any) => {
-      const farmName = field.farm?.name || 'Unknown Farm';
+      const farmName = field.farm?.name || t('crops.unknown_farm');
       const farmId = field.farm?.id || 'unknown';
 
       if (!groupedFields[farmId]) {
@@ -193,9 +180,12 @@ const AddCropForm: React.FC<AddCropFormProps> = ({ farmId, onSuccess, onCancel }
       // Get the selected crop for reference
       const selectedCrop = crops.find((crop: any) => crop.id === values.cropId);
 
-      const { error } = await supabase
-        .from('field_crops')
-        .insert({
+      const result = await saveRow({
+        table: 'field_crops',
+        op: 'insert',
+        rowId: newRowId(),
+        label: selectedCrop?.name || t('crops.crop'),
+        values: {
           crop_id: values.cropId,
           field_id: values.fieldId,
           planting_date: toDateValue(values.plantingDate),
@@ -204,21 +194,19 @@ const AddCropForm: React.FC<AddCropFormProps> = ({ farmId, onSuccess, onCancel }
             : null,
           status: values.status,
           notes: values.notes,
-        });
-
-      if (error) throw error;
-
-      toast({
-        title: "Crop added successfully",
-        description: `${selectedCrop?.name || 'Crop'} has been added to the field.`,
+        },
+        view: { crop: selectedCrop ?? null, fields: fields.find((f) => f.id === values.fieldId) ?? null },
       });
+      if (result.status === 'failed') throw new Error(result.message);
+
+      toastSaved(result, t('crops.crop_added_successfully'), t('crops.has_been_added_to_the_field', { name: selectedCrop?.name || t('crops.crop') }));
 
       if (onSuccess) onSuccess();
     } catch (error: any) {
       console.error('Error adding crop:', error);
       toast({
-        title: "Failed to add crop",
-        description: error.message || "An error occurred",
+        title: t('crops.failed_to_add_crop'),
+        description: errorMessage(error, t('crops.an_error_occurred')),
         variant: "destructive",
       });
     }
@@ -232,7 +220,7 @@ const AddCropForm: React.FC<AddCropFormProps> = ({ farmId, onSuccess, onCancel }
           name="cropType"
           render={({ field }) => (
             <FormItem>
-              <FormLabel>Crop Category</FormLabel>
+              <FormLabel>{t('crops.crop_category')}</FormLabel>
               <Select
                 onValueChange={(value) => {
                   field.onChange(value);
@@ -242,14 +230,14 @@ const AddCropForm: React.FC<AddCropFormProps> = ({ farmId, onSuccess, onCancel }
               >
                 <FormControl>
                   <SelectTrigger>
-                    <SelectValue placeholder="Select a crop category" />
+                    <SelectValue placeholder={t('crops.select_a_crop_category')} />
                   </SelectTrigger>
                 </FormControl>
                 <SelectContent>
-                  <SelectItem value="vegetables">Vegetables</SelectItem>
-                  <SelectItem value="fruits">Fruits</SelectItem>
-                  <SelectItem value="cereals">Cereals</SelectItem>
-                  <SelectItem value="flowers">Flowers</SelectItem>
+                  <SelectItem value="vegetables">{t('crops.vegetables')}</SelectItem>
+                  <SelectItem value="fruits">{t('crops.fruits')}</SelectItem>
+                  <SelectItem value="cereals">{t('crops.cereals')}</SelectItem>
+                  <SelectItem value="flowers">{t('crops.flowers')}</SelectItem>
                 </SelectContent>
               </Select>
               <FormMessage />
@@ -262,7 +250,7 @@ const AddCropForm: React.FC<AddCropFormProps> = ({ farmId, onSuccess, onCancel }
           name="cropId"
           render={({ field }) => (
             <FormItem>
-              <FormLabel>Crop</FormLabel>
+              <FormLabel>{t('crops.crop')}</FormLabel>
               <Select
                 onValueChange={field.onChange}
                 defaultValue={field.value}
@@ -270,13 +258,13 @@ const AddCropForm: React.FC<AddCropFormProps> = ({ farmId, onSuccess, onCancel }
               >
                 <FormControl>
                   <SelectTrigger>
-                    <SelectValue placeholder={selectedCropType ? "Select a crop" : "Select a category first"} />
+                    <SelectValue placeholder={selectedCropType ? t('crops.select_a_crop') : t('crops.select_a_category_first')} />
                   </SelectTrigger>
                 </FormControl>
                 <SelectContent>
                   {filteredCrops.map((crop: any) => (
                     <SelectItem key={crop.id} value={crop.id}>
-                      {crop.name} {crop.variety ? `(${crop.variety})` : ''}
+                      {named(crop.name)} {crop.variety ? `(${crop.variety})` : ''}
                     </SelectItem>
                   ))}
                 </SelectContent>
@@ -291,14 +279,14 @@ const AddCropForm: React.FC<AddCropFormProps> = ({ farmId, onSuccess, onCancel }
           name="fieldId"
           render={({ field }) => (
             <FormItem>
-              <FormLabel>Field</FormLabel>
+              <FormLabel>{t('crops.field')}</FormLabel>
               <Select
                 onValueChange={field.onChange}
                 defaultValue={field.value}
               >
                 <FormControl>
                   <SelectTrigger>
-                    <SelectValue placeholder="Select a field" />
+                    <SelectValue placeholder={t('crops.select_a_field')} />
                   </SelectTrigger>
                 </FormControl>
                 <SelectContent>
@@ -309,8 +297,8 @@ const AddCropForm: React.FC<AddCropFormProps> = ({ farmId, onSuccess, onCancel }
                         {fieldsByFarm[farmId].name}
                       </SelectItem>
                       {fieldsByFarm[farmId].fields.map((fieldItem: any) => (
-                        <SelectItem key={fieldItem.id} value={fieldItem.id} className="pl-6">
-                          {fieldItem.name} ({fieldItem.area} {fieldItem.area_unit})
+                        <SelectItem key={fieldItem.id} value={fieldItem.id} className="ps-6">
+                          {fieldItem.name} ({fieldItem.area} {named(fieldItem.area_unit)})
                         </SelectItem>
                       ))}
                     </React.Fragment>
@@ -328,20 +316,20 @@ const AddCropForm: React.FC<AddCropFormProps> = ({ farmId, onSuccess, onCancel }
             name="plantingDate"
             render={({ field }) => (
               <FormItem className="flex flex-col">
-                <FormLabel>Planting Date</FormLabel>
+                <FormLabel>{t('crops.planting_date')}</FormLabel>
                 <Popover>
                   <PopoverTrigger asChild>
                     <FormControl>
                       <Button
                         variant={"outline"}
-                        className="pl-3 text-left font-normal"
+                        className="ps-3 text-start font-normal"
                       >
                         {field.value ? (
                           format(field.value, "PPP")
                         ) : (
-                          <span>Pick a date</span>
+                          <span>{t('crops.pick_a_date')}</span>
                         )}
-                        <CalendarIcon className="ml-auto h-4 w-4 opacity-50" />
+                        <CalendarIcon className="ms-auto h-4 w-4 opacity-50" />
                       </Button>
                     </FormControl>
                   </PopoverTrigger>
@@ -365,10 +353,10 @@ const AddCropForm: React.FC<AddCropFormProps> = ({ farmId, onSuccess, onCancel }
             render={({ field }) => (
               <FormItem className="flex flex-col">
                 <FormLabel>
-                  Expected Harvest Date
+                  {t('crops.expected_harvest_date')}
                   {cropId && plantingDate && (
-                    <span className="text-xs text-muted-foreground ml-2">
-                      (Auto-calculated)
+                    <span className="text-xs text-muted-foreground ms-2">
+                      {t('crops.auto_calculated')}
                     </span>
                   )}
                 </FormLabel>
@@ -377,14 +365,14 @@ const AddCropForm: React.FC<AddCropFormProps> = ({ farmId, onSuccess, onCancel }
                     <FormControl>
                       <Button
                         variant={"outline"}
-                        className="pl-3 text-left font-normal"
+                        className="ps-3 text-start font-normal"
                       >
                         {field.value ? (
                           format(field.value, "PPP")
                         ) : (
-                          <span>Pick a date</span>
+                          <span>{t('crops.pick_a_date')}</span>
                         )}
-                        <CalendarIcon className="ml-auto h-4 w-4 opacity-50" />
+                        <CalendarIcon className="ms-auto h-4 w-4 opacity-50" />
                       </Button>
                     </FormControl>
                   </PopoverTrigger>
@@ -409,22 +397,22 @@ const AddCropForm: React.FC<AddCropFormProps> = ({ farmId, onSuccess, onCancel }
           name="status"
           render={({ field }) => (
             <FormItem>
-              <FormLabel>Status</FormLabel>
+              <FormLabel>{t('crops.status')}</FormLabel>
               <Select
                 onValueChange={field.onChange}
                 defaultValue={field.value}
               >
                 <FormControl>
                   <SelectTrigger>
-                    <SelectValue placeholder="Select status" />
+                    <SelectValue placeholder={t('crops.select_status')} />
                   </SelectTrigger>
                 </FormControl>
                 <SelectContent>
-                  <SelectItem value="planned">Planned</SelectItem>
-                  <SelectItem value="planted">Planted</SelectItem>
-                  <SelectItem value="growing">Growing</SelectItem>
-                  <SelectItem value="harvested">Harvested</SelectItem>
-                  <SelectItem value="failed">Failed</SelectItem>
+                  <SelectItem value="planned">{t('crops.planned')}</SelectItem>
+                  <SelectItem value="planted">{t('crops.planted')}</SelectItem>
+                  <SelectItem value="growing">{t('crops.growing')}</SelectItem>
+                  <SelectItem value="harvested">{t('crops.harvested')}</SelectItem>
+                  <SelectItem value="failed">{t('crops.failed')}</SelectItem>
                 </SelectContent>
               </Select>
               <FormMessage />
@@ -437,10 +425,10 @@ const AddCropForm: React.FC<AddCropFormProps> = ({ farmId, onSuccess, onCancel }
           name="notes"
           render={({ field }) => (
             <FormItem>
-              <FormLabel>Notes (Optional)</FormLabel>
+              <FormLabel>{t('crops.notes_optional')}</FormLabel>
               <FormControl>
                 <Textarea
-                  placeholder="Add any additional notes about this crop..."
+                  placeholder={t('crops.add_any_additional_notes_about_this')}
                   {...field}
                 />
               </FormControl>
@@ -451,9 +439,9 @@ const AddCropForm: React.FC<AddCropFormProps> = ({ farmId, onSuccess, onCancel }
 
         <div className="flex justify-end gap-2">
           {onCancel && (
-            <Button type="button" variant="outline" onClick={onCancel}>Cancel</Button>
+            <Button type="button" variant="outline" onClick={onCancel}>{t('crops.cancel')}</Button>
           )}
-          <Button type="submit">Add Crop</Button>
+          <Button type="submit">{t('crops.add_crop')}</Button>
         </div>
       </form>
     </Form>

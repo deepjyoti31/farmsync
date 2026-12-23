@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { WifiOff } from 'lucide-react';
 import AppSidebar from './AppSidebar';
 import TopBar from './TopBar';
+import BackgroundWork from './BackgroundWork';
 import ErrorBoundary from '@/components/common/ErrorBoundary';
 import PageLoader from '@/components/common/PageLoader';
 import { Sheet, SheetContent, SheetTitle } from '@/components/ui/sheet';
@@ -13,13 +14,14 @@ const MainLayout = () => {
   const [open, setOpen] = useState(false);
   const online = useOnlineStatus();
   const { pathname } = useLocation();
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
 
   return (
     <div className="flex min-h-screen bg-background">
+      <BackgroundWork />
       <a
         href="#main"
-        className="sr-only z-50 rounded-lg bg-primary px-4 py-2 text-primary-foreground focus:not-sr-only focus:fixed focus:left-4 focus:top-4"
+        className="sr-only z-50 rounded-lg bg-primary px-4 py-2 text-primary-foreground focus:not-sr-only focus:fixed focus:start-4 focus:top-4"
       >
         {t('shell.skip', 'Skip to content')}
       </a>
@@ -31,7 +33,7 @@ const MainLayout = () => {
 
       {/* Phone and tablet sidebar */}
       <Sheet open={open} onOpenChange={setOpen}>
-        <SheetContent side="left" className="w-64 border-0 bg-sidebar p-0 [&>button]:text-sidebar-foreground">
+        <SheetContent side={i18n.dir() === 'rtl' ? 'right' : 'left'} className="w-64 border-0 bg-sidebar p-0 [&>button]:text-sidebar-foreground">
           <SheetTitle className="sr-only">{t('shell.main_menu', 'Main menu')}</SheetTitle>
           <AppSidebar onClose={() => setOpen(false)} />
         </SheetContent>
@@ -45,7 +47,7 @@ const MainLayout = () => {
             <WifiOff className="h-[18px] w-[18px] shrink-0" aria-hidden="true" />
             <span>
               <strong>{t('shell.offline_title', "You're offline.")}</strong>{' '}
-              {t('shell.offline_body', 'Pages and records you opened before are still here. Saving changes needs a connection, so try again when the signal returns.')}
+              {t('sync.offline_body')}
             </span>
           </div>
         )}

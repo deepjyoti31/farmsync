@@ -1,3 +1,4 @@
+import { named } from '@/lib/names';
 import React from 'react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
@@ -111,7 +112,7 @@ export const MandiToday = ({ prices }: { prices: CommoditySummary[] }) => {
             const up = (p.trendPercent ?? 0) >= 0;
             return (
               <tr key={p.commodity} className="border-t border-muted first:border-t-0">
-                <th scope="row" className="py-2.5 text-start font-medium">{p.commodity}</th>
+                <th scope="row" className="py-2.5 text-start font-medium">{named(p.commodity)}</th>
                 <td className="px-3 py-2.5 text-end font-mono">{formatMoney(p.avgPrice)}</td>
                 <td className={cn('whitespace-nowrap py-2.5 text-end font-mono text-[13px]', p.trendPercent === null ? 'text-muted-foreground' : up ? 'text-[#1A5C33] dark:text-leaf' : 'text-rust')}>
                   {p.trendPercent === null ? (

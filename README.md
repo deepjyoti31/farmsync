@@ -26,7 +26,7 @@ Most farm software is built for large commercial operations, priced in dollars p
 FarmSync is designed the other way round:
 
 - **Free and self-hostable.** MIT licensed, runs on a free Supabase project and any static host.
-- **Works offline.** Installable as a Progressive Web App; cached data stays available without a signal.
+- **Works offline.** Installable as a Progressive Web App; records stay readable without a signal, and what you add is sent when it returns.
 - **Local units and languages.** Acres, hectares and bigha; quintals and tonnes; English, Hindi, Spanish, French, Chinese and Arabic (with right-to-left layout).
 - **Built for groups.** Farms can belong to a team or cooperative with owner, admin, editor and viewer roles, enforced in the database.
 
@@ -46,14 +46,14 @@ FarmSync is designed the other way round:
 | Market | Mandi price board, produce marketplace listings and buyer inquiries, supplier directory | Beta |
 | Community | Discussion forums and expert tips | Beta |
 | Cooperatives | Member farms, crop mix, bulk input orders, produce batches for traceability | Beta |
-| Financial services | Loan and insurance records, indicative credit score | Beta |
+| Financial services | Loan and insurance records, and which records a lender will ask for | Beta |
 | Sustainability and compliance | Input and water logs, audit-ready PDF and CSV exports, automated banned-input checks | Beta |
 
 "Beta" means the feature works end to end but has known gaps listed in the [roadmap](docs/roadmap.md).
 
 ## Quick start
 
-You need **Node.js 18.18+** (20 recommended) and a free **[Supabase](https://supabase.com)** project.
+You need **Node.js 22.12 or newer** and a free **[Supabase](https://supabase.com)** project.
 A [Mapbox](https://www.mapbox.com) token enables maps and a [WeatherAPI.com](https://www.weatherapi.com) key enables forecasts; both have free tiers.
 
 ```bash
@@ -88,9 +88,9 @@ Open <http://localhost:8080> and create an account. The full walkthrough, includ
 | Data fetching | TanStack Query with local persistence for offline reads |
 | Maps | Mapbox GL JS, Mapbox GL Draw, `@mapbox/geojson-area` |
 | Backend | Supabase: PostgreSQL with Row Level Security, Auth, Edge Functions (Deno) |
-| Internationalisation | i18next with lazy-loaded translation files |
+| Internationalisation | i18next, six languages, right-to-left layout for Arabic |
 | Offline | `vite-plugin-pwa` (Workbox) |
-| Quality | ESLint, TypeScript, Vitest, SQL RLS tests, GitHub Actions |
+| Quality | ESLint, TypeScript, Vitest, Playwright, SQL RLS tests, GitHub Actions |
 
 ## Scripts
 
@@ -102,6 +102,7 @@ Open <http://localhost:8080> and create an account. The full walkthrough, includ
 | `npm run lint` | ESLint |
 | `npm run typecheck` | TypeScript type check |
 | `npm test` | Unit tests (Vitest) |
+| `npm run e2e` | Browser tests (Playwright) on the production build; see [Testing](docs/testing.md) |
 | `npm run check` | Lint, typecheck, test and build in one go; run before opening a PR |
 | `npm run db:types` | Regenerate `src/integrations/supabase/types.ts` from a local Supabase database |
 | `scripts/test-db.sh` | Apply all migrations to a throwaway Postgres and run the RLS tests |
@@ -123,6 +124,7 @@ farmsync/
 │   ├── functions/          Edge functions: get-weather, ingest-telemetry
 │   ├── migrations/         SQL migrations, applied in filename order
 │   └── tests/              RLS regression tests
+├── e2e/                    Browser tests and the stand-in backend they use
 ├── scripts/                Developer scripts
 └── docs/                   Project documentation
 ```
@@ -133,6 +135,7 @@ farmsync/
 - [Architecture](docs/architecture.md): how the app is put together
 - [Database and security](docs/database.md): schema, access model, migrations
 - [IoT integration](docs/iot-integration.md): sending sensor data to FarmSync
+- [Testing](docs/testing.md): unit, browser and database tests
 - [Deployment](docs/deployment.md): hosting the app and edge functions
 - [Roadmap](docs/roadmap.md): what is planned next
 

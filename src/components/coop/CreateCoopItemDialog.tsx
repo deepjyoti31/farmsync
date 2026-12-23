@@ -1,3 +1,5 @@
+import { errorMessage } from '@/lib/errorMessage';
+import { t } from 'i18next';
 import React, { useState } from 'react';
 import { addDays, format } from 'date-fns';
 import { Loader2, Plus } from 'lucide-react';
@@ -32,7 +34,7 @@ const CreateCoopItemDialog: React.FC<CreateCoopItemDialogProps> = ({ kind, organ
     e.preventDefault();
     const name = title.trim();
     if (!name || (kind === 'batch' && !cropName.trim())) {
-      toast({ title: 'Fill in every field', variant: 'destructive' });
+      toast({ title: t('coop.fill_in_every_field'), variant: 'destructive' });
       return;
     }
     setSaving(true);
@@ -51,10 +53,10 @@ const CreateCoopItemDialog: React.FC<CreateCoopItemDialogProps> = ({ kind, organ
           });
     setSaving(false);
     if (error) {
-      toast({ title: 'Could not save', description: error.message, variant: 'destructive' });
+      toast({ title: t('coop.could_not_save'), description: errorMessage(error), variant: 'destructive' });
       return;
     }
-    toast({ title: kind === 'order' ? 'Bulk order created' : 'Batch created' });
+    toast({ title: kind === 'order' ? t('coop.bulk_order_created') : t('coop.batch_created') });
     reset();
     setOpen(false);
     onCreated();
@@ -64,45 +66,45 @@ const CreateCoopItemDialog: React.FC<CreateCoopItemDialogProps> = ({ kind, organ
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>
         <Button>
-          <Plus className="mr-2 h-4 w-4" />
-          {kind === 'order' ? 'Create Order' : 'Create Batch'}
+          <Plus className="me-2 h-4 w-4" />
+          {kind === 'order' ? t('coop.create_order') : t('coop.create_batch')}
         </Button>
       </DialogTrigger>
       <DialogContent className="sm:max-w-[440px]">
         <DialogHeader>
-          <DialogTitle>{kind === 'order' ? 'New bulk order' : 'New produce batch'}</DialogTitle>
+          <DialogTitle>{kind === 'order' ? t('coop.new_bulk_order') : t('coop.new_produce_batch')}</DialogTitle>
           <DialogDescription>
-            {kind === 'order' ? 'Members can commit to the order until the deadline.' : 'Collect produce from members under one batch number.'}
+            {kind === 'order' ? t('coop.members_can_commit_to_the_order') : t('coop.collect_produce_from_members_under_one')}
           </DialogDescription>
         </DialogHeader>
         <form onSubmit={handleSubmit} className="space-y-4">
           <div className="space-y-2">
-            <Label htmlFor="coop-title">{kind === 'order' ? 'Title' : 'Batch number'}</Label>
+            <Label htmlFor="coop-title">{kind === 'order' ? t('coop.title') : t('coop.batch_number')}</Label>
             <Input
               id="coop-title"
               value={title}
               onChange={(e) => setTitle(e.target.value)}
-              placeholder={kind === 'order' ? 'e.g. Kharif seed and fertiliser' : 'e.g. WHT-2026-01'}
+              placeholder={kind === 'order' ? t('coop.e_g_kharif_seed_and_fertiliser') : t('coop.e_g_wht_2026_01')}
               maxLength={120}
               required
             />
           </div>
           {kind === 'order' ? (
             <div className="space-y-2">
-              <Label htmlFor="coop-deadline">Deadline</Label>
+              <Label htmlFor="coop-deadline">{t('coop.deadline')}</Label>
               <Input id="coop-deadline" type="date" value={deadline} min={format(new Date(), 'yyyy-MM-dd')} onChange={(e) => setDeadline(e.target.value)} required />
             </div>
           ) : (
             <div className="space-y-2">
-              <Label htmlFor="coop-crop">Crop</Label>
-              <Input id="coop-crop" value={cropName} onChange={(e) => setCropName(e.target.value)} placeholder="e.g. Wheat" maxLength={80} required />
+              <Label htmlFor="coop-crop">{t('coop.crop')}</Label>
+              <Input id="coop-crop" value={cropName} onChange={(e) => setCropName(e.target.value)} placeholder={t('coop.e_g_wheat')} maxLength={80} required />
             </div>
           )}
           <DialogFooter>
-            <Button type="button" variant="outline" onClick={() => setOpen(false)}>Cancel</Button>
+            <Button type="button" variant="outline" onClick={() => setOpen(false)}>{t('coop.cancel')}</Button>
             <Button type="submit" disabled={saving}>
-              {saving && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-              Create
+              {saving && <Loader2 className="me-2 h-4 w-4 animate-spin" />}
+              {t('coop.create')}
             </Button>
           </DialogFooter>
         </form>

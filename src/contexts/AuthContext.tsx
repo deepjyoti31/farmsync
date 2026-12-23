@@ -1,9 +1,12 @@
+import { errorMessage } from '@/lib/errorMessage';
+import { t } from 'i18next';
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { isAuthRetryableFetchError, Session, User } from '@supabase/supabase-js';
 import { useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { useNavigate } from 'react-router-dom';
 import { toast } from '@/hooks/use-toast';
+import { getOutbox } from '@/lib/outbox';
 import { endPasswordRecovery, openedFromRecoveryLink } from '@/lib/passwordRecovery';
 import { readStoredSession, removeStoredSession, sessionOutOfReach } from '@/lib/storedSession';
 
@@ -271,19 +274,19 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
       if (data.session) {
         // Email confirmation is off: the user is already signed in.
-        toast({ title: 'Account created', description: 'Welcome to FarmSync.' });
+        toast({ title: t('auth.account_created'), description: t('auth.welcome_to_farmsync') });
         navigate('/dashboard');
       } else {
         toast({
-          title: 'Account created',
-          description: 'Please check your email to confirm your address, then log in.',
+          title: t('auth.account_created'),
+          description: t('auth.please_check_your_email_to_confirm'),
         });
         navigate('/login');
       }
     } catch (error: unknown) {
       toast({
-        title: 'Error',
-        description: (error as Error).message || 'An error occurred during sign up.',
+        title: t('auth.error'),
+        description: errorMessage(error, t('auth.an_error_occurred_during_sign_up')),
         variant: 'destructive',
       });
       throw error;
@@ -300,15 +303,15 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       if (error) throw error;
 
       toast({
-        title: 'Success',
-        description: 'You have successfully signed in.',
+        title: t('auth.success'),
+        description: t('auth.you_have_successfully_signed_in'),
       });
 
       navigate(redirectTo, { replace: true });
     } catch (error: unknown) {
       toast({
-        title: 'Error',
-        description: (error as Error).message || 'Invalid login credentials.',
+        title: t('auth.error'),
+        description: errorMessage(error, t('auth.invalid_login_credentials')),
         variant: 'destructive',
       });
       throw error;
@@ -317,6 +320,8 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
   const signOut = async () => {
     try {
+      // Records not sent yet stay on this device for the next time this person logs in.
+      const waiting = getOutbox().items.length;
       const { error } = sessionOutOfReach() ? { error: null } : await supabase.auth.signOut();
       if (error && !isAuthRetryableFetchError(error)) throw error;
 
@@ -329,15 +334,15 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       }
 
       toast({
-        title: 'Signed out',
-        description: 'You have been signed out.',
+        title: t('auth.signed_out'),
+        description: waiting > 0 ? t('sync.signed_out', { count: waiting }) : t('auth.you_have_been_signed_out'),
       });
 
       navigate('/login');
     } catch (error: unknown) {
       toast({
-        title: 'Error',
-        description: (error as Error).message || 'An error occurred during sign out.',
+        title: t('auth.error'),
+        description: errorMessage(error, t('auth.an_error_occurred_during_sign_out')),
         variant: 'destructive',
       });
     }

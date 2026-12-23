@@ -1,3 +1,5 @@
+import { t } from 'i18next';
+
 /**
  * Helpers for turning harvest records into per-crop yield figures.
  * All yields are normalised to tonnes per hectare so fields of different sizes
@@ -39,9 +41,9 @@ export const HARVEST_UNITS = ['kg', 'quintal', 'tonnes'] as const;
 
 /** Area units offered when adding or editing a farm or field. */
 export const AREA_UNITS = [
-  { value: 'acres', label: 'Acres' },
-  { value: 'hectares', label: 'Hectares' },
-  { value: 'bigha', label: 'Bigha' },
+  { value: 'acres', get label() { return t('units.acres'); } },
+  { value: 'hectares', get label() { return t('units.hectares'); } },
+  { value: 'bigha', get label() { return t('units.bigha'); } },
 ] as const;
 
 const factorOf = (table: Record<string, number>, unit: string | null | undefined): number | undefined =>

@@ -1,4 +1,6 @@
-import React, { useMemo, useState } from 'react';
+import { named } from '@/lib/names';
+import { t } from 'i18next';
+import React, { useCallback, useMemo, useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { format, parseISO } from 'date-fns';
 import { ClipboardList, Edit, Loader2, Plus, Repeat, Search } from 'lucide-react';
@@ -14,7 +16,11 @@ import FarmSelector from '@/components/farms/FarmSelector';
 import NoFarmState from '@/components/farms/NoFarmState';
 import TaskFormDialog from '@/components/tasks/TaskFormDialog';
 import { setTaskCompleted, setTaskStatus, type TaskRow } from '@/components/tasks/taskApi';
+import NotSentYet from '@/components/common/NotSentYet';
 import { toast } from '@/hooks/use-toast';
+import { usePendingRows, useWaitingIds } from '@/hooks/useOutbox';
+import type { RowValues } from '@/lib/outbox';
+import { toastSaved } from '@/lib/saveToast';
 import { useFarmMembers } from '@/hooks/useFarmMembers';
 import { supabase } from '@/integrations/supabase/client';
 import { fetchAllRows } from '@/lib/fetchAllRows';
@@ -36,11 +42,12 @@ import { cn } from '@/lib/utils';
 
 type Filter = 'open' | 'completed' | 'all';
 type View = 'list' | 'board';
+const NO_TASKS: TaskRow[] = [];
 const ANYONE = 'anyone';
 const UNASSIGNED = 'unassigned';
 
 const PRIORITY_VARIANT = { high: 'destructive', medium: 'warning', low: 'secondary' } as const;
-const BOARD_LABELS: Record<BoardColumn, string> = { pending: 'To do', in_progress: 'In progress', completed: 'Done' };
+const BOARD_LABELS: Record<BoardColumn, string> = { get pending() { return t('tasks.to_do'); }, get in_progress() { return t('tasks.in_progress'); }, get completed() { return t('tasks.done'); } };
 
 const initials = (name: string | undefined) =>
   (name || '?')
@@ -51,10 +58,10 @@ const initials = (name: string | undefined) =>
     .toUpperCase();
 
 const dueLabel = (task: TaskRow) => {
-  if (!task.due_date) return 'No date';
+  if (!task.due_date) return t('tasks.no_date');
   const state = dueState(task.due_date);
   if (isCompleted(task)) return format(parseISO(task.due_date), 'd MMM');
-  if (state === 'today') return 'Today';
+  if (state === 'today') return t('tasks.today');
   return format(parseISO(task.due_date), 'EEE d MMM');
 };
 
@@ -74,7 +81,7 @@ const Tasks = () => {
   const queryClient = useQueryClient();
   const { data: members = [] } = useFarmMembers(selectedFarmId);
 
-  const { data: tasks = [], isLoading } = useQuery({
+  const { data: savedTasks = NO_TASKS, isLoading } = useQuery({
     queryKey: ['tasks', selectedFarmId, 'all'],
     enabled: !!selectedFarmId,
     queryFn: async () => {
@@ -84,6 +91,10 @@ const Tasks = () => {
       );
     },
   });
+
+  const ofThisFarm = useCallback((row: RowValues) => (row.farm_id === selectedFarmId ? (row as unknown as TaskRow) : null), [selectedFarmId]);
+  const tasks = usePendingRows('tasks', savedTasks, ofThisFarm);
+  const waiting = useWaitingIds('tasks');
 
   const memberName = useMemo(() => new Map(members.map((m) => [m.id, m.name])), [members]);
 
@@ -118,11 +129,12 @@ const Tasks = () => {
   const toggle = async (task: TaskRow, completed: boolean) => {
     setPendingId(task.id);
     try {
-      const next = await setTaskCompleted(task, completed);
+      const { next, result } = await setTaskCompleted(task, completed);
       refresh();
-      if (next) toast({ title: 'Task done', description: `The next one is due ${format(parseISO(next), 'd MMM yyyy')}.` });
+      if (next) toastSaved(result, t('tasks.task_done'), t('tasks.the_next_one_is_due', { next: format(parseISO(next), 'd MMM yyyy') }));
+      else if (result.status === 'queued') toastSaved(result, t('tasks.task_updated'));
     } catch (e) {
-      toast({ title: 'Could not update the task', description: (e as Error).message, variant: 'destructive' });
+      toast({ title: t('tasks.could_not_update_the_task'), description: (e as Error).message, variant: 'destructive' });
     } finally {
       setPendingId(null);
     }
@@ -137,21 +149,21 @@ const Tasks = () => {
       await setTaskStatus(task, to);
       refresh();
     } catch (e) {
-      toast({ title: 'Could not move the task', description: (e as Error).message, variant: 'destructive' });
+      toast({ title: t('tasks.could_not_move_the_task'), description: (e as Error).message, variant: 'destructive' });
     } finally {
       setPendingId(null);
     }
   };
 
   const remove = async (task: TaskRow) => {
-    const problem = await deleteById('tasks', task.id, 'This task');
+    const problem = await deleteById('tasks', task.id, t('tasks.this_task'));
     if (problem) {
-      toast({ title: 'Could not delete the task', description: problem, variant: 'destructive' });
+      toast({ title: t('tasks.could_not_delete_the_task'), description: problem, variant: 'destructive' });
       return;
     }
     if (selectedId === task.id) setSelectedId(null);
     refresh();
-    toast({ title: 'Task deleted' });
+    toast({ title: t('tasks.task_deleted') });
   };
 
   const openForm = (task: TaskRow | null) => {
@@ -164,22 +176,22 @@ const Tasks = () => {
   return (
     <div>
       <PageHeader
-        title="Tasks"
+        title={t('tasks.tasks')}
         description={
           selectedFarmId ? (
             <>
-              {openCount} open
-              {lateCount > 0 && <span className="font-medium text-rust"> · {lateCount} late</span>}
+              {t('tasks.open', { openCount })}
+              {lateCount > 0 && <span className="font-medium text-rust"> {t('tasks.late_2', { lateCount })}</span>}
             </>
           ) : (
-            'Plan farm work, assign it to your team and keep routine jobs on schedule.'
+            t('tasks.plan_farm_work_assign_it_to')
           )
         }
         actions={
           <>
             <FarmSelector selectedFarmId={selectedFarmId} onFarmChange={setSelectedFarmId} />
             <Button disabled={!selectedFarmId} onClick={() => openForm(null)}>
-              <Plus /> New task
+              <Plus /> {t('tasks.new_task')}
             </Button>
           </>
         }
@@ -192,18 +204,18 @@ const Tasks = () => {
             type="search"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="Search tasks"
-            aria-label="Search tasks"
+            placeholder={t('tasks.search_tasks')}
+            aria-label={t('tasks.search_tasks')}
             className="min-w-0 flex-1 bg-transparent text-base text-foreground placeholder:text-muted-foreground focus:outline-none"
           />
         </label>
         <Select value={assignee} onValueChange={setAssignee}>
-          <SelectTrigger className="w-auto min-w-[170px]" aria-label="Assigned to">
+          <SelectTrigger className="w-auto min-w-[170px]" aria-label={t('tasks.assigned_to')}>
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
-            <SelectItem value={ANYONE}>Anyone</SelectItem>
-            <SelectItem value={UNASSIGNED}>Not assigned</SelectItem>
+            <SelectItem value={ANYONE}>{t('tasks.anyone')}</SelectItem>
+            <SelectItem value={UNASSIGNED}>{t('tasks.not_assigned')}</SelectItem>
             {members.map((m) => (
               <SelectItem key={m.id} value={m.id}>
                 {m.name}
@@ -213,24 +225,24 @@ const Tasks = () => {
         </Select>
         {view === 'list' && (
           <Segmented
-            label="Show"
+            label={t('tasks.show')}
             value={filter}
             onChange={setFilter}
             options={[
-              { value: 'open', label: 'Open' },
-              { value: 'completed', label: 'Done' },
-              { value: 'all', label: 'All' },
+              { value: 'open', label: t('tasks.open_2') },
+              { value: 'completed', label: t('tasks.done') },
+              { value: 'all', label: t('tasks.all') },
             ]}
           />
         )}
         <Segmented
-          label="View"
+          label={t('tasks.view')}
           value={view}
           onChange={setView}
           className="ms-auto"
           options={[
-            { value: 'list', label: 'List' },
-            { value: 'board', label: 'Board' },
+            { value: 'list', label: t('tasks.list') },
+            { value: 'board', label: t('tasks.board') },
           ]}
         />
       </div>
@@ -238,18 +250,18 @@ const Tasks = () => {
       {!selectedFarmId ? (
         <NoFarmState />
       ) : isLoading ? (
-        <div className="flex justify-center p-12" role="status" aria-label="Loading tasks">
+        <div className="flex justify-center p-12" role="status" aria-label={t('tasks.loading_tasks')}>
           <Loader2 className="h-8 w-8 animate-spin text-primary" />
         </div>
       ) : visible.length === 0 ? (
         <div className="surface flex flex-col items-center gap-2 p-12 text-center">
           <ClipboardList className="h-10 w-10 text-muted-foreground/60" aria-hidden="true" />
           <p className="font-semibold">
-            {query || assignee !== ANYONE ? 'No tasks match' : filter === 'completed' ? 'Nothing finished yet' : 'Nothing to do'}
+            {query || assignee !== ANYONE ? t('tasks.no_tasks_match') : filter === 'completed' ? t('tasks.nothing_finished_yet') : t('tasks.nothing_to_do')}
           </p>
           {filter !== 'completed' && !query && (
             <Button variant="outline" className="mt-2" onClick={() => openForm(null)}>
-              <Plus /> Add a task
+              <Plus /> {t('tasks.add_a_task')}
             </Button>
           )}
         </div>
@@ -274,7 +286,7 @@ const Tasks = () => {
                       const done = isCompleted(task);
                       const late = !done && dueState(task.due_date) === 'overdue';
                       const isSel = selected?.id === task.id;
-                      const who = task.assigned_to ? memberName.get(task.assigned_to) ?? 'Team member' : undefined;
+                      const who = task.assigned_to ? memberName.get(task.assigned_to) ?? t('tasks.team_member') : undefined;
                       return (
                         <li
                           key={task.id}
@@ -285,7 +297,7 @@ const Tasks = () => {
                             disabled={pendingId === task.id}
                             onCheckedChange={(c) => toggle(task, c === true)}
                             className="h-[22px] w-[22px]"
-                            aria-label={done ? `Mark "${task.title}" as not done` : `Mark "${task.title}" as done`}
+                            aria-label={done ? t('tasks.mark_as_not_done', { title: task.title }) : t('tasks.mark_as_done', { title: task.title })}
                           />
                           <button
                             type="button"
@@ -295,23 +307,24 @@ const Tasks = () => {
                           >
                             <span className={cn('text-[15px] font-semibold', done && 'text-muted-foreground line-through')}>{task.title}</span>
                             <span className="flex flex-wrap gap-x-3 gap-y-0.5 text-[13px] text-muted-foreground">
-                              {task.task_type && <span className="capitalize">{task.task_type}</span>}
+                              {task.task_type && <span className="capitalize">{named(task.task_type)}</span>}
                               {task.recurrence && task.recurrence !== 'none' && (
                                 <span className="inline-flex items-center gap-1">
                                   <Repeat className="h-3 w-3" aria-hidden="true" />
                                   {RECURRENCE_LABELS[task.recurrence as Recurrence]}
                                 </span>
                               )}
+                              {waiting.has(task.id) && <NotSentYet />}
                               {task.description && <span className="max-w-[320px] truncate">{task.description}</span>}
                             </span>
                           </button>
                           {who && (
                             <span title={who} className="hidden h-[30px] w-[30px] shrink-0 items-center justify-center rounded-full bg-leaf-tint text-xs font-bold text-[#1A4D2C] sm:flex dark:text-foreground">
-                              <span className="sr-only">Assigned to </span>
+                              <span className="sr-only">{t('tasks.assigned_to')} </span>
                               {initials(who)}
                             </span>
                           )}
-                          <span className={cn('w-[72px] shrink-0 text-end font-mono text-[13px]', late ? 'font-medium text-rust' : 'text-muted-foreground')}>
+                          <span className={cn('min-w-[72px] shrink-0 text-end font-mono text-[13px]', late ? 'font-medium text-rust' : 'text-muted-foreground')}>
                             {dueLabel(task)}
                           </span>
                           {!done && (
@@ -355,7 +368,7 @@ const Tasks = () => {
                             )}
                           </div>
                           <Select value={col} onValueChange={(v) => move(task, v as BoardColumn)} disabled={pendingId === task.id}>
-                            <SelectTrigger className="h-9 text-sm" aria-label={`Move "${task.title}"`}>
+                            <SelectTrigger className="h-9 text-sm" aria-label={t('tasks.move', { title: task.title })}>
                               <SelectValue />
                             </SelectTrigger>
                             <SelectContent>
@@ -381,43 +394,43 @@ const Tasks = () => {
               <div className="flex flex-col gap-2">
                 {!isCompleted(selected) ? (
                   <Badge variant={PRIORITY_VARIANT[prio(selected)] ?? 'secondary'} className="self-start">
-                    {PRIORITY_LABELS[prio(selected)]} priority
+                    {t('tasks.priority_value', { priority: PRIORITY_LABELS[prio(selected)] })}
                   </Badge>
                 ) : (
-                  <Badge variant="info" className="self-start">Done</Badge>
+                  <Badge variant="info" className="self-start">{t('tasks.done')}</Badge>
                 )}
                 <h2 id="task-detail-h" className="text-2xl font-bold leading-tight">
                   {selected.title}
                 </h2>
               </div>
               <dl className="grid grid-cols-[96px_1fr] gap-x-3 gap-y-2.5 text-sm">
-                <dt className="text-muted-foreground">Status</dt>
+                <dt className="text-muted-foreground">{t('tasks.status')}</dt>
                 <dd>{BOARD_LABELS[boardColumn(selected)]}</dd>
-                <dt className="text-muted-foreground">Assigned</dt>
-                <dd>{selected.assigned_to ? memberName.get(selected.assigned_to) ?? 'Team member' : 'Nobody yet'}</dd>
-                <dt className="text-muted-foreground">Due</dt>
-                <dd className="font-mono">{selected.due_date ? format(parseISO(selected.due_date), 'EEE d MMM yyyy') : 'No date'}</dd>
-                <dt className="text-muted-foreground">Repeats</dt>
-                <dd>{selected.recurrence && selected.recurrence !== 'none' ? RECURRENCE_LABELS[selected.recurrence as Recurrence] : 'No'}</dd>
+                <dt className="text-muted-foreground">{t('tasks.assigned')}</dt>
+                <dd>{selected.assigned_to ? memberName.get(selected.assigned_to) ?? t('tasks.team_member') : t('tasks.nobody_yet')}</dd>
+                <dt className="text-muted-foreground">{t('tasks.due')}</dt>
+                <dd className="font-mono">{selected.due_date ? format(parseISO(selected.due_date), 'EEE d MMM yyyy') : t('tasks.no_date')}</dd>
+                <dt className="text-muted-foreground">{t('tasks.repeats')}</dt>
+                <dd>{selected.recurrence && selected.recurrence !== 'none' ? RECURRENCE_LABELS[selected.recurrence as Recurrence] : t('tasks.no')}</dd>
                 {selected.task_type && (
                   <>
-                    <dt className="text-muted-foreground">Type</dt>
-                    <dd className="capitalize">{selected.task_type}</dd>
+                    <dt className="text-muted-foreground">{t('tasks.type')}</dt>
+                    <dd className="capitalize">{named(selected.task_type)}</dd>
                   </>
                 )}
               </dl>
               <div className="flex flex-col gap-1.5">
-                <span className="eyebrow">Notes</span>
-                <p className="whitespace-pre-line text-[15px] leading-relaxed text-[#34453A] dark:text-muted-foreground">{selected.description || 'No notes.'}</p>
+                <span className="eyebrow">{t('tasks.notes')}</span>
+                <p className="whitespace-pre-line text-[15px] leading-relaxed text-[#34453A] dark:text-muted-foreground">{selected.description || t('tasks.no_notes')}</p>
               </div>
               <div className="mt-1 flex flex-wrap gap-2.5">
                 <Button size="lg" className="flex-[1_1_140px]" disabled={pendingId === selected.id} onClick={() => toggle(selected, !isCompleted(selected))}>
-                  {isCompleted(selected) ? 'Mark not done' : 'Mark done'}
+                  {isCompleted(selected) ? t('tasks.mark_not_done') : t('tasks.mark_done')}
                 </Button>
                 <Button size="lg" variant="outline" className="flex-[1_1_100px]" onClick={() => openForm(selected)}>
-                  <Edit /> Edit
+                  <Edit /> {t('tasks.edit')}
                 </Button>
-                <DeleteButton onDelete={() => remove(selected)} itemName={selected.title} entityType="Task" buttonSize="lg" buttonVariant="ghost" />
+                <DeleteButton onDelete={() => remove(selected)} itemName={selected.title} buttonSize="lg" buttonVariant="ghost" />
               </div>
             </aside>
           )}

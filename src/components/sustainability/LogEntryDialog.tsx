@@ -1,3 +1,5 @@
+import { named } from '@/lib/names';
+import { t } from 'i18next';
 import React, { useEffect, useState } from 'react';
 import { format } from 'date-fns';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
@@ -10,6 +12,8 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Textarea } from '@/components/ui/textarea';
 import { toast } from '@/hooks/use-toast';
 import { supabase } from '@/integrations/supabase/client';
+import { newRowId, saveRow } from '@/lib/outbox';
+import { toastSaved } from '@/lib/saveToast';
 
 export type LogKind = 'input' | 'water';
 
@@ -44,8 +48,8 @@ const LogEntryDialog: React.FC<LogEntryDialogProps> = ({ kind, farmId, open, onO
   const [saving, setSaving] = useState(false);
 
   const { data: fields = [] } = useQuery({
+    // Loaded with the page rather than the dialog, so it is there without a signal too.
     queryKey: ['fields', farmId, 'names-only'],
-    enabled: open,
     queryFn: async () => {
       const { data, error } = await supabase.from('fields').select('id, name').eq('farm_id', farmId).order('name');
       if (error) throw error;
@@ -68,47 +72,57 @@ const LogEntryDialog: React.FC<LogEntryDialogProps> = ({ kind, farmId, open, onO
     e.preventDefault();
     const quantity = Number(form.quantity);
     if (!form.field_id) {
-      toast({ title: 'Choose a field', variant: 'destructive' });
+      toast({ title: t('sustainability.choose_a_field'), variant: 'destructive' });
       return;
     }
     if (!Number.isFinite(quantity) || quantity <= 0) {
-      toast({ title: 'Enter an amount greater than zero', variant: 'destructive' });
+      toast({ title: t('sustainability.enter_an_amount_greater_than_zero'), variant: 'destructive' });
       return;
     }
     if (kind === 'input' && !form.product_name.trim()) {
-      toast({ title: 'Enter the product name', variant: 'destructive' });
+      toast({ title: t('sustainability.enter_the_product_name'), variant: 'destructive' });
       return;
     }
     const unit = form.unit.trim() || (kind === 'water' ? 'litres' : 'kg');
 
     setSaving(true);
-    const { error } =
+    const view = { fields: { name: fields.find((f) => f.id === form.field_id)?.name, farm_id: farmId } };
+    const result = await saveRow(
       kind === 'input'
-        ? await supabase.from('sustainability_logs').insert({
-            field_id: form.field_id,
-            log_date: form.date,
-            type: form.type,
-            product_name: form.product_name.trim(),
-            quantity,
-            unit,
-            method: form.method.trim() || null,
-            notes: form.notes.trim() || null,
-          })
-        : await supabase.from('water_usage').insert({
-            field_id: form.field_id,
-            usage_date: form.date,
-            volume: quantity,
-            unit,
-            source: form.source,
-          });
+        ? {
+            table: 'sustainability_logs',
+            op: 'insert',
+            rowId: newRowId(),
+            label: `${form.product_name.trim()}: ${quantity} ${named(unit)}`,
+            values: {
+              field_id: form.field_id,
+              log_date: form.date,
+              type: form.type,
+              product_name: form.product_name.trim(),
+              quantity,
+              unit,
+              method: form.method.trim() || null,
+              notes: form.notes.trim() || null,
+            },
+            view,
+          }
+        : {
+            table: 'water_usage',
+            op: 'insert',
+            rowId: newRowId(),
+            label: `${quantity} ${named(unit)}`,
+            values: { field_id: form.field_id, usage_date: form.date, volume: quantity, unit, source: form.source },
+            view,
+          },
+    );
     setSaving(false);
 
-    if (error) {
-      toast({ title: 'Could not save', description: error.message, variant: 'destructive' });
+    if (result.status === 'failed') {
+      toast({ title: t('sustainability.could_not_save'), description: result.message, variant: 'destructive' });
       return;
     }
     queryClient.invalidateQueries({ queryKey: [kind === 'input' ? 'sustainability_logs' : 'water_usage', farmId] });
-    toast({ title: kind === 'input' ? 'Input logged' : 'Water use logged' });
+    toastSaved(result, kind === 'input' ? t('sustainability.input_logged') : t('sustainability.water_use_logged'));
     onOpenChange(false);
   };
 
@@ -116,22 +130,22 @@ const LogEntryDialog: React.FC<LogEntryDialogProps> = ({ kind, farmId, open, onO
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-[500px]">
         <DialogHeader>
-          <DialogTitle>{kind === 'input' ? 'Log an input' : 'Log water use'}</DialogTitle>
+          <DialogTitle>{kind === 'input' ? t('sustainability.log_an_input') : t('sustainability.log_water_use')}</DialogTitle>
           <DialogDescription>
             {kind === 'input'
-              ? 'Fertiliser, pesticide or other product applied to a field.'
-              : 'Irrigation water used on a field.'}
+              ? t('sustainability.fertiliser_pesticide_or_other_product_applied')
+              : t('sustainability.irrigation_water_used_on_a_field')}
           </DialogDescription>
         </DialogHeader>
         {fields.length === 0 ? (
-          <p className="py-4 text-sm text-muted-foreground">Add a field to this farm first. Logs are recorded per field.</p>
+          <p className="py-4 text-sm text-muted-foreground">{t('sustainability.add_a_field_to_this_farm')}</p>
         ) : (
           <form onSubmit={handleSubmit} className="space-y-4">
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <div className="space-y-2">
-                <Label>Field</Label>
+                <Label>{t('sustainability.field')}</Label>
                 <Select value={form.field_id} onValueChange={set('field_id')}>
-                  <SelectTrigger aria-label="Field"><SelectValue placeholder="Choose a field" /></SelectTrigger>
+                  <SelectTrigger aria-label={t('sustainability.field')}><SelectValue placeholder={t('sustainability.choose_a_field')} /></SelectTrigger>
                   <SelectContent>
                     {fields.map((f) => (
                       <SelectItem key={f.id} value={f.id}>{f.name}</SelectItem>
@@ -140,66 +154,66 @@ const LogEntryDialog: React.FC<LogEntryDialogProps> = ({ kind, farmId, open, onO
                 </Select>
               </div>
               <div className="space-y-2">
-                <Label htmlFor="log-date">Date</Label>
+                <Label htmlFor="log-date">{t('sustainability.date')}</Label>
                 <Input id="log-date" type="date" value={form.date} max={today()} onChange={(e) => set('date')(e.target.value)} required />
               </div>
               {kind === 'input' ? (
                 <>
                   <div className="space-y-2">
-                    <Label>Type</Label>
+                    <Label>{t('sustainability.type')}</Label>
                     <Select value={form.type} onValueChange={set('type')}>
-                      <SelectTrigger aria-label="Type"><SelectValue /></SelectTrigger>
+                      <SelectTrigger aria-label={t('sustainability.type')}><SelectValue /></SelectTrigger>
                       <SelectContent>
-                        {INPUT_TYPES.map((t) => (
-                          <SelectItem key={t} value={t} className="capitalize">{t}</SelectItem>
+                        {INPUT_TYPES.map((type) => (
+                          <SelectItem key={type} value={type}>{named(type)}</SelectItem>
                         ))}
                       </SelectContent>
                     </Select>
                   </div>
                   <div className="space-y-2">
-                    <Label htmlFor="log-product">Product</Label>
-                    <Input id="log-product" value={form.product_name} onChange={(e) => set('product_name')(e.target.value)} placeholder="e.g. Urea" maxLength={200} />
+                    <Label htmlFor="log-product">{t('sustainability.product')}</Label>
+                    <Input id="log-product" value={form.product_name} onChange={(e) => set('product_name')(e.target.value)} placeholder={t('sustainability.e_g_urea')} maxLength={200} />
                   </div>
                 </>
               ) : (
                 <div className="space-y-2 sm:col-span-2">
-                  <Label>Source</Label>
+                  <Label>{t('sustainability.source')}</Label>
                   <Select value={form.source} onValueChange={set('source')}>
-                    <SelectTrigger aria-label="Source"><SelectValue /></SelectTrigger>
+                    <SelectTrigger aria-label={t('sustainability.source')}><SelectValue /></SelectTrigger>
                     <SelectContent>
                       {WATER_SOURCES.map((s) => (
-                        <SelectItem key={s} value={s} className="capitalize">{s}</SelectItem>
+                        <SelectItem key={s} value={s}>{named(s)}</SelectItem>
                       ))}
                     </SelectContent>
                   </Select>
                 </div>
               )}
               <div className="space-y-2">
-                <Label htmlFor="log-qty">{kind === 'input' ? 'Quantity' : 'Volume'}</Label>
+                <Label htmlFor="log-qty">{kind === 'input' ? t('sustainability.quantity') : t('sustainability.volume')}</Label>
                 <Input id="log-qty" type="number" min="0" step="any" inputMode="decimal" value={form.quantity} onChange={(e) => set('quantity')(e.target.value)} required />
               </div>
               <div className="space-y-2">
-                <Label htmlFor="log-unit">Unit</Label>
+                <Label htmlFor="log-unit">{t('sustainability.unit')}</Label>
                 <Input id="log-unit" value={form.unit} onChange={(e) => set('unit')(e.target.value)} maxLength={30} />
               </div>
             </div>
             {kind === 'input' && (
               <>
                 <div className="space-y-2">
-                  <Label htmlFor="log-method">Method</Label>
-                  <Input id="log-method" value={form.method} onChange={(e) => set('method')(e.target.value)} placeholder="e.g. Broadcast, foliar spray" />
+                  <Label htmlFor="log-method">{t('sustainability.method')}</Label>
+                  <Input id="log-method" value={form.method} onChange={(e) => set('method')(e.target.value)} placeholder={t('sustainability.e_g_broadcast_foliar_spray')} />
                 </div>
                 <div className="space-y-2">
-                  <Label htmlFor="log-notes">Notes</Label>
+                  <Label htmlFor="log-notes">{t('sustainability.notes')}</Label>
                   <Textarea id="log-notes" rows={2} value={form.notes} onChange={(e) => set('notes')(e.target.value)} />
                 </div>
               </>
             )}
             <DialogFooter>
-              <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>Cancel</Button>
+              <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>{t('sustainability.cancel')}</Button>
               <Button type="submit" disabled={saving}>
-                {saving && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-                Save
+                {saving && <Loader2 className="me-2 h-4 w-4 animate-spin" />}
+                {t('sustainability.save')}
               </Button>
             </DialogFooter>
           </form>

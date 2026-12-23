@@ -1,3 +1,4 @@
+import { t } from 'i18next';
 import React from 'react';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
@@ -17,10 +18,10 @@ const ShowMore = ({ shown, total, onShowMore, className }: ShowMoreProps) =>
   total <= shown ? null : (
     <div className={cn('flex items-center gap-3 text-[13px] text-muted-foreground', className)}>
       <span>
-        {shown} of {total}
+        {t('common.of', { shown, total })}
       </span>
       <Button variant="ghost" size="sm" onClick={onShowMore}>
-        Show more
+        {t('common.show_more')}
       </Button>
     </div>
   );

@@ -58,7 +58,9 @@ const roles = [
 ];
 
 /** Miniature, decorative picture of the Today screen for the hero. */
-const ProductPreview = () => (
+const ProductPreview = () => {
+  const { t } = useTranslation();
+  return (
   <div aria-hidden="true" className="flex min-w-0 flex-[1_1_480px] gap-3.5 rounded-t-[20px] bg-background p-4 pb-0 text-foreground">
     <div className="hidden w-[120px] shrink-0 flex-col gap-2 rounded-t-xl bg-sidebar p-3 sm:flex">
       <span className="h-2.5 w-[70px] rounded bg-harvest" />
@@ -68,11 +70,11 @@ const ProductPreview = () => (
       ))}
     </div>
     <div className="flex min-w-0 flex-1 flex-col gap-3">
-      <span className="font-display text-[22px] font-bold">Good morning, Asha</span>
+      <span className="font-display text-[22px] font-bold">{t('today.greeting.morning', { name: 'Asha' })}</span>
       <div className="flex gap-2.5">
         <div className="surface flex flex-1 flex-col gap-2 rounded-xl p-3">
-          <span className="text-[13px] font-bold">Due today</span>
-          {['Top-dress mustard', 'Irrigate potato beds'].map((x) => (
+          <span className="text-[13px] font-bold">{t('site.preview.due_today')}</span>
+          {[t('site.preview.task_a'), t('site.preview.task_b')].map((x) => (
             <span key={x} className="flex items-center gap-2 text-xs">
               <span className="h-3.5 w-3.5 rounded border-2 border-input" />
               {x}
@@ -80,11 +82,11 @@ const ProductPreview = () => (
           ))}
           <span className="flex items-center gap-2 text-xs text-muted-foreground line-through">
             <span className="h-3.5 w-3.5 rounded bg-primary" />
-            Check drip lines
+            {t('site.preview.task_done')}
           </span>
         </div>
         <div className="surface flex flex-1 flex-col gap-1 rounded-xl p-3">
-          <span className="text-xs text-muted-foreground">This month</span>
+          <span className="text-xs text-muted-foreground">{t('money.this_month')}</span>
           <span className="font-display text-2xl font-bold">₹26,550</span>
           <span className="mt-1.5 flex h-2 gap-0.5">
             <span className="flex-[48] rounded-s-sm bg-chart-income" />
@@ -102,7 +104,8 @@ const ProductPreview = () => (
       </svg>
     </div>
   </div>
-);
+  );
+};
 
 const LandingPage = () => {
   const { t } = useTranslation();
@@ -237,10 +240,10 @@ const LandingPage = () => {
             </a>
           </div>
         </div>
-        <pre className="min-w-0 flex-[1_1_420px] overflow-x-auto rounded-[18px] bg-sidebar p-6 font-mono text-sm leading-[1.8] text-[#D3DED6]">
-          <span className="text-sidebar-muted"># get the code</span>
+        <pre dir="ltr" className="min-w-0 flex-[1_1_420px] overflow-x-auto rounded-[18px] bg-sidebar p-6 font-mono text-sm leading-[1.8] text-[#D3DED6]">
+          <span className="text-sidebar-muted"># {t('site.selfhost.step_code')}</span>
           {'\n'}git clone {REPO}.git{'\n'}cd farmsync && npm install{'\n\n'}
-          <span className="text-sidebar-muted"># point it at your Supabase project</span>
+          <span className="text-sidebar-muted"># {t('site.selfhost.step_connect')}</span>
           {'\n'}npx supabase db push{'\n\n'}
           <span className="text-harvest">npm run dev</span>
         </pre>

@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next"
 import { useToast } from "@/hooks/use-toast"
 import {
   Toast,
@@ -9,10 +10,11 @@ import {
 } from "@/components/ui/toast"
 
 export function Toaster() {
+  const { t } = useTranslation()
   const { toasts } = useToast()
 
   return (
-    <ToastProvider>
+    <ToastProvider label={t('alerts.title')}>
       {toasts.map(function ({ id, title, description, action, ...props }) {
         return (
           <Toast key={id} {...props}>
@@ -27,7 +29,7 @@ export function Toaster() {
           </Toast>
         )
       })}
-      <ToastViewport />
+      <ToastViewport label={`${t('alerts.title')} ({hotkey})`} />
     </ToastProvider>
   )
 }

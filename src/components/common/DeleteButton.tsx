@@ -1,3 +1,4 @@
+import { t } from 'i18next';
 
 import React, { useState } from 'react';
 import { Button } from '@/components/ui/button';
@@ -16,7 +17,6 @@ import {
 interface DeleteButtonProps {
   onDelete: () => Promise<void> | void;
   itemName?: string;
-  entityType?: string;
   buttonSize?: "default" | "sm" | "lg" | "icon";
   buttonVariant?: "default" | "destructive" | "outline" | "secondary" | "ghost" | "link";
   children?: React.ReactNode;
@@ -28,7 +28,6 @@ interface DeleteButtonProps {
 export const DeleteButton: React.FC<DeleteButtonProps> = ({
   onDelete,
   itemName,
-  entityType = "item",
   buttonSize = "default",
   buttonVariant = "outline",
   children,
@@ -54,12 +53,13 @@ export const DeleteButton: React.FC<DeleteButtonProps> = ({
         variant={buttonVariant} 
         size={buttonSize}
         onClick={() => setIsOpen(true)}
+        aria-label={itemName ? `${t('common.delete')}: ${itemName}` : t('common.delete')}
         className="text-destructive hover:bg-destructive/10 hover:text-destructive"
       >
         {children || (
           <>
             <Trash className="h-4 w-4" />
-            {buttonSize !== "icon" && <span>Delete</span>}
+            {buttonSize !== "icon" && <span>{t('common.delete')}</span>}
           </>
         )}
       </Button>
@@ -67,21 +67,21 @@ export const DeleteButton: React.FC<DeleteButtonProps> = ({
       <AlertDialog open={isOpen} onOpenChange={setIsOpen}>
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>Delete {entityType}</AlertDialogTitle>
+            <AlertDialogTitle>{t('common.delete_title')}</AlertDialogTitle>
             <AlertDialogDescription>
               {itemName 
-                ? `Are you sure you want to delete "${itemName}"? This action cannot be undone.`
-                : `Are you sure you want to delete this ${entityType.toLowerCase()}? This action cannot be undone.`}
+                ? t('common.are_you_sure_you_want_to', { itemName })
+                : t('common.delete_question')}
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogCancel disabled={isDeleting}>Cancel</AlertDialogCancel>
+            <AlertDialogCancel disabled={isDeleting}>{t('common.cancel')}</AlertDialogCancel>
             <AlertDialogAction 
               onClick={handleDelete} 
               disabled={isDeleting}
               className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
             >
-              {isDeleting ? "Deleting..." : "Delete"}
+              {isDeleting ? t('common.deleting') : t('common.delete')}
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>

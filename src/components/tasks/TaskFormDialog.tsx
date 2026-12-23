@@ -1,3 +1,4 @@
+import { t } from 'i18next';
 import React, { useEffect, useState } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import { Loader2 } from 'lucide-react';
@@ -9,10 +10,9 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Textarea } from '@/components/ui/textarea';
 import { toast } from '@/hooks/use-toast';
 import { useFarmMembers } from '@/hooks/useFarmMembers';
-import { supabase } from '@/integrations/supabase/client';
 import { PRIORITIES, PRIORITY_LABELS, RECURRENCES, RECURRENCE_LABELS } from '@/lib/tasks';
-import { errorMessage, updateById } from '@/utils/deleteUtils';
-import type { TaskRow } from './taskApi';
+import { toastSaved } from '@/lib/saveToast';
+import { saveTask, type TaskRow } from './taskApi';
 
 const UNASSIGNED = 'unassigned';
 
@@ -61,11 +61,11 @@ const TaskFormDialog: React.FC<TaskFormDialogProps> = ({ farmId, open, onOpenCha
     e.preventDefault();
     const title = form.title.trim();
     if (!title) {
-      toast({ title: 'Title is required', variant: 'destructive' });
+      toast({ title: t('tasks.title_is_required'), variant: 'destructive' });
       return;
     }
     if (form.recurrence !== 'none' && !form.due_date) {
-      toast({ title: 'Add a due date', description: 'Repeating tasks need a first due date.', variant: 'destructive' });
+      toast({ title: t('tasks.add_a_due_date'), description: t('tasks.repeating_tasks_need_a_first_due'), variant: 'destructive' });
       return;
     }
 
@@ -82,20 +82,15 @@ const TaskFormDialog: React.FC<TaskFormDialogProps> = ({ farmId, open, onOpenCha
     const restartsSeries = !!task && task.recurrence_day != null && (values.due_date !== task.due_date || values.recurrence !== task.recurrence);
 
     setSaving(true);
-    const problem = task
-      ? await updateById('tasks', task.id, restartsSeries ? { ...values, recurrence_day: null } : values, 'This task')
-      : await supabase
-          .from('tasks')
-          .insert({ ...values, farm_id: farmId, status: 'pending' })
-          .then(({ error }) => (error ? errorMessage(error) : null));
+    const result = await saveTask(farmId, task, restartsSeries ? { ...values, recurrence_day: null } : values);
     setSaving(false);
 
-    if (problem) {
-      toast({ title: 'Could not save task', description: problem, variant: 'destructive' });
+    if (result.status === 'failed') {
+      toast({ title: t('tasks.could_not_save_task'), description: result.message, variant: 'destructive' });
       return;
     }
     queryClient.invalidateQueries({ queryKey: ['tasks'] });
-    toast({ title: task ? 'Task updated' : 'Task added' });
+    toastSaved(result, task ? t('tasks.task_updated') : t('tasks.task_added'));
     onOpenChange(false);
   };
 
@@ -103,22 +98,22 @@ const TaskFormDialog: React.FC<TaskFormDialogProps> = ({ farmId, open, onOpenCha
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-[500px]">
         <DialogHeader>
-          <DialogTitle>{task ? 'Edit task' : 'New task'}</DialogTitle>
+          <DialogTitle>{task ? t('tasks.edit_task') : t('tasks.new_task')}</DialogTitle>
         </DialogHeader>
         <form onSubmit={handleSubmit} className="space-y-4">
           <div className="space-y-2">
-            <Label htmlFor="task-title">Title</Label>
+            <Label htmlFor="task-title">{t('tasks.title')}</Label>
             <Input
               id="task-title"
               value={form.title}
               onChange={(e) => set('title')(e.target.value)}
-              placeholder="e.g. Irrigate north field"
+              placeholder={t('tasks.e_g_irrigate_north_field')}
               maxLength={200}
               autoFocus
             />
           </div>
           <div className="space-y-2">
-            <Label htmlFor="task-description">Notes</Label>
+            <Label htmlFor="task-description">{t('tasks.notes')}</Label>
             <Textarea
               id="task-description"
               value={form.description}
@@ -128,13 +123,13 @@ const TaskFormDialog: React.FC<TaskFormDialogProps> = ({ farmId, open, onOpenCha
           </div>
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <div className="space-y-2">
-              <Label htmlFor="task-due">Due date</Label>
+              <Label htmlFor="task-due">{t('tasks.due_date')}</Label>
               <Input id="task-due" type="date" value={form.due_date} onChange={(e) => set('due_date')(e.target.value)} />
             </div>
             <div className="space-y-2">
-              <Label>Priority</Label>
+              <Label>{t('tasks.priority')}</Label>
               <Select value={form.priority} onValueChange={set('priority')}>
-                <SelectTrigger aria-label="Priority"><SelectValue /></SelectTrigger>
+                <SelectTrigger aria-label={t('tasks.priority')}><SelectValue /></SelectTrigger>
                 <SelectContent>
                   {PRIORITIES.map((p) => (
                     <SelectItem key={p} value={p}>{PRIORITY_LABELS[p]}</SelectItem>
@@ -143,9 +138,9 @@ const TaskFormDialog: React.FC<TaskFormDialogProps> = ({ farmId, open, onOpenCha
               </Select>
             </div>
             <div className="space-y-2">
-              <Label>Repeat</Label>
+              <Label>{t('tasks.repeat')}</Label>
               <Select value={form.recurrence} onValueChange={set('recurrence')}>
-                <SelectTrigger aria-label="Repeat"><SelectValue /></SelectTrigger>
+                <SelectTrigger aria-label={t('tasks.repeat')}><SelectValue /></SelectTrigger>
                 <SelectContent>
                   {RECURRENCES.map((r) => (
                     <SelectItem key={r} value={r}>{RECURRENCE_LABELS[r]}</SelectItem>
@@ -154,11 +149,11 @@ const TaskFormDialog: React.FC<TaskFormDialogProps> = ({ farmId, open, onOpenCha
               </Select>
             </div>
             <div className="space-y-2">
-              <Label>Assigned to</Label>
+              <Label>{t('tasks.assigned_to')}</Label>
               <Select value={form.assigned_to} onValueChange={set('assigned_to')}>
-                <SelectTrigger aria-label="Assigned to"><SelectValue /></SelectTrigger>
+                <SelectTrigger aria-label={t('tasks.assigned_to')}><SelectValue /></SelectTrigger>
                 <SelectContent>
-                  <SelectItem value={UNASSIGNED}>Unassigned</SelectItem>
+                  <SelectItem value={UNASSIGNED}>{t('tasks.unassigned')}</SelectItem>
                   {members.map((m) => (
                     <SelectItem key={m.id} value={m.id}>{m.name}</SelectItem>
                   ))}
@@ -167,10 +162,10 @@ const TaskFormDialog: React.FC<TaskFormDialogProps> = ({ farmId, open, onOpenCha
             </div>
           </div>
           <DialogFooter>
-            <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>Cancel</Button>
+            <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>{t('tasks.cancel')}</Button>
             <Button type="submit" disabled={saving}>
-              {saving && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-              {task ? 'Save changes' : 'Add task'}
+              {saving && <Loader2 className="me-2 h-4 w-4 animate-spin" />}
+              {task ? t('tasks.save_changes') : t('tasks.add_task')}
             </Button>
           </DialogFooter>
         </form>

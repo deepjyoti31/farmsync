@@ -1,3 +1,4 @@
+import { t } from 'i18next';
 import React, { useMemo } from 'react';
 import { format, parseISO } from 'date-fns';
 import { plantingSegments, seasonWindow, todayOffset, type Segment } from '@/lib/cropTimeline';
@@ -20,11 +21,11 @@ const SEG_CLASS: Record<Segment['kind'], string> = {
 };
 
 const LEGEND: { kind: Segment['kind']; label: string }[] = [
-  { kind: 'grown', label: 'Growing so far' },
-  { kind: 'expected', label: 'Expected growth' },
-  { kind: 'harvest', label: 'Expected harvest' },
-  { kind: 'planned', label: 'Planned' },
-  { kind: 'done', label: 'Harvested' },
+  { kind: 'grown', get label() { return t('crops.growing_so_far'); } },
+  { kind: 'expected', get label() { return t('crops.expected_growth'); } },
+  { kind: 'harvest', get label() { return t('crops.expected_harvest'); } },
+  { kind: 'planned', get label() { return t('crops.planned'); } },
+  { kind: 'done', get label() { return t('crops.harvested'); } },
 ];
 
 const LABEL_W = 220;
@@ -45,9 +46,9 @@ const SeasonTimeline = ({ plantings, onSelect }: { plantings: TimelinePlanting[]
 
   const describe = (p: TimelinePlanting) =>
     [
-      `Sown ${format(parseISO(p.planting_date), 'd MMM yyyy')}`,
-      p.expected_harvest_date ? `harvest expected ${format(parseISO(p.expected_harvest_date), 'd MMM yyyy')}` : 'no harvest date yet',
-      p.actual_harvest_date ? `harvested ${format(parseISO(p.actual_harvest_date), 'd MMM yyyy')}` : null,
+      t('crops.sown', { plantingdate: format(parseISO(p.planting_date), 'd MMM yyyy') }),
+      p.expected_harvest_date ? t('crops.harvest_expected', { expectedharvestdate: format(parseISO(p.expected_harvest_date), 'd MMM yyyy') }) : t('crops.no_harvest_date_yet'),
+      p.actual_harvest_date ? t('crops.harvested_on', { date: format(parseISO(p.actual_harvest_date), 'd MMM yyyy') }) : null,
     ]
       .filter(Boolean)
       .join(', ');
@@ -56,9 +57,9 @@ const SeasonTimeline = ({ plantings, onSelect }: { plantings: TimelinePlanting[]
     <section aria-labelledby="timeline-h" className="surface flex flex-col gap-4 p-5 md:p-6">
       <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
         <h2 id="timeline-h" className="text-xl font-bold">
-          {format(win.start, 'MMMM yyyy')} to {format(win.end, 'MMMM yyyy')}
+          {t('crops.to', { start: format(win.start, 'MMMM yyyy'), end: format(win.end, 'MMMM yyyy') })}
         </h2>
-        <ul aria-label="Legend" className="ms-auto flex flex-wrap gap-x-4 gap-y-2 text-[13px] text-[#34453A] dark:text-muted-foreground">
+        <ul aria-label={t('crops.legend')} className="ms-auto flex flex-wrap gap-x-4 gap-y-2 text-[13px] text-[#34453A] dark:text-muted-foreground">
           {LEGEND.map((l) => (
             <li key={l.kind} className="flex items-center gap-2">
               <span aria-hidden="true" className={cn('h-2.5 w-[18px] rounded-[3px]', SEG_CLASS[l.kind])} />
@@ -69,7 +70,7 @@ const SeasonTimeline = ({ plantings, onSelect }: { plantings: TimelinePlanting[]
       </div>
 
       {rows.length === 0 ? (
-        <p className="py-6 text-center text-muted-foreground">No plantings in this season yet.</p>
+        <p className="py-6 text-center text-muted-foreground">{t('crops.no_plantings_in_this_season_yet')}</p>
       ) : (
         <div className="overflow-x-auto">
           <div className="min-w-[760px]">
@@ -94,7 +95,7 @@ const SeasonTimeline = ({ plantings, onSelect }: { plantings: TimelinePlanting[]
                       className="absolute top-1 z-[2] rounded-md bg-sidebar px-2 py-0.5 font-mono text-[11px] text-white"
                       style={{ insetInlineStart: `calc(${today}% + 6px)` }}
                     >
-                      Today
+                      {t('crops.today')}
                     </span>
                   </>
                 )}
@@ -114,7 +115,7 @@ const SeasonTimeline = ({ plantings, onSelect }: { plantings: TimelinePlanting[]
                     </div>
                     <div className="relative h-[22px] flex-1" title={describe(p)}>
                       <span className="sr-only">
-                        {stage === 'planned' ? 'Planned. ' : stage === 'harvested' ? 'Harvested. ' : ''}
+                        {stage === 'planned' ? t('crops.planned_2') : stage === 'harvested' ? t('crops.harvested_2') : ''}
                         {describe(p)}
                       </span>
                       {segs.map((s) => (

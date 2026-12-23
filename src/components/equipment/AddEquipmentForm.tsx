@@ -1,3 +1,4 @@
+import { t } from 'i18next';
 
 import { toDateValue } from '@/lib/dateRanges';
 import React from 'react';
@@ -16,17 +17,17 @@ import { useQueryClient } from '@tanstack/react-query';
 import { Equipment } from '@/types';
 
 const equipmentSchema = z.object({
-  name: z.string().min(2, { message: 'Equipment name is required' }),
-  equipment_type: z.string().min(1, { message: 'Equipment type is required' }),
+  name: z.string().min(2, { error: () => t('equipment.equipment_name_is_required') }),
+  equipment_type: z.string().min(1, { error: () => t('equipment.equipment_type_is_required') }),
   manufacturer: z.string().optional(),
   model: z.string().optional(),
   purchase_date: z.string().optional(),
-  purchase_price: z.coerce.number().optional(),
+  purchase_price: z.coerce.number<number>().optional(),
   status: z.enum(['operational', 'needs maintenance', 'in repair', 'inactive']),
   last_maintenance_date: z.string().optional(),
   next_maintenance_date: z.string().optional(),
   notes: z.string().optional(),
-  farm_id: z.string().min(1, { message: 'Farm is required' }),
+  farm_id: z.string().min(1, { error: () => t('equipment.farm_is_required') }),
 });
 
 type EquipmentFormValues = z.infer<typeof equipmentSchema>;
@@ -81,16 +82,16 @@ const AddEquipmentForm: React.FC<AddEquipmentFormProps> = ({ farmId, onSuccess, 
       queryClient.invalidateQueries({ queryKey: ['equipment'] });
       
       toast({
-        title: 'Equipment added successfully',
-        description: `${data.name} has been added to your equipment list.`,
+        title: t('equipment.equipment_added_successfully'),
+        description: t('equipment.has_been_added_to_your_equipment', { name: data.name }),
       });
 
       onSuccess();
     } catch (error) {
       console.error('Error adding equipment:', error);
       toast({
-        title: 'Failed to add equipment',
-        description: 'There was an error adding your equipment. Please try again.',
+        title: t('equipment.failed_to_add_equipment'),
+        description: t('equipment.there_was_an_error_adding_your'),
         variant: 'destructive',
       });
     }
@@ -99,9 +100,9 @@ const AddEquipmentForm: React.FC<AddEquipmentFormProps> = ({ farmId, onSuccess, 
   return (
     <DialogContent className="sm:max-w-[525px]">
       <DialogHeader>
-        <DialogTitle>Add New Equipment</DialogTitle>
+        <DialogTitle>{t('equipment.add_new_equipment')}</DialogTitle>
         <DialogDescription>
-          Add details about your farm equipment, machinery or tools.
+          {t('equipment.add_details_about_your_farm_equipment')}
         </DialogDescription>
       </DialogHeader>
 
@@ -112,9 +113,9 @@ const AddEquipmentForm: React.FC<AddEquipmentFormProps> = ({ farmId, onSuccess, 
             name="name"
             render={({ field }) => (
               <FormItem>
-                <FormLabel>Equipment Name</FormLabel>
+                <FormLabel>{t('equipment.equipment_name')}</FormLabel>
                 <FormControl>
-                  <Input placeholder="Tractor, Sprayer, etc." {...field} />
+                  <Input placeholder={t('equipment.tractor_sprayer_etc')} {...field} />
                 </FormControl>
                 <FormMessage />
               </FormItem>
@@ -127,22 +128,22 @@ const AddEquipmentForm: React.FC<AddEquipmentFormProps> = ({ farmId, onSuccess, 
               name="equipment_type"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Equipment Type</FormLabel>
+                  <FormLabel>{t('equipment.equipment_type')}</FormLabel>
                   <Select onValueChange={field.onChange} defaultValue={field.value}>
                     <FormControl>
                       <SelectTrigger>
-                        <SelectValue placeholder="Select type" />
+                        <SelectValue placeholder={t('equipment.select_type')} />
                       </SelectTrigger>
                     </FormControl>
                     <SelectContent>
-                      <SelectItem value="tractor">Tractor</SelectItem>
-                      <SelectItem value="harvester">Harvester</SelectItem>
-                      <SelectItem value="irrigation">Irrigation Equipment</SelectItem>
-                      <SelectItem value="sprayer">Sprayer</SelectItem>
-                      <SelectItem value="plow">Plow</SelectItem>
-                      <SelectItem value="planter">Planter</SelectItem>
-                      <SelectItem value="tool">Hand Tool</SelectItem>
-                      <SelectItem value="other">Other</SelectItem>
+                      <SelectItem value="tractor">{t('equipment.tractor')}</SelectItem>
+                      <SelectItem value="harvester">{t('equipment.harvester')}</SelectItem>
+                      <SelectItem value="irrigation">{t('equipment.irrigation_equipment')}</SelectItem>
+                      <SelectItem value="sprayer">{t('equipment.sprayer')}</SelectItem>
+                      <SelectItem value="plow">{t('equipment.plow')}</SelectItem>
+                      <SelectItem value="planter">{t('equipment.planter')}</SelectItem>
+                      <SelectItem value="tool">{t('equipment.hand_tool')}</SelectItem>
+                      <SelectItem value="other">{t('equipment.other')}</SelectItem>
                     </SelectContent>
                   </Select>
                   <FormMessage />
@@ -155,18 +156,18 @@ const AddEquipmentForm: React.FC<AddEquipmentFormProps> = ({ farmId, onSuccess, 
               name="status"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Status</FormLabel>
+                  <FormLabel>{t('equipment.status')}</FormLabel>
                   <Select onValueChange={field.onChange} defaultValue={field.value}>
                     <FormControl>
                       <SelectTrigger>
-                        <SelectValue placeholder="Select status" />
+                        <SelectValue placeholder={t('equipment.select_status')} />
                       </SelectTrigger>
                     </FormControl>
                     <SelectContent>
-                      <SelectItem value="operational">Operational</SelectItem>
-                      <SelectItem value="needs maintenance">Needs Maintenance</SelectItem>
-                      <SelectItem value="in repair">In Repair</SelectItem>
-                      <SelectItem value="inactive">Inactive</SelectItem>
+                      <SelectItem value="operational">{t('equipment.operational')}</SelectItem>
+                      <SelectItem value="needs maintenance">{t('equipment.needs_maintenance')}</SelectItem>
+                      <SelectItem value="in repair">{t('equipment.in_repair')}</SelectItem>
+                      <SelectItem value="inactive">{t('equipment.inactive')}</SelectItem>
                     </SelectContent>
                   </Select>
                   <FormMessage />
@@ -181,9 +182,9 @@ const AddEquipmentForm: React.FC<AddEquipmentFormProps> = ({ farmId, onSuccess, 
               name="manufacturer"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Manufacturer</FormLabel>
+                  <FormLabel>{t('equipment.manufacturer')}</FormLabel>
                   <FormControl>
-                    <Input placeholder="Manufacturer" {...field} />
+                    <Input placeholder={t('equipment.manufacturer')} {...field} />
                   </FormControl>
                   <FormMessage />
                 </FormItem>
@@ -195,9 +196,9 @@ const AddEquipmentForm: React.FC<AddEquipmentFormProps> = ({ farmId, onSuccess, 
               name="model"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Model</FormLabel>
+                  <FormLabel>{t('equipment.model')}</FormLabel>
                   <FormControl>
-                    <Input placeholder="Model number" {...field} />
+                    <Input placeholder={t('equipment.model_number')} {...field} />
                   </FormControl>
                   <FormMessage />
                 </FormItem>
@@ -211,7 +212,7 @@ const AddEquipmentForm: React.FC<AddEquipmentFormProps> = ({ farmId, onSuccess, 
               name="purchase_date"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Purchase Date</FormLabel>
+                  <FormLabel>{t('equipment.purchase_date')}</FormLabel>
                   <FormControl>
                     <Input type="date" {...field} />
                   </FormControl>
@@ -225,7 +226,7 @@ const AddEquipmentForm: React.FC<AddEquipmentFormProps> = ({ farmId, onSuccess, 
               name="purchase_price"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Purchase Price (₹)</FormLabel>
+                  <FormLabel>{t('equipment.purchase_price')}</FormLabel>
                   <FormControl>
                     <Input type="number" placeholder="0.00" {...field} />
                   </FormControl>
@@ -241,7 +242,7 @@ const AddEquipmentForm: React.FC<AddEquipmentFormProps> = ({ farmId, onSuccess, 
               name="last_maintenance_date"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Last Maintenance Date</FormLabel>
+                  <FormLabel>{t('equipment.last_maintenance_date')}</FormLabel>
                   <FormControl>
                     <Input type="date" {...field} />
                   </FormControl>
@@ -255,7 +256,7 @@ const AddEquipmentForm: React.FC<AddEquipmentFormProps> = ({ farmId, onSuccess, 
               name="next_maintenance_date"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Next Maintenance Date</FormLabel>
+                  <FormLabel>{t('equipment.next_maintenance_date')}</FormLabel>
                   <FormControl>
                     <Input type="date" {...field} />
                   </FormControl>
@@ -270,9 +271,9 @@ const AddEquipmentForm: React.FC<AddEquipmentFormProps> = ({ farmId, onSuccess, 
             name="notes"
             render={({ field }) => (
               <FormItem>
-                <FormLabel>Notes</FormLabel>
+                <FormLabel>{t('equipment.notes')}</FormLabel>
                 <FormControl>
-                  <Textarea placeholder="Additional information about this equipment" {...field} />
+                  <Textarea placeholder={t('equipment.additional_information_about_this_equipment')} {...field} />
                 </FormControl>
                 <FormMessage />
               </FormItem>
@@ -281,9 +282,9 @@ const AddEquipmentForm: React.FC<AddEquipmentFormProps> = ({ farmId, onSuccess, 
 
           <DialogFooter>
             <Button type="button" variant="outline" onClick={onCancel}>
-              Cancel
+              {t('equipment.cancel')}
             </Button>
-            <Button type="submit">Add Equipment</Button>
+            <Button type="submit">{t('equipment.add_equipment')}</Button>
           </DialogFooter>
         </form>
       </Form>

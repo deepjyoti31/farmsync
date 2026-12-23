@@ -1,3 +1,4 @@
+import { t } from 'i18next';
 
 import React, { useEffect, useState } from 'react';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
@@ -33,8 +34,8 @@ const Compass = () => {
             setSubscriptions(
                 (subs ?? []).map((s) => ({
                     id: s.id,
-                    standardName: (s.standard as { name?: string } | null)?.name ?? 'Standard',
-                    farmName: (s.farm as { name?: string } | null)?.name ?? 'Farm',
+                    standardName: (s.standard as { name?: string } | null)?.name ?? t('compliance.standard'),
+                    farmName: (s.farm as { name?: string } | null)?.name ?? t('compliance.farm'),
                 })),
             );
         } catch (e) {
@@ -47,17 +48,16 @@ const Compass = () => {
     return (
         <div className="space-y-6">
             <PageHeader
-              eyebrow="Compass"
-              title="Compliance"
-              description="Compliance engine & Audit readiness."
+              title={t('compliance.compliance')}
+              description={t('compliance.compliance_engine_audit_readiness')}
             />
 
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
                 {/* Active Certifications Card */}
                 <Card className="col-span-1 border-leaf/25 bg-leaf-tint/60">
                     <CardHeader>
-                        <CardTitle>Active Certifications</CardTitle>
-                        <CardDescription>Standards you are subscribed to</CardDescription>
+                        <CardTitle>{t('compliance.active_certifications')}</CardTitle>
+                        <CardDescription>{t('compliance.standards_you_are_subscribed_to')}</CardDescription>
                     </CardHeader>
                     <CardContent>
                         <div className="space-y-4">
@@ -67,10 +67,10 @@ const Compass = () => {
                                         <span className="font-medium">{sub.standardName}</span>
                                         <span className="text-xs text-muted-foreground">{sub.farmName}</span>
                                     </span>
-                                    <Badge variant="outline" className="text-leaf border-leaf/30 bg-leaf-tint">Active</Badge>
+                                    <Badge variant="outline" className="text-leaf border-leaf/30 bg-leaf-tint">{t('compliance.active')}</Badge>
                                 </div>
                             ))}
-                            {!loading && subscriptions.length === 0 && <p className="text-sm text-muted-foreground">No active subscriptions.</p>}
+                            {!loading && subscriptions.length === 0 && <p className="text-sm text-muted-foreground">{t('compliance.no_active_subscriptions')}</p>}
                         </div>
                     </CardContent>
                 </Card>
@@ -78,24 +78,24 @@ const Compass = () => {
                 {/* How readiness is measured: no score is shown until a check has actually been run */}
                 <Card className="col-span-1 md:col-span-2">
                     <CardHeader>
-                        <CardTitle>Check your readiness</CardTitle>
-                        <CardDescription>Compass checks your input and water logs against a standard's rules</CardDescription>
+                        <CardTitle>{t('compliance.check_your_readiness')}</CardTitle>
+                        <CardDescription>{t('compliance.compass_checks_your_input_and_water')}</CardDescription>
                     </CardHeader>
                     <CardContent className="space-y-3 text-sm">
                         <p className="text-muted-foreground">
-                            Open a standard below and run a compliance check to see which rules pass and which fail. For an inspector, export the audit-ready PDF from the Sustainability page.
+                            {t('compliance.open_a_standard_below_and_run')}
                         </p>
                         <div className="flex items-start gap-2 rounded-[10px] bg-info-tint p-3 text-[#173E6B] dark:text-info">
                             <CheckCircle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
-                            <span>The check compares the products in your input logs with each standard's banned list, so keep those logs up to date.</span>
+                            <span>{t('compliance.the_check_compares_the_products_in')}</span>
                         </div>
                     </CardContent>
                 </Card>
             </div>
 
-            <h2 className="text-xl font-semibold mt-8">Available Standards</h2>
+            <h2 className="text-xl font-semibold mt-8">{t('compliance.available_standards')}</h2>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                {loading ? <div>Loading...</div> : standards.map(std => (
+                {loading ? <div>{t('compliance.loading')}</div> : standards.map(std => (
                     <Card key={std.id} className="hover:border-primary/50 transition-colors cursor-pointer" onClick={() => navigate(`/dashboard/compliance/${std.id}`)}>
                         <CardHeader>
                             <CardTitle className="flex justify-between">
@@ -106,7 +106,7 @@ const Compass = () => {
                         </CardHeader>
                         <CardContent>
                             <p className="text-sm text-muted-foreground line-clamp-2">{std.description}</p>
-                            <Button variant="ghost" className="mt-4 p-0 h-auto font-semibold text-primary">View Rules &rarr;</Button>
+                            <Button variant="ghost" className="mt-4 p-0 h-auto font-semibold text-primary">{t('compliance.view_rules')}</Button>
                         </CardContent>
                     </Card>
                 ))}

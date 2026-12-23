@@ -17,6 +17,7 @@
 ## Checklist
 
 - [ ] `npm run check` passes (lint, typecheck, tests, build)
+- [ ] `npm run e2e` passes, if this changes loading, saving, offline use or layout
 - [ ] New SQL is in a new migration file; existing migrations are not edited
 - [ ] New tables have RLS enabled with policies, and `scripts/test-db.sh` passes
 - [ ] `src/integrations/supabase/types.ts` is regenerated if the schema changed

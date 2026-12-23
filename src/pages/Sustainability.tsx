@@ -1,6 +1,12 @@
-import React, { useState } from 'react';
+import { named } from '@/lib/names';
+import { t } from 'i18next';
+import React, { useCallback, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
+import { usePendingRows } from '@/hooks/useOutbox';
 import { supabase } from '@/integrations/supabase/client';
+import type { Tables } from '@/integrations/supabase/types';
+import type { RowValues } from '@/lib/outbox';
+import { newestFirst } from '@/lib/pendingRows';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Button } from '@/components/ui/button';
@@ -16,6 +22,14 @@ import PageHeader from '@/components/common/PageHeader';
 import ShowMore, { ROWS_PER_PAGE } from '@/components/common/ShowMore';
 import LogEntryDialog, { type LogKind } from '@/components/sustainability/LogEntryDialog';
 
+interface LogRow { fields?: { name: string; farm_id: string } }
+type InputRow = Tables<'sustainability_logs'> & { fields: { name: string; farm_id: string } };
+type WaterRow = Tables<'water_usage'> & { fields: { name: string; farm_id: string } };
+const NO_INPUTS: InputRow[] = [];
+const NO_WATER: WaterRow[] = [];
+const byLogDate = newestFirst('log_date');
+const byUsageDate = newestFirst('usage_date');
+
 const Sustainability = () => {
     const [selectedFarmId, setSelectedFarmId] = useState<string | null>(null);
     const [logKind, setLogKind] = useState<LogKind | null>(null);
@@ -24,7 +38,7 @@ const Sustainability = () => {
     const showMore = () => setShown((n) => n + ROWS_PER_PAGE);
 
     // Fetch Sustainability Logs
-    const { data: logs, isLoading: isLoadingLogs } = useQuery({
+    const { data: savedLogs } = useQuery({
         queryKey: ['sustainability_logs', selectedFarmId],
         queryFn: async () => {
             if (!selectedFarmId) return [];
@@ -44,7 +58,7 @@ const Sustainability = () => {
     });
 
     // Fetch Water Usage
-    const { data: waterUsage, isLoading: isLoadingWater } = useQuery({
+    const { data: savedWater } = useQuery({
         queryKey: ['water_usage', selectedFarmId],
         queryFn: async () => {
             if (!selectedFarmId) return [];
@@ -61,19 +75,27 @@ const Sustainability = () => {
         enabled: !!selectedFarmId
     });
 
+    // With the entries still waiting on this device. Undefined until the saved ones have loaded.
+    const inputOfFarm = useCallback((row: RowValues) => ((row as LogRow).fields?.farm_id === selectedFarmId ? (row as InputRow) : null), [selectedFarmId]);
+    const waterOfFarm = useCallback((row: RowValues) => ((row as LogRow).fields?.farm_id === selectedFarmId ? (row as WaterRow) : null), [selectedFarmId]);
+    const allLogs = usePendingRows('sustainability_logs', savedLogs ?? NO_INPUTS, inputOfFarm, byLogDate);
+    const allWater = usePendingRows('water_usage', savedWater ?? NO_WATER, waterOfFarm, byUsageDate);
+    const logs = savedLogs && allLogs;
+    const waterUsage = savedWater && allWater;
+
     const today = format(new Date(), 'yyyy-MM-dd');
 
     // An export made before a log has loaded would leave records out without saying so.
     const loaded = (...lists: (unknown[] | undefined)[]) => {
         if (lists.every(Boolean)) return true;
-        toast({ title: "Still loading", description: "The records have not loaded yet. Try again in a moment.", variant: "destructive" });
+        toast({ title: t('sustainability.still_loading'), description: t('sustainability.the_records_have_not_loaded_yet'), variant: "destructive" });
         return false;
     };
 
     const handleExportInputs = () => {
         if (!loaded(logs)) return;
         if (!logs?.length) {
-            toast({ title: "Nothing to export", description: "No input logs recorded for this farm yet." });
+            toast({ title: t('sustainability.nothing_to_export'), description: t('sustainability.no_input_logs_recorded_for_this') });
             return;
         }
         downloadCsv(`input-log-${today}.csv`, toCsv(
@@ -85,7 +107,7 @@ const Sustainability = () => {
     const handleExportWater = () => {
         if (!loaded(waterUsage)) return;
         if (!waterUsage?.length) {
-            toast({ title: "Nothing to export", description: "No water usage recorded for this farm yet." });
+            toast({ title: t('sustainability.nothing_to_export'), description: t('sustainability.no_water_usage_recorded_for_this') });
             return;
         }
         downloadCsv(`water-usage-${today}.csv`, toCsv(
@@ -100,7 +122,7 @@ const Sustainability = () => {
     const handleExportPdf = async () => {
         if (!selectedFarmId || !loaded(logs, waterUsage)) return;
         if (!logs?.length && !waterUsage?.length) {
-            toast({ title: "Nothing to report", description: "Record inputs or water use for this farm first." });
+            toast({ title: t('sustainability.nothing_to_report'), description: t('sustainability.record_inputs_or_water_use_for') });
             return;
         }
         setIsGeneratingPdf(true);
@@ -118,7 +140,7 @@ const Sustainability = () => {
             const slug = farm.name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'farm';
             downloadBlob(`${slug}-compliance-report-${today}.pdf`, renderComplianceReportPdf(farm, report));
         } catch (e) {
-            toast({ title: "Could not create PDF", description: (e as Error).message, variant: "destructive" });
+            toast({ title: t('sustainability.could_not_create_pdf'), description: (e as Error).message, variant: "destructive" });
         } finally {
             setIsGeneratingPdf(false);
         }
@@ -127,8 +149,8 @@ const Sustainability = () => {
     return (
         <div className="space-y-6">
             <PageHeader
-              title="Sustainability & Compliance"
-              description="Track farm inputs and resource usage for certification."
+              title={t('sustainability.sustainability_compliance')}
+              description={t('sustainability.track_farm_inputs_and_resource_usage')}
               actions={
                 <>
                   <FarmSelector selectedFarmId={selectedFarmId} onFarmChange={setSelectedFarmId} />
@@ -139,52 +161,52 @@ const Sustainability = () => {
             {!selectedFarmId ? (
                 <Card>
                     <CardContent className="flex items-center justify-center p-12">
-                        <p className="text-muted-foreground">Select a farm to view logs.</p>
+                        <p className="text-muted-foreground">{t('sustainability.select_a_farm_to_view_logs')}</p>
                     </CardContent>
                 </Card>
             ) : (
                 <Tabs defaultValue="inputs" className="space-y-4">
                     <TabsList>
-                        <TabsTrigger value="inputs" className="gap-2"><Leaf className="h-4 w-4" /> Input Logs</TabsTrigger>
-                        <TabsTrigger value="water" className="gap-2"><Droplets className="h-4 w-4" /> Water Usage</TabsTrigger>
-                        <TabsTrigger value="reports" className="gap-2"><FileText className="h-4 w-4" /> Reports</TabsTrigger>
+                        <TabsTrigger value="inputs" className="gap-2"><Leaf className="h-4 w-4" /> {t('sustainability.input_logs')}</TabsTrigger>
+                        <TabsTrigger value="water" className="gap-2"><Droplets className="h-4 w-4" /> {t('sustainability.water_usage')}</TabsTrigger>
+                        <TabsTrigger value="reports" className="gap-2"><FileText className="h-4 w-4" /> {t('sustainability.reports')}</TabsTrigger>
                     </TabsList>
 
                     <TabsContent value="inputs" className="space-y-4">
                         <Card>
                             <CardHeader className="flex flex-row items-center justify-between">
                                 <div>
-                                    <CardTitle>Chemical & Fertilizer Log</CardTitle>
-                                    <CardDescription>Track all inputs applied to your fields.</CardDescription>
+                                    <CardTitle>{t('sustainability.chemical_fertilizer_log')}</CardTitle>
+                                    <CardDescription>{t('sustainability.track_all_inputs_applied_to_your')}</CardDescription>
                                 </div>
-                                <Button onClick={() => setLogKind('input')}>Log Input</Button>
+                                <Button onClick={() => setLogKind('input')}>{t('sustainability.log_input')}</Button>
                             </CardHeader>
                             <CardContent>
                                 <Table>
                                     <TableHeader>
                                         <TableRow>
-                                            <TableHead>Date</TableHead>
-                                            <TableHead>Field</TableHead>
-                                            <TableHead>Type</TableHead>
-                                            <TableHead>Product</TableHead>
-                                            <TableHead>Quantity</TableHead>
-                                            <TableHead>Method</TableHead>
+                                            <TableHead>{t('sustainability.date')}</TableHead>
+                                            <TableHead>{t('sustainability.field')}</TableHead>
+                                            <TableHead>{t('sustainability.type')}</TableHead>
+                                            <TableHead>{t('sustainability.product')}</TableHead>
+                                            <TableHead>{t('sustainability.quantity')}</TableHead>
+                                            <TableHead>{t('sustainability.method')}</TableHead>
                                         </TableRow>
                                     </TableHeader>
                                     <TableBody>
                                         {logs?.length === 0 ? (
                                             <TableRow>
                                                 <TableCell colSpan={6} className="text-center text-muted-foreground py-8">
-                                                    No input logs found.
+                                                    {t('sustainability.no_input_logs_found')}
                                                 </TableCell>
                                             </TableRow>
                                         ) : logs?.slice(0, shown).map((log) => (
                                             <TableRow key={log.id}>
                                                 <TableCell>{format(parseISO(log.log_date), 'dd MMM yyyy')}</TableCell>
                                                 <TableCell>{log.fields?.name}</TableCell>
-                                                <TableCell className="capitalize">{log.type}</TableCell>
+                                                <TableCell className="capitalize">{named(log.type)}</TableCell>
                                                 <TableCell>{log.product_name}</TableCell>
-                                                <TableCell>{log.quantity} {log.unit}</TableCell>
+                                                <TableCell>{log.quantity} {named(log.unit)}</TableCell>
                                                 <TableCell>{log.method}</TableCell>
                                             </TableRow>
                                         ))}
@@ -199,34 +221,34 @@ const Sustainability = () => {
                         <Card>
                             <CardHeader className="flex flex-row items-center justify-between">
                                 <div>
-                                    <CardTitle>Water Consumption</CardTitle>
-                                    <CardDescription>Track irrigation volumes per field.</CardDescription>
+                                    <CardTitle>{t('sustainability.water_consumption')}</CardTitle>
+                                    <CardDescription>{t('sustainability.track_irrigation_volumes_per_field')}</CardDescription>
                                 </div>
-                                <Button variant="outline" onClick={() => setLogKind('water')}>Log Usage</Button>
+                                <Button variant="outline" onClick={() => setLogKind('water')}>{t('sustainability.log_usage')}</Button>
                             </CardHeader>
                             <CardContent>
                                 <Table>
                                     <TableHeader>
                                         <TableRow>
-                                            <TableHead>Date</TableHead>
-                                            <TableHead>Field</TableHead>
-                                            <TableHead>Source</TableHead>
-                                            <TableHead>Volume</TableHead>
+                                            <TableHead>{t('sustainability.date')}</TableHead>
+                                            <TableHead>{t('sustainability.field')}</TableHead>
+                                            <TableHead>{t('sustainability.source')}</TableHead>
+                                            <TableHead>{t('sustainability.volume')}</TableHead>
                                         </TableRow>
                                     </TableHeader>
                                     <TableBody>
                                         {waterUsage?.length === 0 ? (
                                             <TableRow>
                                                 <TableCell colSpan={4} className="text-center text-muted-foreground py-8">
-                                                    No water usage records found.
+                                                    {t('sustainability.no_water_usage_records_found')}
                                                 </TableCell>
                                             </TableRow>
                                         ) : waterUsage?.slice(0, shown).map((record) => (
                                             <TableRow key={record.id}>
                                                 <TableCell>{format(parseISO(record.usage_date), 'dd MMM yyyy')}</TableCell>
                                                 <TableCell>{record.fields?.name}</TableCell>
-                                                <TableCell className="capitalize">{record.source}</TableCell>
-                                                <TableCell>{record.volume} {record.unit}</TableCell>
+                                                <TableCell className="capitalize">{named(record.source)}</TableCell>
+                                                <TableCell>{record.volume} {named(record.unit)}</TableCell>
                                             </TableRow>
                                         ))}
                                     </TableBody>
@@ -239,39 +261,39 @@ const Sustainability = () => {
                     <TabsContent value="reports" className="space-y-4">
                         <Card>
                             <CardHeader>
-                                <CardTitle>Compliance Reports</CardTitle>
-                                <CardDescription>Generate standardized reports for certification audits.</CardDescription>
+                                <CardTitle>{t('sustainability.compliance_reports')}</CardTitle>
+                                <CardDescription>{t('sustainability.generate_standardized_reports_for_certification_audits')}</CardDescription>
                             </CardHeader>
                             <CardContent className="space-y-4">
                                 <div className="p-4 border rounded-lg flex flex-col gap-3 sm:flex-row sm:justify-between sm:items-center border-primary/30 bg-primary/5">
                                     <div>
-                                        <h3 className="font-medium flex items-center gap-2"><FileText className="h-4 w-4" /> Audit Report (PDF)</h3>
+                                        <h3 className="font-medium flex items-center gap-2"><FileText className="h-4 w-4" /> {t('sustainability.audit_report_pdf')}</h3>
                                         <p className="text-sm text-muted-foreground">
-                                            Input and water summaries, full logs and a signed declaration, ready to print for an inspector.
+                                            {t('sustainability.input_and_water_summaries_full_logs')}
                                         </p>
                                     </div>
                                     <Button size="sm" onClick={handleExportPdf} disabled={isGeneratingPdf}>
-                                        {isGeneratingPdf ? <Loader2 className="h-4 w-4 mr-2 animate-spin" /> : <Download className="h-4 w-4 mr-2" />}
-                                        Download PDF
+                                        {isGeneratingPdf ? <Loader2 className="h-4 w-4 me-2 animate-spin" /> : <Download className="h-4 w-4 me-2" />}
+                                        {t('sustainability.download_pdf')}
                                     </Button>
                                 </div>
                                 <div className="grid gap-4 md:grid-cols-2">
                                     <div className="p-4 border rounded-lg flex justify-between items-center">
                                         <div>
-                                            <h3 className="font-medium">Organic Certification Log</h3>
-                                            <p className="text-sm text-muted-foreground">Complete Input & Seed history</p>
+                                            <h3 className="font-medium">{t('sustainability.organic_certification_log')}</h3>
+                                            <p className="text-sm text-muted-foreground">{t('sustainability.complete_input_seed_history')}</p>
                                         </div>
                                         <Button variant="outline" size="sm" onClick={handleExportInputs}>
-                                            <Download className="h-4 w-4 mr-2" /> Export CSV
+                                            <Download className="h-4 w-4 me-2" /> {t('sustainability.export_csv')}
                                         </Button>
                                     </div>
                                     <div className="p-4 border rounded-lg flex justify-between items-center">
                                         <div>
-                                            <h3 className="font-medium">Water Usage Report</h3>
-                                            <p className="text-sm text-muted-foreground">Aggregated consumption data</p>
+                                            <h3 className="font-medium">{t('sustainability.water_usage_report')}</h3>
+                                            <p className="text-sm text-muted-foreground">{t('sustainability.aggregated_consumption_data')}</p>
                                         </div>
                                         <Button variant="outline" size="sm" onClick={handleExportWater}>
-                                            <Download className="h-4 w-4 mr-2" /> Export CSV
+                                            <Download className="h-4 w-4 me-2" /> {t('sustainability.export_csv')}
                                         </Button>
                                     </div>
                                 </div>

@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import React, { useEffect } from 'react';
-import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { format, subDays } from 'date-fns';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
@@ -97,28 +97,30 @@ describe('Tasks', () => {
 
   it('shows an open task that comes after 1,000 finished ones', async () => {
     open(<Tasks />);
-    expect(await screen.findByRole('button', { name: /Repair the pump/ })).toBeTruthy();
+    expect(await screen.findByText('Repair the pump', { selector: 'span' })).toBeTruthy();
     expect(screen.getByText(/^1 open/)).toBeTruthy();
   });
 
   it('counts every finished task but draws them in steps', async () => {
-    open(<Tasks />);
-    await screen.findByRole('button', { name: /Repair the pump/ });
-    fireEvent.click(screen.getByRole('button', { name: 'Done' }));
-    expect(screen.getAllByRole('listitem')).toHaveLength(50);
+    const { container } = open(<Tasks />);
+    // Plain selectors here: looking things up by role is slow with this many rows.
+    const drawn = (selector: string) => container.querySelectorAll(selector).length;
+    const press = (text: string) => fireEvent.click(screen.getByText(text, { selector: 'button' }));
+    await screen.findByText('Repair the pump', { selector: 'span' });
+    press('Done');
+    expect(drawn('li')).toBe(50);
     expect(screen.getByText('50 of 1200')).toBeTruthy();
-    fireEvent.click(screen.getByRole('button', { name: 'Show more' }));
-    expect(screen.getAllByRole('listitem')).toHaveLength(100);
+    press('Show more');
+    expect(drawn('li')).toBe(100);
 
-    fireEvent.click(screen.getByRole('button', { name: 'Board' }));
-    const column = screen.getByRole('region', { name: /^Done/ });
-    expect(within(column).getByText('1200')).toBeTruthy();
-    expect(within(column).getAllByRole('article')).toHaveLength(100);
+    press('Board');
+    expect(drawn('[aria-labelledby="col-completed"] article')).toBe(100);
+    expect(container.querySelector('#col-completed')?.textContent).toBe('Done1200');
   });
 
   it('finds a task that is not drawn yet', async () => {
     open(<Tasks />);
-    await screen.findByRole('button', { name: /Repair the pump/ });
+    await screen.findByText('Repair the pump', { selector: 'span' });
     fireEvent.click(screen.getByRole('button', { name: 'All' }));
     fireEvent.change(screen.getByRole('searchbox'), { target: { value: 'Feed 1199' } });
     expect(screen.getAllByRole('listitem')).toHaveLength(1);
@@ -184,7 +186,7 @@ describe('Livestock', () => {
       { id: 'old', livestock_id: 'c7', record_type: 'vaccination', record_date: daysAgo(360), next_due_date: daysAgo(-5) },
     ];
     open(<Livestock />);
-    expect(await screen.findByText(/^vaccination: .*T7/)).toBeTruthy();
+    expect(await screen.findByText(/^Vaccination: .*T7/)).toBeTruthy();
   });
 
   it('adds up every milking of the month', async () => {
@@ -193,8 +195,8 @@ describe('Livestock', () => {
       id: `p${i}`, livestock_id: `c${i % 20}`, production_type: 'milk', production_date: daysAgo(Math.floor(i / 40)), quantity: 1, unit: 'liters',
     }));
     open(<Livestock />);
-    expect((await screen.findByText(/^30 days:/)).textContent).toBe('30 days: 1,200 liters');
-    expect(screen.getByText(/^7 days:/).textContent).toBe('7 days: 280 liters');
+    expect((await screen.findByText(/^30 days:/)).textContent).toBe('30 days: 1,200 litres');
+    expect(screen.getByText(/^7 days:/).textContent).toBe('7 days: 280 litres');
   });
 
   it('counts a large flock in full and draws it in steps', async () => {

@@ -1,3 +1,6 @@
+import { errorMessage } from '@/lib/errorMessage';
+import { named } from '@/lib/names';
+import { t } from 'i18next';
 
 import { toDateValue } from '@/lib/dateRanges';
 import React from 'react';
@@ -7,7 +10,9 @@ import { z } from 'zod';
 import { useQuery } from '@tanstack/react-query';
 import { CalendarIcon } from 'lucide-react';
 import { format } from 'date-fns';
-import { supabase } from '@/integrations/supabase/client';
+import { newRowId, saveRow } from '@/lib/outbox';
+import { inventoryCategories } from '@/lib/referenceData';
+import { toastSaved } from '@/lib/saveToast';
 import { toast } from '@/hooks/use-toast';
 
 import {
@@ -38,14 +43,14 @@ import { Calendar } from '@/components/ui/calendar';
 
 const formSchema = z.object({
   name: z.string().min(2, {
-    message: "Name must be at least 2 characters",
+    error: () => t('inventory.name_must_be_at_least_2'),
   }),
   categoryId: z.string().uuid({
-    message: "Please select a category"
+    error: () => t('inventory.please_select_a_category')
   }),
   // Zero is allowed: an item can be recorded before it is restocked.
   quantity: z.number().nonnegative({
-    message: "Quantity can't be negative",
+    error: () => t('inventory.quantity_cant_be_negative'),
   }),
   unit: z.string().optional(),
   purchaseDate: z.date().optional(),
@@ -72,21 +77,7 @@ const AddInventoryForm: React.FC<AddInventoryFormProps> = ({
   categories = [] // Add categories with a default empty array
 }) => {
   // Only fetch categories if none were provided via props
-  const { data: fetchedCategories = [] } = useQuery({
-    queryKey: ['inventoryCategories'],
-    queryFn: async () => {
-      if (categories.length > 0) return categories;
-      
-      const { data, error } = await supabase
-        .from('inventory_categories')
-        .select('*')
-        .order('name');
-
-      if (error) throw error;
-      return data || [];
-    },
-    enabled: categories.length === 0, // Only run the query if categories prop is empty
-  });
+  const { data: fetchedCategories = [] } = useQuery({ ...inventoryCategories, enabled: categories.length === 0 });
 
   // Use provided categories or fetched ones
   const availableCategories = categories.length > 0 ? categories : fetchedCategories;
@@ -101,9 +92,13 @@ const AddInventoryForm: React.FC<AddInventoryFormProps> = ({
 
   const onSubmit = async (values: FormValues) => {
     try {
-      const { error } = await supabase
-        .from('inventory')
-        .insert({
+      const category = availableCategories.find((c: { id: string }) => c.id === values.categoryId);
+      const result = await saveRow({
+        table: 'inventory',
+        op: 'insert',
+        rowId: newRowId(),
+        label: values.name,
+        values: {
           farm_id: farmId,
           name: values.name,
           category_id: values.categoryId,
@@ -115,21 +110,19 @@ const AddInventoryForm: React.FC<AddInventoryFormProps> = ({
           minimum_stock: values.minimumStock,
           storage_location: values.storageLocation,
           description: values.description,
-        });
-
-      if (error) throw error;
-
-      toast({
-        title: "Item added to inventory",
-        description: "The item has been added to your inventory.",
+        },
+        view: { category: category ?? null },
       });
+      if (result.status === 'failed') throw new Error(result.message);
+
+      toastSaved(result, t('inventory.item_added_to_inventory'), t('inventory.the_item_has_been_added_to'));
 
       if (onSuccess) onSuccess();
     } catch (error: any) {
       console.error('Error adding inventory item:', error);
       toast({
-        title: "Failed to add item",
-        description: error.message || "An error occurred",
+        title: t('inventory.failed_to_add_item'),
+        description: errorMessage(error, t('inventory.an_error_occurred')),
         variant: "destructive",
       });
     }
@@ -143,9 +136,9 @@ const AddInventoryForm: React.FC<AddInventoryFormProps> = ({
           name="name"
           render={({ field }) => (
             <FormItem>
-              <FormLabel>Item Name</FormLabel>
+              <FormLabel>{t('inventory.item_name')}</FormLabel>
               <FormControl>
-                <Input placeholder="Enter item name" {...field} />
+                <Input placeholder={t('inventory.enter_item_name')} {...field} />
               </FormControl>
               <FormMessage />
             </FormItem>
@@ -157,20 +150,20 @@ const AddInventoryForm: React.FC<AddInventoryFormProps> = ({
           name="categoryId"
           render={({ field }) => (
             <FormItem>
-              <FormLabel>Category</FormLabel>
+              <FormLabel>{t('inventory.category')}</FormLabel>
               <Select 
                 onValueChange={field.onChange} 
                 defaultValue={field.value}
               >
                 <FormControl>
                   <SelectTrigger>
-                    <SelectValue placeholder="Select a category" />
+                    <SelectValue placeholder={t('inventory.select_a_category')} />
                   </SelectTrigger>
                 </FormControl>
                 <SelectContent>
                   {availableCategories.map((category: any) => (
                     <SelectItem key={category.id} value={category.id}>
-                      {category.name} ({category.type})
+                      {named(category.name)}
                     </SelectItem>
                   ))}
                 </SelectContent>
@@ -186,11 +179,11 @@ const AddInventoryForm: React.FC<AddInventoryFormProps> = ({
             name="quantity"
             render={({ field }) => (
               <FormItem>
-                <FormLabel>Quantity</FormLabel>
+                <FormLabel>{t('inventory.quantity')}</FormLabel>
                 <FormControl>
                   <Input 
                     type="number" 
-                    placeholder="Enter quantity" 
+                    placeholder={t('inventory.enter_quantity')} 
                     {...field}
                     onChange={(e) => {
                       const value = e.target.value === '' ? 0 : Number(e.target.value);
@@ -209,9 +202,9 @@ const AddInventoryForm: React.FC<AddInventoryFormProps> = ({
             name="unit"
             render={({ field }) => (
               <FormItem>
-                <FormLabel>Unit (Optional)</FormLabel>
+                <FormLabel>{t('inventory.unit_optional')}</FormLabel>
                 <FormControl>
-                  <Input placeholder="e.g., kg, liters, bags" {...field} value={field.value || ''} />
+                  <Input placeholder={t('inventory.e_g_kg_liters_bags')} {...field} value={field.value || ''} />
                 </FormControl>
                 <FormMessage />
               </FormItem>
@@ -225,20 +218,20 @@ const AddInventoryForm: React.FC<AddInventoryFormProps> = ({
             name="purchaseDate"
             render={({ field }) => (
               <FormItem className="flex flex-col">
-                <FormLabel>Purchase Date (Optional)</FormLabel>
+                <FormLabel>{t('inventory.purchase_date_optional')}</FormLabel>
                 <Popover>
                   <PopoverTrigger asChild>
                     <FormControl>
                       <Button
                         variant={"outline"}
-                        className="pl-3 text-left font-normal"
+                        className="ps-3 text-start font-normal"
                       >
                         {field.value ? (
                           format(field.value, "PPP")
                         ) : (
-                          <span>Pick a date</span>
+                          <span>{t('inventory.pick_a_date')}</span>
                         )}
-                        <CalendarIcon className="ml-auto h-4 w-4 opacity-50" />
+                        <CalendarIcon className="ms-auto h-4 w-4 opacity-50" />
                       </Button>
                     </FormControl>
                   </PopoverTrigger>
@@ -262,11 +255,11 @@ const AddInventoryForm: React.FC<AddInventoryFormProps> = ({
             name="purchasePrice"
             render={({ field }) => (
               <FormItem>
-                <FormLabel>Purchase Price (Optional)</FormLabel>
+                <FormLabel>{t('inventory.purchase_price_optional')}</FormLabel>
                 <FormControl>
                   <Input 
                     type="number" 
-                    placeholder="Enter price" 
+                    placeholder={t('inventory.enter_price')} 
                     {...field}
                     onChange={(e) => {
                       const value = e.target.value === '' ? undefined : Number(e.target.value);
@@ -287,20 +280,20 @@ const AddInventoryForm: React.FC<AddInventoryFormProps> = ({
             name="expiryDate"
             render={({ field }) => (
               <FormItem className="flex flex-col">
-                <FormLabel>Expiry Date (Optional)</FormLabel>
+                <FormLabel>{t('inventory.expiry_date_optional')}</FormLabel>
                 <Popover>
                   <PopoverTrigger asChild>
                     <FormControl>
                       <Button
                         variant={"outline"}
-                        className="pl-3 text-left font-normal"
+                        className="ps-3 text-start font-normal"
                       >
                         {field.value ? (
                           format(field.value, "PPP")
                         ) : (
-                          <span>Pick a date</span>
+                          <span>{t('inventory.pick_a_date')}</span>
                         )}
-                        <CalendarIcon className="ml-auto h-4 w-4 opacity-50" />
+                        <CalendarIcon className="ms-auto h-4 w-4 opacity-50" />
                       </Button>
                     </FormControl>
                   </PopoverTrigger>
@@ -323,11 +316,11 @@ const AddInventoryForm: React.FC<AddInventoryFormProps> = ({
             name="minimumStock"
             render={({ field }) => (
               <FormItem>
-                <FormLabel>Minimum Stock (Optional)</FormLabel>
+                <FormLabel>{t('inventory.minimum_stock_optional')}</FormLabel>
                 <FormControl>
                   <Input 
                     type="number" 
-                    placeholder="Enter minimum stock level" 
+                    placeholder={t('inventory.enter_minimum_stock_level')} 
                     {...field}
                     onChange={(e) => {
                       const value = e.target.value === '' ? undefined : Number(e.target.value);
@@ -337,7 +330,7 @@ const AddInventoryForm: React.FC<AddInventoryFormProps> = ({
                   />
                 </FormControl>
                 <FormDescription>
-                  You'll be alerted when inventory falls below this level
+                  {t('inventory.youll_be_alerted_when_inventory_falls')}
                 </FormDescription>
                 <FormMessage />
               </FormItem>
@@ -350,9 +343,9 @@ const AddInventoryForm: React.FC<AddInventoryFormProps> = ({
           name="storageLocation"
           render={({ field }) => (
             <FormItem>
-              <FormLabel>Storage Location (Optional)</FormLabel>
+              <FormLabel>{t('inventory.storage_location_optional')}</FormLabel>
               <FormControl>
-                <Input placeholder="e.g., Shed 1, Warehouse B" {...field} value={field.value || ''} />
+                <Input placeholder={t('inventory.e_g_shed_1_warehouse_b')} {...field} value={field.value || ''} />
               </FormControl>
               <FormMessage />
             </FormItem>
@@ -364,10 +357,10 @@ const AddInventoryForm: React.FC<AddInventoryFormProps> = ({
           name="description"
           render={({ field }) => (
             <FormItem>
-              <FormLabel>Description (Optional)</FormLabel>
+              <FormLabel>{t('inventory.description_optional')}</FormLabel>
               <FormControl>
                 <Textarea 
-                  placeholder="Add any additional details..." 
+                  placeholder={t('inventory.add_any_additional_details')} 
                   {...field} 
                   value={field.value || ''}
                 />
@@ -379,9 +372,9 @@ const AddInventoryForm: React.FC<AddInventoryFormProps> = ({
 
         <div className="flex justify-end gap-2">
           {onCancel && (
-            <Button type="button" variant="outline" onClick={onCancel}>Cancel</Button>
+            <Button type="button" variant="outline" onClick={onCancel}>{t('inventory.cancel')}</Button>
           )}
-          <Button type="submit">Add to Inventory</Button>
+          <Button type="submit">{t('inventory.add_to_inventory')}</Button>
         </div>
       </form>
     </Form>

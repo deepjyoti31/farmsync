@@ -1,3 +1,6 @@
+import { errorMessage } from '@/lib/errorMessage';
+import { named } from '@/lib/names';
+import { t } from 'i18next';
 
 import { toDateValue } from '@/lib/dateRanges';
 import React from 'react';
@@ -37,14 +40,14 @@ import { Calendar } from '@/components/ui/calendar';
 
 const formSchema = z.object({
   livestockTypeId: z.string().uuid({
-    message: "Please select a livestock type"
+    error: () => t('livestock.please_select_a_livestock_type')
   }),
   breed: z.string().optional(),
   gender: z.enum(['male', 'female', 'unknown'], {
-    required_error: "Please select a gender",
+    error: () => t('livestock.please_select_a_gender'),
   }),
   status: z.enum(['active', 'sold', 'deceased'], {
-    required_error: "Please select a status",
+    error: () => t('livestock.please_select_a_status'),
   }).default('active'),
   tagId: z.string().optional(),
   birthDate: z.date().optional(),
@@ -76,7 +79,7 @@ const AddLivestockForm: React.FC<AddLivestockFormProps> = ({ farmId, onSuccess, 
     },
   });
 
-  const form = useForm<FormValues>({
+  const form = useForm<z.input<typeof formSchema>, unknown, FormValues>({
     resolver: zodResolver(formSchema),
     defaultValues: {
       status: 'active',
@@ -107,16 +110,16 @@ const AddLivestockForm: React.FC<AddLivestockFormProps> = ({ farmId, onSuccess, 
       if (error) throw error;
 
       toast({
-        title: "Livestock added successfully",
-        description: "The livestock has been added to your farm.",
+        title: t('livestock.livestock_added_successfully'),
+        description: t('livestock.the_livestock_has_been_added_to'),
       });
 
       if (onSuccess) onSuccess();
     } catch (error: any) {
       console.error('Error adding livestock:', error);
       toast({
-        title: "Failed to add livestock",
-        description: error.message || "An error occurred",
+        title: t('livestock.failed_to_add_livestock'),
+        description: errorMessage(error, t('livestock.an_error_occurred')),
         variant: "destructive",
       });
     }
@@ -130,20 +133,20 @@ const AddLivestockForm: React.FC<AddLivestockFormProps> = ({ farmId, onSuccess, 
           name="livestockTypeId"
           render={({ field }) => (
             <FormItem>
-              <FormLabel>Livestock Type</FormLabel>
+              <FormLabel>{t('livestock.livestock_type')}</FormLabel>
               <Select 
                 onValueChange={field.onChange} 
                 defaultValue={field.value}
               >
                 <FormControl>
                   <SelectTrigger>
-                    <SelectValue placeholder="Select a type" />
+                    <SelectValue placeholder={t('livestock.select_a_type')} />
                   </SelectTrigger>
                 </FormControl>
                 <SelectContent>
                   {livestockTypes.map((type: any) => (
                     <SelectItem key={type.id} value={type.id}>
-                      {type.name} {type.category ? `(${type.category})` : ''}
+                      {named(type.name)} {type.category ? `(${named(type.category)})` : ''}
                     </SelectItem>
                   ))}
                 </SelectContent>
@@ -158,9 +161,9 @@ const AddLivestockForm: React.FC<AddLivestockFormProps> = ({ farmId, onSuccess, 
           name="breed"
           render={({ field }) => (
             <FormItem>
-              <FormLabel>Breed (Optional)</FormLabel>
+              <FormLabel>{t('livestock.breed_optional')}</FormLabel>
               <FormControl>
-                <Input placeholder="Enter breed" {...field} value={field.value || ''} />
+                <Input placeholder={t('livestock.enter_breed')} {...field} value={field.value || ''} />
               </FormControl>
               <FormMessage />
             </FormItem>
@@ -173,20 +176,20 @@ const AddLivestockForm: React.FC<AddLivestockFormProps> = ({ farmId, onSuccess, 
             name="gender"
             render={({ field }) => (
               <FormItem>
-                <FormLabel>Gender</FormLabel>
+                <FormLabel>{t('livestock.gender')}</FormLabel>
                 <Select 
                   onValueChange={field.onChange} 
                   defaultValue={field.value}
                 >
                   <FormControl>
                     <SelectTrigger>
-                      <SelectValue placeholder="Select gender" />
+                      <SelectValue placeholder={t('livestock.select_gender')} />
                     </SelectTrigger>
                   </FormControl>
                   <SelectContent>
-                    <SelectItem value="male">Male</SelectItem>
-                    <SelectItem value="female">Female</SelectItem>
-                    <SelectItem value="unknown">Unknown</SelectItem>
+                    <SelectItem value="male">{t('livestock.male')}</SelectItem>
+                    <SelectItem value="female">{t('livestock.female')}</SelectItem>
+                    <SelectItem value="unknown">{t('livestock.unknown')}</SelectItem>
                   </SelectContent>
                 </Select>
                 <FormMessage />
@@ -199,20 +202,20 @@ const AddLivestockForm: React.FC<AddLivestockFormProps> = ({ farmId, onSuccess, 
             name="status"
             render={({ field }) => (
               <FormItem>
-                <FormLabel>Status</FormLabel>
+                <FormLabel>{t('livestock.status')}</FormLabel>
                 <Select 
                   onValueChange={field.onChange} 
                   defaultValue={field.value}
                 >
                   <FormControl>
                     <SelectTrigger>
-                      <SelectValue placeholder="Select status" />
+                      <SelectValue placeholder={t('livestock.select_status')} />
                     </SelectTrigger>
                   </FormControl>
                   <SelectContent>
-                    <SelectItem value="active">Active</SelectItem>
-                    <SelectItem value="sold">Sold</SelectItem>
-                    <SelectItem value="deceased">Deceased</SelectItem>
+                    <SelectItem value="active">{t('livestock.active')}</SelectItem>
+                    <SelectItem value="sold">{t('livestock.sold')}</SelectItem>
+                    <SelectItem value="deceased">{t('livestock.deceased')}</SelectItem>
                   </SelectContent>
                 </Select>
                 <FormMessage />
@@ -226,9 +229,9 @@ const AddLivestockForm: React.FC<AddLivestockFormProps> = ({ farmId, onSuccess, 
           name="tagId"
           render={({ field }) => (
             <FormItem>
-              <FormLabel>Tag ID / Identification (Optional)</FormLabel>
+              <FormLabel>{t('livestock.tag_id_identification_optional')}</FormLabel>
               <FormControl>
-                <Input placeholder="Enter tag ID" {...field} value={field.value || ''} />
+                <Input placeholder={t('livestock.enter_tag_id')} {...field} value={field.value || ''} />
               </FormControl>
               <FormMessage />
             </FormItem>
@@ -241,20 +244,20 @@ const AddLivestockForm: React.FC<AddLivestockFormProps> = ({ farmId, onSuccess, 
             name="birthDate"
             render={({ field }) => (
               <FormItem className="flex flex-col">
-                <FormLabel>Birth Date (Optional)</FormLabel>
+                <FormLabel>{t('livestock.birth_date_optional')}</FormLabel>
                 <Popover>
                   <PopoverTrigger asChild>
                     <FormControl>
                       <Button
                         variant={"outline"}
-                        className="pl-3 text-left font-normal"
+                        className="ps-3 text-start font-normal"
                       >
                         {field.value ? (
                           format(field.value, "PPP")
                         ) : (
-                          <span>Pick a date</span>
+                          <span>{t('livestock.pick_a_date')}</span>
                         )}
-                        <CalendarIcon className="ml-auto h-4 w-4 opacity-50" />
+                        <CalendarIcon className="ms-auto h-4 w-4 opacity-50" />
                       </Button>
                     </FormControl>
                   </PopoverTrigger>
@@ -278,20 +281,20 @@ const AddLivestockForm: React.FC<AddLivestockFormProps> = ({ farmId, onSuccess, 
             name="acquisitionDate"
             render={({ field }) => (
               <FormItem className="flex flex-col">
-                <FormLabel>Acquisition Date (Optional)</FormLabel>
+                <FormLabel>{t('livestock.acquisition_date_optional')}</FormLabel>
                 <Popover>
                   <PopoverTrigger asChild>
                     <FormControl>
                       <Button
                         variant={"outline"}
-                        className="pl-3 text-left font-normal"
+                        className="ps-3 text-start font-normal"
                       >
                         {field.value ? (
                           format(field.value, "PPP")
                         ) : (
-                          <span>Pick a date</span>
+                          <span>{t('livestock.pick_a_date')}</span>
                         )}
-                        <CalendarIcon className="ml-auto h-4 w-4 opacity-50" />
+                        <CalendarIcon className="ms-auto h-4 w-4 opacity-50" />
                       </Button>
                     </FormControl>
                   </PopoverTrigger>
@@ -316,11 +319,11 @@ const AddLivestockForm: React.FC<AddLivestockFormProps> = ({ farmId, onSuccess, 
           name="acquisitionCost"
           render={({ field }) => (
             <FormItem>
-              <FormLabel>Acquisition Cost (Optional)</FormLabel>
+              <FormLabel>{t('livestock.acquisition_cost_optional')}</FormLabel>
               <FormControl>
                 <Input 
                   type="number" 
-                  placeholder="Enter cost" 
+                  placeholder={t('livestock.enter_cost')} 
                   {...field}
                   onChange={(e) => {
                     const value = e.target.value === '' ? undefined : Number(e.target.value);
@@ -339,10 +342,10 @@ const AddLivestockForm: React.FC<AddLivestockFormProps> = ({ farmId, onSuccess, 
           name="notes"
           render={({ field }) => (
             <FormItem>
-              <FormLabel>Notes (Optional)</FormLabel>
+              <FormLabel>{t('livestock.notes_optional')}</FormLabel>
               <FormControl>
                 <Textarea 
-                  placeholder="Add any additional notes..." 
+                  placeholder={t('livestock.add_any_additional_notes')} 
                   {...field} 
                   value={field.value || ''}
                 />
@@ -354,9 +357,9 @@ const AddLivestockForm: React.FC<AddLivestockFormProps> = ({ farmId, onSuccess, 
 
         <div className="flex justify-end gap-2">
           {onCancel && (
-            <Button type="button" variant="outline" onClick={onCancel}>Cancel</Button>
+            <Button type="button" variant="outline" onClick={onCancel}>{t('livestock.cancel')}</Button>
           )}
-          <Button type="submit">Add Livestock</Button>
+          <Button type="submit">{t('livestock.add_livestock')}</Button>
         </div>
       </form>
     </Form>

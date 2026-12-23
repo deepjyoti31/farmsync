@@ -63,7 +63,7 @@ const AuthLayout = ({ title, subtitle, children, footer }: AuthLayoutProps) => {
       <section className="flex flex-[1_1_480px] flex-col px-6 pb-10 pt-6 sm:px-8">
         <div className="flex items-center justify-between gap-4">
           <Link to="/landing" className="inline-flex min-h-11 items-center gap-2 text-sm font-medium text-muted-foreground hover:text-foreground">
-            <ArrowLeft className="h-4 w-4" aria-hidden="true" />
+            <ArrowLeft className="rtl:rotate-180 h-4 w-4" aria-hidden="true" />
             {t('auth.back_to_home')}
           </Link>
           <LanguageSwitcher />

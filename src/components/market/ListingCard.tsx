@@ -1,3 +1,5 @@
+import { named } from '@/lib/names';
+import { t } from 'i18next';
 import React from 'react';
 import { Card, CardContent, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
@@ -24,11 +26,11 @@ const ListingCard: React.FC<ListingCardProps> = ({ listing, onContact, isOwner }
                     />
                 ) : (
                     <div className="h-full w-full flex items-center justify-center bg-muted text-muted-foreground">
-                        No Image
+                        {t('market.no_image')}
                     </div>
                 )}
-                <Badge className="absolute top-2 right-2 bg-white/90 text-black hover:bg-white">
-                    {listing.category}
+                <Badge className="absolute top-2 end-2 bg-white/90 text-black hover:bg-white">
+                    {named(listing.category)}
                 </Badge>
             </div>
 
@@ -36,28 +38,28 @@ const ListingCard: React.FC<ListingCardProps> = ({ listing, onContact, isOwner }
                 <div className="flex justify-between items-start">
                     <CardTitle className="text-lg line-clamp-1">{listing.title}</CardTitle>
                     <span className="font-bold text-lg text-[#1A5C33]">
-                        ₹{listing.price_per_unit}/{listing.unit}
+                        ₹{listing.price_per_unit}/{named(listing.unit)}
                     </span>
                 </div>
             </CardHeader>
 
             <CardContent className="p-4 pt-0 flex-grow">
                 <p className="text-sm text-muted-foreground line-clamp-2 mb-3 min-h-[2.5rem]">
-                    {listing.description || "No description provided."}
+                    {listing.description || t('market.no_description_provided')}
                 </p>
 
                 <div className="space-y-2 text-sm text-muted-foreground">
                     <div className="flex items-center gap-2">
                         <MapPin className="h-4 w-4 text-muted-foreground" />
-                        <span className="truncate">{listing.location.address || "Location not specified"}</span>
+                        <span className="truncate">{listing.location.address || t('market.location_not_specified')}</span>
                     </div>
                     <div className="flex items-center gap-2">
                         <Scale className="h-4 w-4 text-muted-foreground" />
-                        <span>Available: {listing.quantity_available} {listing.unit}</span>
+                        <span>{t('market.available_2', { quantityavailable: listing.quantity_available, unit: listing.unit })}</span>
                     </div>
                     <div className="flex items-center gap-2">
                         <Calendar className="h-4 w-4 text-muted-foreground" />
-                        <span>Available from: {format(parseISO(listing.available_date), 'MMM d, yyyy')}</span>
+                        <span>{t('market.available_from_2', { availabledate: format(parseISO(listing.available_date), 'MMM d, yyyy') })}</span>
                     </div>
                 </div>
             </CardContent>
@@ -70,7 +72,7 @@ const ListingCard: React.FC<ListingCardProps> = ({ listing, onContact, isOwner }
                     disabled={listing.status !== 'active'}
                 >
                     <MessageCircle className="h-4 w-4" />
-                    {isOwner ? "View Inquiries" : "Contact Seller"}
+                    {isOwner ? t('market.view_inquiries') : t('market.contact_seller')}
                 </Button>
             </CardFooter>
         </Card>

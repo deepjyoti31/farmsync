@@ -1,3 +1,4 @@
+import { t } from 'i18next';
 import React from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { differenceInCalendarDays, format, parseISO } from 'date-fns';
@@ -27,13 +28,13 @@ const InsuranceList = () => {
     return (
         <div className="space-y-6">
             <PageHeader
-              title="Insurance"
-              description="Risk protection for your farm"
+              title={t('finance.insurance')}
+              description={t('finance.risk_protection_for_your_farm')}
               actions={
                 <>
-                  <Button variant="outline" disabled title="Online quotes are coming soon">
-                      <Plus className="h-4 w-4 mr-2" />
-                      Get Coverage
+                  <Button variant="outline" disabled title={t('finance.online_quotes_are_coming_soon')}>
+                      <Plus className="h-4 w-4 me-2" />
+                      {t('finance.get_coverage')}
                   </Button>
                 </>
               }
@@ -45,8 +46,8 @@ const InsuranceList = () => {
                 <Card>
                     <CardContent className="flex flex-col items-center justify-center py-12">
                         <Shield className="h-12 w-12 text-muted-foreground mb-4" />
-                        <p className="text-lg font-medium">No policies recorded</p>
-                        <p className="text-muted-foreground">Protect your yield against climate risks.</p>
+                        <p className="text-lg font-medium">{t('finance.no_policies_recorded')}</p>
+                        <p className="text-muted-foreground">{t('finance.protect_your_yield_against_climate_risks')}</p>
                     </CardContent>
                 </Card>
             ) : (
@@ -60,27 +61,27 @@ const InsuranceList = () => {
                                     <div>
                                         <CardTitle className="text-lg">{policy.coverage_type}</CardTitle>
                                         <CardDescription>
-                                            {policy.provider} · #{policy.policy_number} · {policy.farm?.name ?? 'Farm'}
+                                            {policy.provider} · #{policy.policy_number} · {policy.farm?.name ?? t('finance.farm')}
                                         </CardDescription>
                                     </div>
                                     <Badge variant={expired ? 'outline' : daysLeft <= 30 ? 'destructive' : 'default'}>
-                                        {expired ? 'Expired' : daysLeft <= 30 ? `Renew in ${daysLeft}d` : 'Active'}
+                                        {expired ? t('finance.expired') : daysLeft <= 30 ? t('finance.renew_in_d', { daysLeft }) : t('finance.active')}
                                     </Badge>
                                 </CardHeader>
                                 <CardContent>
                                     <dl className="grid grid-cols-2 gap-3 text-sm">
                                         <div>
-                                            <dt className="text-muted-foreground">Coverage</dt>
+                                            <dt className="text-muted-foreground">{t('finance.coverage')}</dt>
                                             <dd className="font-semibold">{formatMoney(Number(policy.coverage_amount))}</dd>
                                         </div>
                                         <div>
-                                            <dt className="text-muted-foreground">Premium</dt>
+                                            <dt className="text-muted-foreground">{t('finance.premium')}</dt>
                                             <dd className="font-semibold">{formatMoney(Number(policy.premium_amount))}</dd>
                                         </div>
                                         <div className="col-span-2">
-                                            <dt className="text-muted-foreground">Period</dt>
+                                            <dt className="text-muted-foreground">{t('finance.period')}</dt>
                                             <dd className="font-semibold">
-                                                {format(parseISO(policy.start_date), 'dd MMM yyyy')} to {format(parseISO(policy.end_date), 'dd MMM yyyy')}
+                                                {t('finance.to', { startdate: format(parseISO(policy.start_date), 'dd MMM yyyy'), enddate: format(parseISO(policy.end_date), 'dd MMM yyyy') })}
                                             </dd>
                                         </div>
                                     </dl>

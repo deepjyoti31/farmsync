@@ -149,14 +149,14 @@ describe('attentionItems wording and ordering', () => {
       'Seed has expired',
       'Urea is out of stock',
       'Tractor is overdue for service',
-      'Lime expires today',
-      'DAP expires in 1 day',
+      'Lime expires soon',
+      'DAP expires soon',
       'DAP: 3 bags left',
       'Pump is due for service',
     ]);
     expect(items.find((i) => i.title.startsWith('Urea'))!.detail).toBe('No stock left');
-    expect(items.find((i) => i.title.startsWith('Tractor'))).toMatchObject({ tone: 'warning', detail: 'Service 1 day late' });
-    expect(items.find((i) => i.title.startsWith('Pump'))).toMatchObject({ tone: 'info', detail: 'Service in 10 days' });
+    expect(items.find((i) => i.title.startsWith('Tractor'))).toMatchObject({ tone: 'warning', detail: '1 day late' });
+    expect(items.find((i) => i.title.startsWith('Pump'))).toMatchObject({ tone: 'info', detail: 'In 10 days' });
   });
 
   it('handles empty input', () => {

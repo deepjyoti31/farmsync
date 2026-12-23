@@ -708,6 +708,7 @@ export type Database = {
           created_at: string | null
           description: string | null
           farm_id: string
+          field_crop_id: string | null
           id: string
           payment_method: string | null
           reference_number: string | null
@@ -721,6 +722,7 @@ export type Database = {
           created_at?: string | null
           description?: string | null
           farm_id: string
+          field_crop_id?: string | null
           id?: string
           payment_method?: string | null
           reference_number?: string | null
@@ -734,6 +736,7 @@ export type Database = {
           created_at?: string | null
           description?: string | null
           farm_id?: string
+          field_crop_id?: string | null
           id?: string
           payment_method?: string | null
           reference_number?: string | null
@@ -754,6 +757,13 @@ export type Database = {
             columns: ["farm_id"]
             isOneToOne: false
             referencedRelation: "farms"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "financial_transactions_field_crop_id_fkey"
+            columns: ["field_crop_id"]
+            isOneToOne: false
+            referencedRelation: "field_crops"
             referencedColumns: ["id"]
           },
         ]
@@ -1529,8 +1539,13 @@ export type Database = {
       notifications: {
         Row: {
           created_at: string
+          dedupe_key: string | null
+          dismissed: boolean
+          farm_id: string | null
           id: string
+          kind: string | null
           message: string | null
+          params: Json
           read: boolean
           title: string
           type: string
@@ -1538,8 +1553,13 @@ export type Database = {
         }
         Insert: {
           created_at?: string
+          dedupe_key?: string | null
+          dismissed?: boolean
+          farm_id?: string | null
           id?: string
+          kind?: string | null
           message?: string | null
+          params?: Json
           read?: boolean
           title: string
           type: string
@@ -1547,14 +1567,27 @@ export type Database = {
         }
         Update: {
           created_at?: string
+          dedupe_key?: string | null
+          dismissed?: boolean
+          farm_id?: string | null
           id?: string
+          kind?: string | null
           message?: string | null
+          params?: Json
           read?: boolean
           title?: string
           type?: string
           user_id?: string
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "notifications_farm_id_fkey"
+            columns: ["farm_id"]
+            isOneToOne: false
+            referencedRelation: "farms"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       organization_invites: {
         Row: {
@@ -2137,6 +2170,12 @@ export type Database = {
       migrate_users_to_organizations: {
         Args: Record<PropertyKey, never>
         Returns: undefined
+      }
+      refresh_alerts: {
+        Args: {
+          p_today?: string
+        }
+        Returns: number
       }
     }
     Enums: {

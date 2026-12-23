@@ -91,7 +91,7 @@ describe('DueToday', () => {
     const row = (title: string) => screen.getByText(title).closest('li')!;
     expect(row('Late one').textContent).toContain('Late');
     expect(row('Late one').textContent).toContain('Anita');
-    expect(row('Late one').textContent).toContain('irrigation');
+    expect(row('Late one').textContent).toContain('Irrigation');
     expect(row('Late one').textContent).toContain('Every week');
     expect(row('Upcoming').textContent).toContain(format(new Date(2026, 10, 7), 'EEE d MMM'));
     expect(row('Upcoming').textContent).toContain('High');

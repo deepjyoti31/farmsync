@@ -1,3 +1,5 @@
+import { named } from '@/lib/names';
+import { t } from 'i18next';
 import React from 'react';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Badge } from '@/components/ui/badge';
@@ -20,9 +22,9 @@ interface LivestockTableProps {
 }
 
 const STATUS: Record<string, { variant: 'default' | 'warning' | 'secondary'; label: string }> = {
-  active: { variant: 'default', label: 'On farm' },
-  sold: { variant: 'warning', label: 'Sold' },
-  deceased: { variant: 'secondary', label: 'Died' },
+  active: { variant: 'default', get label() { return t('livestock.on_farm'); } },
+  sold: { variant: 'warning', get label() { return t('livestock.sold'); } },
+  deceased: { variant: 'secondary', get label() { return t('livestock.died'); } },
 };
 
 /** The animal register: one row per animal with tag, type, breed, sex, age and status. */
@@ -30,20 +32,20 @@ export const LivestockTable: React.FC<LivestockTableProps> = ({ livestock, onDel
   <Table className="min-w-[640px]">
     <TableHeader>
       <TableRow>
-        <TableHead className="ps-5 md:ps-6">Tag</TableHead>
-        <TableHead>Animal</TableHead>
-        <TableHead>Sex</TableHead>
-        <TableHead>Age</TableHead>
-        <TableHead>Status</TableHead>
+        <TableHead className="ps-5 md:ps-6">{t('livestock.tag')}</TableHead>
+        <TableHead>{t('livestock.animal')}</TableHead>
+        <TableHead>{t('livestock.sex')}</TableHead>
+        <TableHead>{t('livestock.age')}</TableHead>
+        <TableHead>{t('livestock.status')}</TableHead>
         <TableHead className="w-12 pe-5 md:pe-6">
-          <span className="sr-only">Actions</span>
+          <span className="sr-only">{t('livestock.actions')}</span>
         </TableHead>
       </TableRow>
     </TableHeader>
     <TableBody>
       {livestock.map((animal) => {
-        const status = STATUS[(animal.status || 'active').toLowerCase()] ?? { variant: 'secondary' as const, label: animal.status ?? '' };
-        const name = animal.livestock_type?.name || 'Animal';
+        const status = STATUS[(animal.status || 'active').toLowerCase()] ?? { variant: 'secondary' as const, label: named(animal.status) };
+        const name = named(animal.livestock_type?.name) || t('livestock.animal');
         return (
           <TableRow key={animal.id}>
             <TableCell className="ps-5 font-mono text-[13px] md:ps-6">{animal.tag_id ? `#${animal.tag_id}` : '·'}</TableCell>
@@ -53,7 +55,7 @@ export const LivestockTable: React.FC<LivestockTableProps> = ({ livestock, onDel
                 {animal.breed && <span className="text-[13px] text-muted-foreground">{animal.breed}</span>}
               </span>
             </TableCell>
-            <TableCell className="capitalize">{animal.gender && animal.gender !== 'unknown' ? animal.gender : '·'}</TableCell>
+            <TableCell className="capitalize">{animal.gender && animal.gender !== 'unknown' ? named(animal.gender) : '·'}</TableCell>
             <TableCell className="font-mono text-[13px]">{ageLabel(animal.birth_date) ?? '·'}</TableCell>
             <TableCell>
               <Badge variant={status.variant}>{status.label}</Badge>
@@ -62,7 +64,6 @@ export const LivestockTable: React.FC<LivestockTableProps> = ({ livestock, onDel
               <DeleteButton
                 onDelete={() => onDelete(animal.id)}
                 itemName={animal.tag_id ? `${name} #${animal.tag_id}` : name}
-                entityType="Animal"
                 buttonSize="icon"
                 buttonVariant="ghost"
               />

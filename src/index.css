@@ -167,3 +167,13 @@
     font-variant-numeric: tabular-nums;
   }
 }
+
+/*
+ * Charts and maps are drawn left to right in every language: mirrored, their
+ * labels land on the plot. Outside the layers, where Tailwind would drop class
+ * names that only the libraries use.
+ */
+.recharts-wrapper,
+.mapboxgl-map {
+  direction: ltr;
+}

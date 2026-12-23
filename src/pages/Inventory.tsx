@@ -1,4 +1,6 @@
-import React, { useMemo, useState } from 'react';
+import { named } from '@/lib/names';
+import { t } from 'i18next';
+import React, { useCallback, useMemo, useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { format, parseISO } from 'date-fns';
 import { AlertTriangle, CalendarClock, Download, Loader2, Package, Plus, Search } from 'lucide-react';
@@ -14,7 +16,11 @@ import FarmSelector from '@/components/farms/FarmSelector';
 import NoFarmState from '@/components/farms/NoFarmState';
 import { KpiTile } from '@/components/dashboard/SideCards';
 import AddInventoryForm from '@/components/inventory/AddInventoryForm';
+import { usePendingRows } from '@/hooks/useOutbox';
 import { supabase } from '@/integrations/supabase/client';
+import type { Tables } from '@/integrations/supabase/types';
+import type { RowValues } from '@/lib/outbox';
+import { inventoryCategories } from '@/lib/referenceData';
 import { toast } from '@/hooks/use-toast';
 import { formatMoney } from '@/lib/dashboard';
 import { downloadCsv, toCsv } from '@/lib/csv';
@@ -25,16 +31,20 @@ import { cn } from '@/lib/utils';
 type Show = 'all' | 'attention';
 const ALL = 'all';
 
-const qtyText = (q: number, unit: string | null) => `${Number(q).toLocaleString('en-IN')} ${unit || 'units'}`;
+const qtyText = (q: number, unit: string | null) => `${Number(q).toLocaleString('en-IN')} ${named(unit || 'units')}`;
 
 const StateBadge = ({ state }: { state: StockState }) => (
   <span className="flex flex-wrap gap-1.5">
-    {state.out && <Badge variant="destructive">Out of stock</Badge>}
-    {state.low && <Badge variant="warning">Low stock</Badge>}
-    {state.expiry === 'expired' && <Badge variant="destructive">Expired</Badge>}
-    {state.expiry === 'soon' && <Badge variant="warning">Expires in {state.daysToExpiry} d</Badge>}
+    {state.out && <Badge variant="destructive">{t('inventory.out_of_stock')}</Badge>}
+    {state.low && <Badge variant="warning">{t('inventory.low_stock')}</Badge>}
+    {state.expiry === 'expired' && <Badge variant="destructive">{t('inventory.expired')}</Badge>}
+    {state.expiry === 'soon' && <Badge variant="warning">{t('inventory.expires_in_d', { daysToExpiry: state.daysToExpiry })}</Badge>}
   </span>
 );
+
+type StockItem = Tables<'inventory'> & { category: Pick<Tables<'inventory_categories'>, 'id' | 'name' | 'type'> | null };
+const NO_ITEMS: StockItem[] = [];
+const byName = (a: StockItem, b: StockItem) => a.name.localeCompare(b.name);
 
 const Inventory = () => {
   const [farmId, setFarmId] = useState<string | null>(null);
@@ -44,16 +54,9 @@ const Inventory = () => {
   const [show, setShow] = useState<Show>('all');
   const queryClient = useQueryClient();
 
-  const { data: categories = [] } = useQuery({
-    queryKey: ['inventory-categories'],
-    queryFn: async () => {
-      const { data, error } = await supabase.from('inventory_categories').select('*').order('name');
-      if (error) throw error;
-      return data ?? [];
-    },
-  });
+  const { data: categories = [] } = useQuery(inventoryCategories);
 
-  const { data: items = [], isLoading } = useQuery({
+  const { data: savedItems = NO_ITEMS, isLoading } = useQuery({
     queryKey: ['inventory', farmId],
     enabled: !!farmId,
     queryFn: async () => {
@@ -62,6 +65,9 @@ const Inventory = () => {
       return data ?? [];
     },
   });
+
+  const ofThisFarm = useCallback((row: RowValues) => (row.farm_id === farmId ? (row as unknown as StockItem) : null), [farmId]);
+  const items = usePendingRows('inventory', savedItems, ofThisFarm, byName);
 
   const rows = useMemo(() => items.map((i) => ({ ...i, state: stockState(i) })), [items]);
   const attention = rows.filter((r) => r.state.needsAttention).sort((a, b) => Number(b.state.out) - Number(a.state.out) || (a.state.daysToExpiry ?? 9999) - (b.state.daysToExpiry ?? 9999));
@@ -96,13 +102,13 @@ const Inventory = () => {
   return (
     <div>
       <PageHeader
-        title="Inventory"
-        description="Seed, fertiliser, feed and other supplies, with reorder levels and expiry dates."
+        title={t('inventory.inventory')}
+        description={t('inventory.seed_fertiliser_feed_and_other_supplies')}
         actions={
           <>
             <FarmSelector selectedFarmId={farmId} onFarmChange={setFarmId} />
             <Button disabled={!farmId} onClick={() => setAddOpen(true)}>
-              <Plus /> Add an item
+              <Plus /> {t('inventory.add_an_item')}
             </Button>
           </>
         }
@@ -111,7 +117,7 @@ const Inventory = () => {
       {!farmId ? (
         <NoFarmState />
       ) : isLoading ? (
-        <div className="flex justify-center p-12" role="status" aria-label="Loading inventory">
+        <div className="flex justify-center p-12" role="status" aria-label={t('inventory.loading_inventory')}>
           <Loader2 className="h-8 w-8 animate-spin text-primary" />
         </div>
       ) : items.length === 0 ? (
@@ -119,25 +125,25 @@ const Inventory = () => {
           <span className="flex h-16 w-16 items-center justify-center rounded-[18px] bg-leaf-tint text-primary">
             <Package className="h-8 w-8" aria-hidden="true" />
           </span>
-          <h2 className="text-xl font-bold">Nothing in store yet</h2>
-          <p className="max-w-sm text-muted-foreground">Add what you keep in stock and set a reorder level, and FarmSync will warn you before you run out.</p>
+          <h2 className="text-xl font-bold">{t('inventory.nothing_in_store_yet')}</h2>
+          <p className="max-w-sm text-muted-foreground">{t('inventory.add_what_you_keep_in_stock')}</p>
           <Button size="lg" className="mt-2" onClick={() => setAddOpen(true)}>
-            <Plus /> Add the first item
+            <Plus /> {t('inventory.add_the_first_item')}
           </Button>
         </div>
       ) : (
         <div className="flex flex-col gap-6">
           <div className="grid grid-cols-[repeat(auto-fit,minmax(200px,1fr))] gap-3">
-            <KpiTile label="Items" value={String(items.length)} note={`${categories.length > 0 ? new Set(items.map((i) => i.category_id).filter(Boolean)).size : 0} categories`} />
-            <KpiTile label="Low or out" value={String(lowCount)} note={lowCount > 0 ? 'at or below reorder level' : 'all above reorder level'} />
-            <KpiTile label="Expiring" value={String(expiringCount)} note={`expired or within ${EXPIRY_WARNING_DAYS} days`} />
-            <KpiTile label="Stock value" value={value > 0 ? formatMoney(value) : '·'} note={value > 0 ? 'at purchase price' : 'add purchase prices to see this'} />
+            <KpiTile label={t('inventory.items')} value={String(items.length)} note={t('inventory.category_count', { count: new Set(items.map((i) => i.category_id).filter(Boolean)).size })} />
+            <KpiTile label={t('inventory.low_or_out')} value={String(lowCount)} note={lowCount > 0 ? t('inventory.at_or_below_reorder_level') : t('inventory.all_above_reorder_level')} />
+            <KpiTile label={t('inventory.expiring')} value={String(expiringCount)} note={t('inventory.expired_or_within_days', { expirywarningdays: EXPIRY_WARNING_DAYS })} />
+            <KpiTile label={t('inventory.stock_value')} value={value > 0 ? formatMoney(value) : '·'} note={value > 0 ? t('inventory.at_purchase_price') : t('inventory.add_purchase_prices_to_see_this')} />
           </div>
 
           {attention.length > 0 && (
             <section aria-labelledby="attention-h" className="surface p-5 md:p-6">
               <h2 id="attention-h" className="mb-3 text-xl font-bold">
-                Needs attention
+                {t('inventory.needs_attention')}
               </h2>
               <ul className="grid grid-cols-[repeat(auto-fill,minmax(240px,1fr))] gap-3">
                 {attention.slice(0, 6).map((r) => (
@@ -154,8 +160,8 @@ const Inventory = () => {
                       <span className="truncate text-[15px] font-semibold">{r.name}</span>
                       <span className="text-[13px] text-muted-foreground">
                         {qtyText(r.quantity, r.unit)}
-                        {r.minimum_stock !== null && ` · reorder at ${r.minimum_stock}`}
-                        {r.expiry_date && ` · expires ${format(parseISO(r.expiry_date), 'd MMM')}`}
+                        {r.minimum_stock !== null && t('inventory.reorder_at', { minimumstock: r.minimum_stock })}
+                        {r.expiry_date && t('inventory.expires', { expirydate: format(parseISO(r.expiry_date), 'd MMM') })}
                       </span>
                     </span>
                   </li>
@@ -167,7 +173,7 @@ const Inventory = () => {
           <section aria-labelledby="stock-h" className="surface overflow-hidden">
             <div className="flex flex-wrap items-center gap-2.5 px-5 pb-3 pt-5 md:px-6">
               <h2 id="stock-h" className="me-auto text-xl font-bold">
-                Stock
+                {t('inventory.stock')}
               </h2>
               <label className="flex h-10 min-w-[200px] items-center gap-2 rounded-[10px] border border-input bg-card px-2.5 text-muted-foreground focus-within:border-primary">
                 <Search className="h-4 w-4" aria-hidden="true" />
@@ -175,17 +181,17 @@ const Inventory = () => {
                   type="search"
                   value={query}
                   onChange={(e) => setQuery(e.target.value)}
-                  placeholder="Search items"
-                  aria-label="Search items"
+                  placeholder={t('inventory.search_items')}
+                  aria-label={t('inventory.search_items')}
                   className="min-w-0 flex-1 bg-transparent text-sm text-foreground focus:outline-none"
                 />
               </label>
               <Select value={category} onValueChange={setCategory}>
-                <SelectTrigger className="h-10 w-[170px] text-sm" aria-label="Category">
+                <SelectTrigger className="h-10 w-[170px] text-sm" aria-label={t('inventory.category')}>
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value={ALL}>All categories</SelectItem>
+                  <SelectItem value={ALL}>{t('inventory.all_categories')}</SelectItem>
                   {categories.map((c) => (
                     <SelectItem key={c.id} value={c.id}>
                       {c.name}
@@ -194,24 +200,24 @@ const Inventory = () => {
                 </SelectContent>
               </Select>
               <Segmented
-                label="Show"
+                label={t('inventory.show')}
                 value={show}
                 onChange={setShow}
                 options={[
-                  { value: 'all', label: 'All' },
-                  { value: 'attention', label: `Needs attention · ${attention.length}` },
+                  { value: 'all', label: t('inventory.all') },
+                  { value: 'attention', label: t('inventory.needs_attention_2', { attention: attention.length }) },
                 ]}
               />
             </div>
             <Table className="min-w-[720px]">
               <TableHeader>
                 <TableRow>
-                  <TableHead className="ps-5 md:ps-6">Item</TableHead>
-                  <TableHead>Category</TableHead>
-                  <TableHead className="w-[220px]">Stock level</TableHead>
-                  <TableHead>Expiry</TableHead>
+                  <TableHead className="ps-5 md:ps-6">{t('inventory.item')}</TableHead>
+                  <TableHead>{t('inventory.category')}</TableHead>
+                  <TableHead className="w-[220px]">{t('inventory.stock_level')}</TableHead>
+                  <TableHead>{t('inventory.expiry')}</TableHead>
                   <TableHead className="w-12 pe-5 md:pe-6">
-                    <span className="sr-only">Actions</span>
+                    <span className="sr-only">{t('inventory.actions')}</span>
                   </TableHead>
                 </TableRow>
               </TableHeader>
@@ -225,27 +231,27 @@ const Inventory = () => {
                         <StateBadge state={r.state} />
                       </span>
                     </TableCell>
-                    <TableCell>{r.category?.name ? <Badge variant="secondary">{r.category.name}</Badge> : <span className="text-muted-foreground">·</span>}</TableCell>
+                    <TableCell>{r.category?.name ? <Badge variant="secondary">{named(r.category.name)}</Badge> : <span className="text-muted-foreground">·</span>}</TableCell>
                     <TableCell>
                       <span className="flex flex-col gap-1.5">
                         <span className="flex justify-between gap-2 font-mono text-[13px]">
                           <span>{qtyText(r.quantity, r.unit)}</span>
-                          {r.minimum_stock !== null && <span className="text-muted-foreground">min {r.minimum_stock}</span>}
+                          {r.minimum_stock !== null && <span className="text-muted-foreground">{t('inventory.minimum', { n: r.minimum_stock })}</span>}
                         </span>
                         <span
                           role="meter"
-                          aria-label={`${r.name} stock`}
+                          aria-label={t('inventory.stock_of', { name: r.name })}
                           aria-valuemin={0}
                           aria-valuemax={100}
                           aria-valuenow={Math.round(r.state.fill)}
-                          aria-valuetext={r.state.out ? 'Out of stock' : r.state.low ? 'Below reorder level' : 'In stock'}
+                          aria-valuetext={r.state.out ? t('inventory.out_of_stock') : r.state.low ? t('inventory.below_reorder_level') : t('inventory.in_stock')}
                           className="relative h-2 rounded bg-muted"
                         >
                           <span
                             className={cn('absolute inset-y-0 start-0 rounded', r.state.out || r.state.low ? 'bg-chart-expense' : 'bg-chart-income')}
                             style={{ width: `${r.state.fill}%` }}
                           />
-                          {r.minimum_stock !== null && <span aria-hidden="true" className="absolute inset-y-[-3px] start-1/2 w-0.5 bg-foreground/40" title="Reorder level" />}
+                          {r.minimum_stock !== null && <span aria-hidden="true" className="absolute inset-y-[-3px] start-1/2 w-0.5 bg-foreground/40" title={t('inventory.reorder_level')} />}
                         </span>
                       </span>
                     </TableCell>
@@ -253,14 +259,14 @@ const Inventory = () => {
                       {r.expiry_date ? format(parseISO(r.expiry_date), 'd MMM yyyy') : '·'}
                     </TableCell>
                     <TableCell className="pe-5 md:pe-6">
-                      <DeleteButton onDelete={() => remove(r.id)} itemName={r.name} entityType="Inventory item" buttonSize="icon" buttonVariant="ghost" />
+                      <DeleteButton onDelete={() => remove(r.id)} itemName={r.name} buttonSize="icon" buttonVariant="ghost" />
                     </TableCell>
                   </TableRow>
                 ))}
                 {visible.length === 0 && (
                   <TableRow>
                     <TableCell colSpan={5} className="py-8 text-center text-muted-foreground">
-                      Nothing matches.
+                      {t('inventory.nothing_matches')}
                     </TableCell>
                   </TableRow>
                 )}
@@ -268,10 +274,10 @@ const Inventory = () => {
             </Table>
             <div className="flex flex-wrap items-center gap-3 border-t border-muted px-5 py-3 text-[13px] text-muted-foreground md:px-6">
               <span>
-                {visible.length} of {items.length} items · the mark on each bar is the reorder level
+                {t('inventory.of_items_the_mark_on_each', { visible: visible.length, items: items.length })}
               </span>
               <Button variant="outline" size="sm" className="ms-auto" onClick={exportCsv} disabled={visible.length === 0}>
-                <Download /> Export CSV
+                <Download /> {t('inventory.export_csv')}
               </Button>
             </div>
           </section>
@@ -281,7 +287,7 @@ const Inventory = () => {
       <Dialog open={addOpen} onOpenChange={setAddOpen}>
         <DialogContent className="sm:max-w-[560px]">
           <DialogHeader>
-            <DialogTitle>Add an item</DialogTitle>
+            <DialogTitle>{t('inventory.add_an_item')}</DialogTitle>
           </DialogHeader>
           {farmId && (
             <AddInventoryForm
@@ -290,7 +296,7 @@ const Inventory = () => {
               onSuccess={() => {
                 setAddOpen(false);
                 queryClient.invalidateQueries({ queryKey: ['inventory'] });
-                toast({ title: 'Item added' });
+                toast({ title: t('inventory.item_added') });
               }}
               onCancel={() => setAddOpen(false)}
             />

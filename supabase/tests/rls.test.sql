@@ -261,6 +261,108 @@ SET LOCAL request.jwt.claim.sub = 'dddddddd-1111-0000-0000-000000000008';
 SELECT pg_temp.expect_denied('buyer cannot change an answered offer',
     format('UPDATE public.marketplace_inquiries SET offer_price = 10 WHERE buyer_id = %L', 'dddddddd-1111-0000-0000-000000000008'));
 
+-- 6e. Alerts follow the state of the farm ---------------------------------------
+\set esha       '''eeeeeeee-1111-0000-0000-000000000009'''
+\set farid      '''ffffffff-1111-0000-0000-00000000000a'''
+\set alert_team '''abababab-0000-0000-0000-000000000031'''
+\set alert_farm '''abababab-0000-0000-0000-000000000032'''
+\set cow1       '''abababab-0000-0000-0000-000000000033'''
+\set cow2       '''abababab-0000-0000-0000-000000000034'''
+\set urea       '''abababab-0000-0000-0000-000000000035'''
+RESET ROLE;
+INSERT INTO auth.users (id, email) VALUES (:esha, 'esha@example.com'), (:farid, 'farid@example.com');
+INSERT INTO public.organizations (id, name, owner_id) VALUES (:alert_team, 'Alert team', :esha);
+INSERT INTO public.organization_members (organization_id, user_id, role) VALUES (:alert_team, :esha, 'owner'), (:alert_team, :farid, 'viewer') ON CONFLICT DO NOTHING;
+INSERT INTO public.farms (id, user_id, organization_id, name, total_area, area_unit) VALUES (:alert_farm, :esha, :alert_team, 'Hill Farm', 2, 'acres');
+INSERT INTO public.inventory (id, farm_id, name, quantity, unit, minimum_stock, expiry_date) VALUES
+    (:urea, :alert_farm, 'Urea', 2, 'bags', 5, NULL),
+    (gen_random_uuid(), :alert_farm, 'Diesel', 0, 'L', NULL, NULL),
+    (gen_random_uuid(), :alert_farm, 'Seed', 40, 'kg', 5, CURRENT_DATE + 3),
+    (gen_random_uuid(), :alert_farm, 'Salt', 40, 'kg', 5, CURRENT_DATE + 90);
+INSERT INTO public.livestock (id, farm_id, livestock_type_id, tag_id, status) VALUES
+    (:cow1, :alert_farm, (SELECT id FROM public.livestock_types ORDER BY name LIMIT 1), '1', 'active'),
+    (:cow2, :alert_farm, (SELECT id FROM public.livestock_types ORDER BY name LIMIT 1), '2', 'active'),
+    (gen_random_uuid(), :alert_farm, (SELECT id FROM public.livestock_types ORDER BY name LIMIT 1), '3', 'sold');
+INSERT INTO public.livestock_health_records (livestock_id, record_type, record_date, next_due_date)
+    SELECT id, 'vaccination', CURRENT_DATE - 360, CURRENT_DATE - 4 FROM public.livestock WHERE farm_id = :alert_farm;
+INSERT INTO public.equipment (farm_id, name, equipment_type, next_maintenance_date) VALUES
+    (:alert_farm, 'Tractor', 'tractor', CURRENT_DATE + 2), (:alert_farm, 'Pump', 'pump', CURRENT_DATE + 60);
+INSERT INTO public.tasks (farm_id, title, due_date, assigned_to) VALUES
+    (:alert_farm, 'Mend fence', CURRENT_DATE - 2, NULL),
+    (:alert_farm, 'Clean shed', CURRENT_DATE - 1, :esha),
+    (:alert_farm, 'For Farid', CURRENT_DATE - 1, :farid),
+    (:alert_farm, 'Tomorrow', CURRENT_DATE + 1, NULL);
+
+SET LOCAL ROLE authenticated;
+SET LOCAL request.jwt.claim.sub = 'eeeeeeee-1111-0000-0000-000000000009';
+SELECT public.refresh_alerts(CURRENT_DATE);
+SELECT pg_temp.expect('one alert for each thing that needs attention',
+    (SELECT count(*) FROM public.notifications WHERE farm_id = :alert_farm), 6);
+SELECT pg_temp.expect('low stock says how much is left',
+    (SELECT count(*) FROM public.notifications WHERE kind = 'stock_low' AND params @> '{"item": "Urea", "quantity": 2, "unit": "bags", "farm": "Hill Farm"}'), 1);
+SELECT pg_temp.expect('late vaccinations are one alert, without the animal that was sold',
+    (SELECT (params ->> 'count')::bigint FROM public.notifications WHERE kind = 'health_late'), 2);
+SELECT pg_temp.expect('late tasks are one alert, without those of other people',
+    (SELECT (params ->> 'count')::bigint FROM public.notifications WHERE kind = 'tasks_late'), 2);
+SELECT pg_temp.expect('refreshing again changes nothing', (SELECT public.refresh_alerts(CURRENT_DATE)), 0);
+
+UPDATE public.notifications SET dismissed = true WHERE kind = 'stock_out';
+SELECT public.refresh_alerts(CURRENT_DATE);
+SELECT pg_temp.expect('a dismissed alert does not come back',
+    (SELECT count(*) FROM public.notifications WHERE kind = 'stock_out' AND NOT dismissed), 0);
+
+UPDATE public.inventory SET quantity = 1 WHERE id = :urea;
+SELECT public.refresh_alerts(CURRENT_DATE);
+SELECT pg_temp.expect('an alert follows the stock level',
+    (SELECT (params ->> 'quantity')::bigint FROM public.notifications WHERE kind = 'stock_low'), 1);
+UPDATE public.inventory SET quantity = 50 WHERE id = :urea;
+INSERT INTO public.livestock_health_records (livestock_id, record_type, record_date, next_due_date) VALUES (:cow1, 'vaccination', CURRENT_DATE, CURRENT_DATE + 365);
+SELECT public.refresh_alerts(CURRENT_DATE);
+SELECT pg_temp.expect('restocking ends the alert', (SELECT count(*) FROM public.notifications WHERE kind = 'stock_low'), 0);
+SELECT pg_temp.expect('vaccinating one animal leaves the other',
+    (SELECT (params ->> 'count')::bigint FROM public.notifications WHERE kind = 'health_late'), 1);
+
+-- Weather alerts are written by the app and end with their day.
+INSERT INTO public.notifications (user_id, kind, type, title, dedupe_key, params) VALUES
+    (:esha, 'frost', 'warning', 'Frost', 'frost:old', jsonb_build_object('date', CURRENT_DATE - 1)),
+    (:esha, 'frost', 'warning', 'Frost', 'frost:new', jsonb_build_object('date', CURRENT_DATE + 1)),
+    (:esha, NULL, 'info', 'A plain message', NULL, '{}');
+SELECT public.refresh_alerts(CURRENT_DATE);
+SELECT pg_temp.expect('a frost warning ends with its day', (SELECT count(*) FROM public.notifications WHERE kind = 'frost'), 1);
+SELECT pg_temp.expect('other messages are left alone', (SELECT count(*) FROM public.notifications WHERE kind IS NULL AND user_id = :esha), 1);
+
+RESET ROLE;
+UPDATE auth.users SET raw_user_meta_data = '{"muted_alerts": ["stock", "weather"]}' WHERE id = :esha;
+SET LOCAL ROLE authenticated;
+SELECT public.refresh_alerts(CURRENT_DATE);
+SELECT pg_temp.expect('alerts switched off in Settings are gone',
+    (SELECT count(*) FROM public.notifications WHERE kind IN ('stock_out', 'stock_low', 'expiring', 'expired', 'frost')), 0);
+SELECT pg_temp.expect('the others stay', (SELECT count(*) FROM public.notifications WHERE kind IN ('health_late', 'service_due', 'tasks_late')), 3);
+
+SET LOCAL request.jwt.claim.sub = 'ffffffff-1111-0000-0000-00000000000a';
+SELECT public.refresh_alerts(CURRENT_DATE);
+SELECT pg_temp.expect('a team viewer is told about the farm but only their own late task',
+    (SELECT (params ->> 'count')::bigint FROM public.notifications WHERE kind = 'tasks_late'), 1);
+SELECT pg_temp.expect('nobody sees the alerts of someone else', (SELECT count(*) FROM public.notifications WHERE user_id = :esha), 0);
+SET LOCAL request.jwt.claim.sub = 'dddddddd-1111-0000-0000-000000000008';
+SELECT public.refresh_alerts(CURRENT_DATE);
+SELECT pg_temp.expect('a stranger hears nothing about the farm', (SELECT count(*) FROM public.notifications WHERE farm_id = :alert_farm), 0);
+
+-- 6f. Money is linked to plantings of the same farm only -------------------------
+\set hill_field '''abababab-0000-0000-0000-000000000041'''
+\set hill_crop  '''abababab-0000-0000-0000-000000000042'''
+\set seed_cost  '''abababab-0000-0000-0000-000000000043'''
+SET LOCAL request.jwt.claim.sub = 'eeeeeeee-1111-0000-0000-000000000009';
+INSERT INTO public.fields (id, farm_id, name, area, area_unit) VALUES (:hill_field, :alert_farm, 'Terrace', 1, 'acres');
+INSERT INTO public.field_crops (id, field_id, name, planting_date) VALUES (:hill_crop, :hill_field, 'Maize', CURRENT_DATE);
+INSERT INTO public.financial_transactions (id, farm_id, amount, transaction_date, type, field_crop_id) VALUES (:seed_cost, :alert_farm, 900, CURRENT_DATE, 'expense', :hill_crop);
+SELECT pg_temp.expect('a cost is linked to its planting', (SELECT count(*) FROM public.financial_transactions WHERE field_crop_id = :hill_crop), 1);
+SELECT pg_temp.expect_invalid('a cost cannot be linked to a planting of another farm',
+    format('INSERT INTO public.financial_transactions (farm_id, amount, transaction_date, type, field_crop_id) VALUES (%L, 1, CURRENT_DATE, %L, %L)',
+           'abababab-0000-0000-0000-000000000032', 'expense', 'ffffffff-0000-0000-0000-000000000006'));
+DELETE FROM public.field_crops WHERE id = :hill_crop;
+SELECT pg_temp.expect('deleting the planting keeps the cost', (SELECT count(*) FROM public.financial_transactions WHERE id = :seed_cost AND field_crop_id IS NULL), 1);
+
 -- 7. Every public table has RLS enabled and at least one policy -----------------
 RESET ROLE;
 SELECT pg_temp.expect('all public tables have RLS enabled',

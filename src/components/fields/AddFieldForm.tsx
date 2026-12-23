@@ -1,3 +1,5 @@
+import { errorMessage } from '@/lib/errorMessage';
+import { t } from 'i18next';
 import React, { useState, useEffect } from 'react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -28,12 +30,12 @@ import { AREA_UNITS, SOIL_TYPE_OPTIONS, withCurrent } from '@/lib/fieldOptions';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 
 const fieldFormSchema = z.object({
-  name: z.string().min(2, { message: 'Field name must be at least 2 characters' }),
-  farmId: z.string().min(1, { message: 'Please select a farm' }),
-  area: z.coerce.number().positive({ message: 'Area must be a positive number' }),
+  name: z.string().min(2, { error: () => t('fields.field_name_must_be_at_least') }),
+  farmId: z.string().min(1, { error: () => t('fields.please_select_a_farm') }),
+  area: z.coerce.number<number>().positive({ error: () => t('fields.area_must_be_a_positive_number') }),
   areaUnit: z.string().default('acres'),
-  soilType: z.string().min(2, { message: 'Soil type must be at least 2 characters' }),
-  soilPH: z.coerce.number().min(0, { message: 'Soil pH must be at least 0' }).max(14, { message: 'Soil pH must be at most 14' }),
+  soilType: z.string().min(2, { error: () => t('fields.soil_type_must_be_at_least') }),
+  soilPH: z.coerce.number<number>().min(0, { error: () => t('fields.soil_ph_must_be_at_least') }).max(14, { error: () => t('fields.soil_ph_must_be_at_most') }),
 });
 
 interface AddFieldFormProps {
@@ -71,7 +73,7 @@ const AddFieldForm: React.FC<AddFieldFormProps> = ({ farmId: initialFarmId, onCl
     },
   });
 
-  const form = useForm<FieldFormData & { farmId: string }>({
+  const form = useForm<z.input<typeof fieldFormSchema>, unknown, z.output<typeof fieldFormSchema>>({
     resolver: zodResolver(fieldFormSchema),
     defaultValues: {
       name: '',
@@ -104,7 +106,7 @@ const AddFieldForm: React.FC<AddFieldFormProps> = ({ farmId: initialFarmId, onCl
     }
   };
 
-  const onSubmit = async (data: FieldFormData & { farmId: string }) => {
+  const onSubmit = async (data: z.output<typeof fieldFormSchema>) => {
     try {
       setIsSubmitting(true);
 
@@ -122,8 +124,8 @@ const AddFieldForm: React.FC<AddFieldFormProps> = ({ farmId: initialFarmId, onCl
       if (error) throw error;
 
       toast({
-        title: 'Field added',
-        description: `The field "${data.name}" has been added successfully.`,
+        title: t('fields.field_added'),
+        description: t('fields.the_field_has_been_added_successfully', { name: data.name }),
       });
 
       // Invalidate queries to refetch the fields list
@@ -133,8 +135,8 @@ const AddFieldForm: React.FC<AddFieldFormProps> = ({ farmId: initialFarmId, onCl
       onClose();
     } catch (error: any) {
       toast({
-        title: 'Error',
-        description: error.message || 'Failed to add the field.',
+        title: t('fields.error'),
+        description: errorMessage(error, t('fields.failed_to_add_the_field')),
         variant: 'destructive',
       });
     } finally {
@@ -151,9 +153,9 @@ const AddFieldForm: React.FC<AddFieldFormProps> = ({ farmId: initialFarmId, onCl
             name="name"
             render={({ field }) => (
               <FormItem>
-                <FormLabel>Field Name</FormLabel>
+                <FormLabel>{t('fields.field_name')}</FormLabel>
                 <FormControl>
-                  <Input placeholder="Field name" {...field} disabled={isSubmitting} />
+                  <Input placeholder={t('fields.field_name_2')} {...field} disabled={isSubmitting} />
                 </FormControl>
                 <FormMessage />
               </FormItem>
@@ -165,7 +167,7 @@ const AddFieldForm: React.FC<AddFieldFormProps> = ({ farmId: initialFarmId, onCl
             name="farmId"
             render={({ field }) => (
               <FormItem>
-                <FormLabel>Farm</FormLabel>
+                <FormLabel>{t('fields.farm')}</FormLabel>
                 <Select
                   value={field.value}
                   onValueChange={(value) => {
@@ -176,7 +178,7 @@ const AddFieldForm: React.FC<AddFieldFormProps> = ({ farmId: initialFarmId, onCl
                 >
                   <FormControl>
                     <SelectTrigger>
-                      <SelectValue placeholder={isLoadingFarms ? "Loading farms..." : "Select a farm"} />
+                      <SelectValue placeholder={isLoadingFarms ? t('fields.loading_farms') : t('fields.select_a_farm')} />
                     </SelectTrigger>
                   </FormControl>
                   <SelectContent>
@@ -198,7 +200,7 @@ const AddFieldForm: React.FC<AddFieldFormProps> = ({ farmId: initialFarmId, onCl
               name="area"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Area</FormLabel>
+                  <FormLabel>{t('fields.area')}</FormLabel>
                   <FormControl>
                     <Input type="number" step="0.01" min="0" {...field} disabled={isSubmitting} />
                   </FormControl>
@@ -212,7 +214,7 @@ const AddFieldForm: React.FC<AddFieldFormProps> = ({ farmId: initialFarmId, onCl
               name="areaUnit"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Unit</FormLabel>
+                  <FormLabel>{t('fields.unit')}</FormLabel>
                   <Select
                     value={field.value}
                     onValueChange={field.onChange}
@@ -220,7 +222,7 @@ const AddFieldForm: React.FC<AddFieldFormProps> = ({ farmId: initialFarmId, onCl
                   >
                     <FormControl>
                       <SelectTrigger>
-                        <SelectValue placeholder="Select unit" />
+                        <SelectValue placeholder={t('fields.select_unit')} />
                       </SelectTrigger>
                     </FormControl>
                     <SelectContent>
@@ -231,7 +233,7 @@ const AddFieldForm: React.FC<AddFieldFormProps> = ({ farmId: initialFarmId, onCl
                   </Select>
                   {selectedFarm && (
                     <p className="text-xs text-muted-foreground mt-1">
-                      Unit is set to match the farm's unit
+                      {t('fields.unit_is_set_to_match_the')}
                     </p>
                   )}
                   <FormMessage />
@@ -246,7 +248,7 @@ const AddFieldForm: React.FC<AddFieldFormProps> = ({ farmId: initialFarmId, onCl
               name="soilType"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Soil Type</FormLabel>
+                  <FormLabel>{t('fields.soil_type')}</FormLabel>
                   <Select
                     defaultValue={field.value}
                     onValueChange={field.onChange}
@@ -254,7 +256,7 @@ const AddFieldForm: React.FC<AddFieldFormProps> = ({ farmId: initialFarmId, onCl
                   >
                     <FormControl>
                       <SelectTrigger>
-                        <SelectValue placeholder="Select soil type" />
+                        <SelectValue placeholder={t('fields.select_soil_type')} />
                       </SelectTrigger>
                     </FormControl>
                     <SelectContent>
@@ -273,7 +275,7 @@ const AddFieldForm: React.FC<AddFieldFormProps> = ({ farmId: initialFarmId, onCl
               name="soilPH"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Soil pH</FormLabel>
+                  <FormLabel>{t('fields.soil_ph')}</FormLabel>
                   <FormControl>
                     <Input
                       type="number"
@@ -297,16 +299,16 @@ const AddFieldForm: React.FC<AddFieldFormProps> = ({ farmId: initialFarmId, onCl
               onClick={onClose}
               disabled={isSubmitting}
             >
-              Cancel
+              {t('fields.cancel')}
             </Button>
             <Button type="submit" disabled={isSubmitting}>
               {isSubmitting ? (
                 <>
-                  <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                  Saving...
+                  <Loader2 className="me-2 h-4 w-4 animate-spin" />
+                  {t('fields.saving')}
                 </>
               ) : (
-                "Add Field"
+                t('fields.add_field')
               )}
             </Button>
           </div>

@@ -1,3 +1,4 @@
+import { t } from 'i18next';
 import React, { useMemo, useState } from 'react';
 import { addMonths, format, parseISO } from 'date-fns';
 import { CalendarRange, ChevronLeft, ChevronRight } from 'lucide-react';
@@ -7,12 +8,13 @@ import { cn } from '@/lib/utils';
 import { cropEvents, groupByDate, monthGrid, type CropEventKind, type PlantingLike } from '@/lib/cropCalendar';
 
 const KIND_STYLES: Record<CropEventKind, { chip: string; dot: string; label: string }> = {
-  planting: { chip: 'bg-leaf-tint text-[#1A4D2C]', dot: 'bg-leaf', label: 'Sowing' },
-  expected_harvest: { chip: 'bg-warning-tint text-[#6E4600]', dot: 'bg-harvest', label: 'Expected harvest' },
-  harvest: { chip: 'bg-stone-200 text-stone-800 dark:bg-stone-800 dark:text-stone-200', dot: 'bg-stone-600', label: 'Harvested' },
+  planting: { chip: 'bg-leaf-tint text-[#1A4D2C]', dot: 'bg-leaf', get label() { return t('crops.sowing'); } },
+  expected_harvest: { chip: 'bg-warning-tint text-[#6E4600]', dot: 'bg-harvest', get label() { return t('crops.expected_harvest'); } },
+  harvest: { chip: 'bg-stone-200 text-stone-800 dark:bg-stone-800 dark:text-stone-200', dot: 'bg-stone-600', get label() { return t('crops.harvested'); } },
 };
 
-const WEEKDAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+// Any Monday will do: only the names of the days are used.
+const weekdays = () => Array.from({ length: 7 }, (_, i) => format(new Date(2024, 0, 1 + i), 'EEE'));
 
 interface CropCalendarProps {
   plantings: PlantingLike[];
@@ -38,23 +40,23 @@ const CropCalendar: React.FC<CropCalendarProps> = ({ plantings, fieldNames, onSe
     <Card>
       <CardHeader className="flex flex-col gap-3 space-y-0 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <CardTitle>Crop Calendar</CardTitle>
-          <CardDescription>Sowing and harvest dates across your fields</CardDescription>
+          <CardTitle>{t('crops.crop_calendar')}</CardTitle>
+          <CardDescription>{t('crops.sowing_and_harvest_dates_across_your')}</CardDescription>
         </div>
         <div className="flex items-center gap-2">
-          <Button variant="outline" size="icon" onClick={() => setMonth((m) => addMonths(m, -1))} aria-label="Previous month">
-            <ChevronLeft className="h-4 w-4" />
+          <Button variant="outline" size="icon" onClick={() => setMonth((m) => addMonths(m, -1))} aria-label={t('crops.previous_month')}>
+            <ChevronLeft className="rtl:rotate-180 h-4 w-4" />
           </Button>
           <span className="w-32 text-center font-medium">{format(month, 'MMMM yyyy')}</span>
-          <Button variant="outline" size="icon" onClick={() => setMonth((m) => addMonths(m, 1))} aria-label="Next month">
-            <ChevronRight className="h-4 w-4" />
+          <Button variant="outline" size="icon" onClick={() => setMonth((m) => addMonths(m, 1))} aria-label={t('crops.next_month')}>
+            <ChevronRight className="rtl:rotate-180 h-4 w-4" />
           </Button>
           <Button
             variant="ghost"
             size="sm"
             onClick={() => setMonth(new Date(new Date().getFullYear(), new Date().getMonth(), 1))}
           >
-            Today
+            {t('crops.today')}
           </Button>
         </div>
       </CardHeader>
@@ -70,7 +72,7 @@ const CropCalendar: React.FC<CropCalendarProps> = ({ plantings, fieldNames, onSe
 
         <div className="overflow-hidden rounded-md border">
           <div className="grid grid-cols-7 bg-muted/50 text-center text-xs font-medium text-muted-foreground">
-            {WEEKDAYS.map((d) => <div key={d} className="py-2">{d}</div>)}
+            {weekdays().map((d) => <div key={d} className="py-2">{d}</div>)}
           </div>
           {weeks.map((week) => (
             <div key={week[0].date} className="grid grid-cols-7 border-t">
@@ -80,7 +82,7 @@ const CropCalendar: React.FC<CropCalendarProps> = ({ plantings, fieldNames, onSe
                   <div
                     key={day.date}
                     className={cn(
-                      'min-h-14 border-l p-1 first:border-l-0 sm:min-h-24',
+                      'min-h-14 border-s p-1 first:border-s-0 sm:min-h-24',
                       !day.inMonth && 'bg-muted/30 text-muted-foreground',
                     )}
                   >
@@ -105,13 +107,13 @@ const CropCalendar: React.FC<CropCalendarProps> = ({ plantings, fieldNames, onSe
                           key={`${e.plantingId}-${e.kind}`}
                           onClick={() => onSelectPlanting?.(e.plantingId)}
                           title={`${KIND_STYLES[e.kind].label}: ${e.cropName} (${e.fieldName})`}
-                          className={cn('block w-full truncate rounded px-1 text-left text-[11px] leading-4', KIND_STYLES[e.kind].chip)}
+                          className={cn('block w-full truncate rounded px-1 text-start text-[11px] leading-4', KIND_STYLES[e.kind].chip)}
                         >
                           {e.cropName}
                         </button>
                       ))}
                       {dayEvents.length > 3 && (
-                        <span className="block px-1 text-[11px] text-muted-foreground">+{dayEvents.length - 3} more</span>
+                        <span className="block px-1 text-[11px] text-muted-foreground">{t('crops.more_count', { n: dayEvents.length - 3 })}</span>
                       )}
                     </div>
                   </div>
@@ -124,7 +126,7 @@ const CropCalendar: React.FC<CropCalendarProps> = ({ plantings, fieldNames, onSe
         {monthEvents.length === 0 ? (
           <div className="flex items-center gap-2 text-sm text-muted-foreground">
             <CalendarRange className="h-4 w-4" />
-            No sowing or harvests in {format(month, 'MMMM')}.
+            {t('crops.no_sowing_or_harvests_in', { month: format(month, 'MMMM') })}
           </div>
         ) : (
           <ul className="divide-y text-sm">
@@ -133,7 +135,7 @@ const CropCalendar: React.FC<CropCalendarProps> = ({ plantings, fieldNames, onSe
                 <button
                   type="button"
                   onClick={() => onSelectPlanting?.(e.plantingId)}
-                  className="flex w-full items-center gap-3 py-2 text-left hover:bg-muted/50"
+                  className="flex w-full items-center gap-3 py-2 text-start hover:bg-muted/50"
                 >
                   <span className="w-14 shrink-0 text-muted-foreground">{format(parseISO(e.date), 'dd MMM')}</span>
                   <span className={cn('h-2 w-2 shrink-0 rounded-full', KIND_STYLES[e.kind].dot)} />

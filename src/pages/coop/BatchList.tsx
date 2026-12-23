@@ -1,3 +1,5 @@
+import { named } from '@/lib/names';
+import { t } from 'i18next';
 
 import React, { useEffect, useState, useRef } from 'react';
 import { useAuth } from '@/contexts/AuthContext';
@@ -51,8 +53,8 @@ const BatchList = () => {
     return (
         <div className="space-y-6">
             <PageHeader
-              title="Produce Batches"
-              description={<>Track aggregated produce for {currentOrganization?.name}</>}
+              title={t('coop.produce_batches')}
+              description={<>{t('coop.track_aggregated_produce_for', { name: currentOrganization?.name })}</>}
               actions={
                 <>
                   {(userRole === 'owner' || userRole === 'admin') && currentOrganization && (
@@ -64,13 +66,13 @@ const BatchList = () => {
 
             <div className="grid gap-4">
                 {loading ? (
-                    <div className="text-center py-8">Loading...</div>
+                    <div className="text-center py-8">{t('coop.loading')}</div>
                 ) : batches.length === 0 ? (
                     <Card>
                         <CardContent className="flex flex-col items-center justify-center py-12">
                             <Package className="h-12 w-12 text-muted-foreground mb-4" />
-                            <p className="text-lg font-medium">No active batches</p>
-                            <p className="text-muted-foreground">Create a batch to aggregate member produce.</p>
+                            <p className="text-lg font-medium">{t('coop.no_active_batches')}</p>
+                            <p className="text-muted-foreground">{t('coop.create_a_batch_to_aggregate_member')}</p>
                         </CardContent>
                     </Card>
                 ) : (
@@ -79,16 +81,16 @@ const BatchList = () => {
                             <CardHeader className="flex flex-row items-center justify-between pb-2">
                                 <div className="space-y-1">
                                     <CardTitle className="text-xl">{batch.batch_number}</CardTitle>
-                                    <p className="text-sm font-medium">{batch.crop_name}</p>
+                                    <p className="text-sm font-medium">{named(batch.crop_name)}</p>
                                     <p className="text-xs text-muted-foreground">
-                                        Created: {format(new Date(batch.created_at), 'PPP')}
+                                        {t('coop.created', { format: format(new Date(batch.created_at), 'PPP') })}
                                     </p>
                                 </div>
-                                <div className="text-right">
+                                <div className="text-end">
                                     <Badge variant={batch.status === 'collecting' ? 'default' : 'secondary'} className="mb-2">
-                                        {batch.status}
+                                        {named(batch.status)}
                                     </Badge>
-                                    <p className="text-sm font-bold">{batch.total_quantity} kg</p>
+                                    <p className="text-sm font-bold">{batch.total_quantity} {named('kg')}</p>
                                 </div>
                             </CardHeader>
                         </Card>

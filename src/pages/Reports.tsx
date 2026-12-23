@@ -1,3 +1,4 @@
+import { t } from 'i18next';
 
 import { toDateValue } from '@/lib/dateRanges';
 import React, { useState } from 'react';
@@ -44,7 +45,8 @@ import {
 } from '@/components/ui/select';
 import { useQuery } from '@tanstack/react-query';
 import { Link } from 'react-router-dom';
-import { parseISO } from 'date-fns';
+import { format, parseISO } from 'date-fns';
+import { fromHectares, toHectares } from '@/lib/yieldAnalytics';
 import { supabase } from '@/integrations/supabase/client';
 import { getDateRange } from '@/lib/dateRanges';
 import { fetchAllRows } from '@/lib/fetchAllRows';
@@ -167,7 +169,7 @@ const Reports = () => {
     transactionsData.forEach(transaction => {
       const isExpense = typeOf(transaction) === 'expense';
       if (isExpense) {
-        const categoryName = transaction.financial_categories?.name || 'Other';
+        const categoryName = transaction.financial_categories?.name || t('reports.other');
         if (!categoryTotals[categoryName]) {
           categoryTotals[categoryName] = 0;
         }
@@ -185,17 +187,19 @@ const Reports = () => {
   const fieldAreaData = React.useMemo(() => {
     if (!fieldsData || fieldsData.length === 0) return [];
     
-    return fieldsData.map(field => ({
-      name: field.name,
-      area: Number(field.area) || 0
-    }));
+    return fieldsData.map((field) => {
+      // The bars share one axis, so fields measured in other units are converted.
+      const hectares = toHectares(Number(field.area) || 0, field.area_unit);
+      const acres = hectares === null ? Number(field.area) || 0 : (fromHectares(hectares, 'acres') ?? 0);
+      return { name: field.name, area: Math.round(acres * 100) / 100 };
+    });
   }, [fieldsData]);
   
   // Helper function to format month labels
   function formatMonthLabel(monthYear: string) {
     const [year, month] = monthYear.split('-');
     const date = new Date(parseInt(year), parseInt(month) - 1, 1);
-    return date.toLocaleDateString('en-US', { month: 'short', year: '2-digit' });
+    return format(date, 'MMM yy');
   }
   
   // Calculate summary stats
@@ -215,10 +219,10 @@ const Reports = () => {
 
   // Empty statuses are left out so they don't draw 0% labels on the chart.
   const equipmentStatusData = [
-    { name: 'Operational', status: 'operational', fill: '#2E7D4F' },
-    { name: 'Needs Maintenance', status: 'needs maintenance', fill: '#E39B34' },
-    { name: 'In Repair', status: 'in repair', fill: '#B4553A' },
-    { name: 'Inactive', status: 'inactive', fill: CHART.other },
+    { name: t('reports.operational'), status: 'operational', fill: '#2E7D4F' },
+    { name: t('reports.needs_maintenance'), status: 'needs maintenance', fill: '#E39B34' },
+    { name: t('reports.in_repair'), status: 'in repair', fill: '#B4553A' },
+    { name: t('reports.inactive'), status: 'inactive', fill: CHART.other },
   ]
     .map((s) => ({ ...s, value: equipmentData.filter((e) => e.status === s.status).length }))
     .filter((s) => s.value > 0);
@@ -259,7 +263,7 @@ const Reports = () => {
     }
 
     if (!csv) {
-      toast({ title: "Nothing to export", description: "There is no data for this report yet." });
+      toast({ title: t('reports.nothing_to_export'), description: t('reports.there_is_no_data_for_this') });
       return;
     }
     downloadCsv(`farmsync-${reportType}-report-${today}.csv`, csv);
@@ -268,8 +272,8 @@ const Reports = () => {
   return (
     <div className="space-y-6">
       <PageHeader
-        title="Farm Reports"
-        description="View and analyze your farm's performance data"
+        title={t('reports.farm_reports')}
+        description={t('reports.view_and_analyze_your_farms_performance')}
         actions={
           <>
             <FarmSelector
@@ -278,7 +282,7 @@ const Reports = () => {
             />
             <Button className="gap-2" onClick={downloadReport}>
               <Download className="h-4 w-4" />
-              Export
+              {t('reports.export')}
             </Button>
           </>
         }
@@ -286,9 +290,9 @@ const Reports = () => {
       
       {!selectedFarmId ? (
         <Card className="p-8 text-center">
-          <CardTitle className="mb-4">Select a Farm</CardTitle>
+          <CardTitle className="mb-4">{t('reports.select_a_farm')}</CardTitle>
           <CardDescription>
-            Please select a farm to view its reports and analytics.
+            {t('reports.please_select_a_farm_to_view')}
           </CardDescription>
         </Card>
       ) : (
@@ -300,24 +304,24 @@ const Reports = () => {
               className="w-full md:w-auto"
             >
               <TabsList className="grid grid-cols-3 w-full md:w-[400px]">
-                <TabsTrigger value="financial">Financial</TabsTrigger>
-                <TabsTrigger value="production">Production</TabsTrigger>
-                <TabsTrigger value="equipment">Equipment</TabsTrigger>
+                <TabsTrigger value="financial">{t('reports.financial')}</TabsTrigger>
+                <TabsTrigger value="production">{t('reports.production')}</TabsTrigger>
+                <TabsTrigger value="equipment">{t('reports.equipment')}</TabsTrigger>
               </TabsList>
             </Tabs>
             
             <div className="flex gap-2">
               <Select value={dateRange} onValueChange={setDateRange}>
                 <SelectTrigger className="w-[180px]">
-                  <SelectValue placeholder="Select time period" />
+                  <SelectValue placeholder={t('reports.select_time_period')} />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="this-month">This Month</SelectItem>
-                  <SelectItem value="last-month">Last Month</SelectItem>
-                  <SelectItem value="this-quarter">This Quarter</SelectItem>
-                  <SelectItem value="last-quarter">Last Quarter</SelectItem>
-                  <SelectItem value="this-year">This Year</SelectItem>
-                  <SelectItem value="last-year">Last Year</SelectItem>
+                  <SelectItem value="this-month">{t('reports.this_month')}</SelectItem>
+                  <SelectItem value="last-month">{t('reports.last_month')}</SelectItem>
+                  <SelectItem value="this-quarter">{t('reports.this_quarter')}</SelectItem>
+                  <SelectItem value="last-quarter">{t('reports.last_quarter')}</SelectItem>
+                  <SelectItem value="this-year">{t('reports.this_year')}</SelectItem>
+                  <SelectItem value="last-year">{t('reports.last_year')}</SelectItem>
                 </SelectContent>
               </Select>
             </div>
@@ -329,12 +333,12 @@ const Reports = () => {
                 <Card>
                   <CardHeader className="pb-2">
                     <CardTitle className="text-sm font-medium text-muted-foreground">
-                      Total Income
+                      {t('reports.total_income')}
                     </CardTitle>
                   </CardHeader>
                   <CardContent>
                     <div className="flex items-center">
-                      <TrendingUp className="h-5 w-5 text-leaf mr-2" />
+                      <TrendingUp className="h-5 w-5 text-leaf me-2" />
                       <span className="text-2xl font-bold">₹{totalIncome.toLocaleString()}</span>
                     </div>
                   </CardContent>
@@ -343,12 +347,12 @@ const Reports = () => {
                 <Card>
                   <CardHeader className="pb-2">
                     <CardTitle className="text-sm font-medium text-muted-foreground">
-                      Total Expenses
+                      {t('reports.total_expenses')}
                     </CardTitle>
                   </CardHeader>
                   <CardContent>
                     <div className="flex items-center">
-                      <TrendingUp className="h-5 w-5 text-destructive mr-2" />
+                      <TrendingUp className="h-5 w-5 text-destructive me-2" />
                       <span className="text-2xl font-bold">₹{totalExpenses.toLocaleString()}</span>
                     </div>
                   </CardContent>
@@ -357,12 +361,12 @@ const Reports = () => {
                 <Card>
                   <CardHeader className="pb-2">
                     <CardTitle className="text-sm font-medium text-muted-foreground">
-                      Net Profit
+                      {t('reports.net_profit')}
                     </CardTitle>
                   </CardHeader>
                   <CardContent>
                     <div className="flex items-center">
-                      <TrendingUp className="h-5 w-5 text-info mr-2" />
+                      <TrendingUp className="h-5 w-5 text-info me-2" />
                       <span className="text-2xl font-bold">₹{netProfit.toLocaleString()}</span>
                     </div>
                   </CardContent>
@@ -371,17 +375,17 @@ const Reports = () => {
               
               <Card>
                 <CardHeader>
-                  <CardTitle>Income vs. Expenses</CardTitle>
-                  <CardDescription>Monthly comparison over selected period</CardDescription>
+                  <CardTitle>{t('reports.income_vs_expenses')}</CardTitle>
+                  <CardDescription>{t('reports.monthly_comparison_over_selected_period')}</CardDescription>
                 </CardHeader>
                 <CardContent>
                   {isLoadingTransactions ? (
                     <div className="h-80 flex items-center justify-center">
-                      <p>Loading chart data...</p>
+                      <p>{t('reports.loading_chart_data')}</p>
                     </div>
                   ) : financialChartData.length === 0 ? (
                     <div className="h-80 flex items-center justify-center">
-                      <p>No transaction data available for the selected period.</p>
+                      <p>{t('reports.no_transaction_data_available_for_the')}</p>
                     </div>
                   ) : (
                     <ResponsiveContainer width="100%" height={400}>
@@ -394,8 +398,8 @@ const Reports = () => {
                         <YAxis {...AXIS_PROPS} tickFormatter={compactRupees} width={60} />
                         <Tooltip {...TOOLTIP_PROPS} />
                         <Legend />
-                        <Bar dataKey="income" name="Income" fill={CHART.income} />
-                        <Bar dataKey="expenses" name="Expenses" fill={CHART.expense} />
+                        <Bar dataKey="income" name={t('analytics.income')} fill={CHART.income} />
+                        <Bar dataKey="expenses" name={t('money.expenses')} fill={CHART.expense} />
                       </BarChart>
                     </ResponsiveContainer>
                   )}
@@ -405,17 +409,17 @@ const Reports = () => {
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <Card>
                   <CardHeader>
-                    <CardTitle>Expense Breakdown</CardTitle>
-                    <CardDescription>By category</CardDescription>
+                    <CardTitle>{t('reports.expense_breakdown')}</CardTitle>
+                    <CardDescription>{t('reports.by_category')}</CardDescription>
                   </CardHeader>
                   <CardContent>
                     {isLoadingTransactions ? (
                       <div className="h-60 flex items-center justify-center">
-                        <p>Loading chart data...</p>
+                        <p>{t('reports.loading_chart_data')}</p>
                       </div>
                     ) : expenseCategoryData.length === 0 ? (
                       <div className="h-60 flex items-center justify-center">
-                        <p>No expense data available for the selected period.</p>
+                        <p>{t('reports.no_expense_data_available_for_the')}</p>
                       </div>
                     ) : (
                       <ResponsiveContainer width="100%" height={250}>
@@ -442,17 +446,17 @@ const Reports = () => {
                 
                 <Card>
                   <CardHeader>
-                    <CardTitle>Profit Trend</CardTitle>
-                    <CardDescription>Monthly profit/loss</CardDescription>
+                    <CardTitle>{t('reports.profit_trend')}</CardTitle>
+                    <CardDescription>{t('reports.monthly_profit_loss')}</CardDescription>
                   </CardHeader>
                   <CardContent>
                     {isLoadingTransactions ? (
                       <div className="h-60 flex items-center justify-center">
-                        <p>Loading chart data...</p>
+                        <p>{t('reports.loading_chart_data')}</p>
                       </div>
                     ) : financialChartData.length === 0 ? (
                       <div className="h-60 flex items-center justify-center">
-                        <p>No profit data available for the selected period.</p>
+                        <p>{t('reports.no_profit_data_available_for_the')}</p>
                       </div>
                     ) : (
                       <ResponsiveContainer width="100%" height={250}>
@@ -467,7 +471,7 @@ const Reports = () => {
                           <Line
                             type="monotone"
                             dataKey="profit"
-                            name="Profit/Loss"
+                            name={t('reports.profit_loss')}
                             stroke={CHART.single}
                             strokeWidth={2}
                             dot={{ r: 4 }}
@@ -485,17 +489,17 @@ const Reports = () => {
             <>
               <Card>
                 <CardHeader>
-                  <CardTitle>Field Distribution</CardTitle>
-                  <CardDescription>Area allocation by field</CardDescription>
+                  <CardTitle>{t('reports.field_distribution')}</CardTitle>
+                  <CardDescription>{t('reports.area_allocation_by_field')}</CardDescription>
                 </CardHeader>
                 <CardContent>
                   {isLoadingFields ? (
                     <div className="h-80 flex items-center justify-center">
-                      <p>Loading field data...</p>
+                      <p>{t('reports.loading_field_data')}</p>
                     </div>
                   ) : fieldAreaData.length === 0 ? (
                     <div className="h-80 flex items-center justify-center">
-                      <p>No field data available.</p>
+                      <p>{t('reports.no_field_data_available')}</p>
                     </div>
                   ) : (
                     <ResponsiveContainer width="100%" height={400}>
@@ -508,7 +512,7 @@ const Reports = () => {
                         <YAxis {...AXIS_PROPS} />
                         <Tooltip {...TOOLTIP_PROPS} />
                         <Legend />
-                        <Bar dataKey="area" name="Area (acres)" fill={CHART.single} />
+                        <Bar dataKey="area" name={t('reports.area_acres')} fill={CHART.single} />
                       </BarChart>
                     </ResponsiveContainer>
                   )}
@@ -517,16 +521,16 @@ const Reports = () => {
               
               <Card>
                 <CardHeader>
-                  <CardTitle>Production Data</CardTitle>
-                  <CardDescription>View detailed production reports</CardDescription>
+                  <CardTitle>{t('reports.production_data')}</CardTitle>
+                  <CardDescription>{t('reports.view_detailed_production_reports')}</CardDescription>
                 </CardHeader>
                 <CardContent className="text-center py-8">
                   <PieChartIcon className="h-16 w-16 text-muted-foreground mx-auto mb-4" />
-                  <h3 className="text-lg font-semibold mb-2">Crop Production Reports</h3>
+                  <h3 className="text-lg font-semibold mb-2">{t('reports.crop_production_reports')}</h3>
                   <p className="text-muted-foreground max-w-md mx-auto mb-4">
-                    Track yields, growth patterns, and compare performance across different fields and seasons.
+                    {t('reports.track_yields_growth_patterns_and_compare')}
                   </p>
-                  <Button asChild><Link to="/dashboard/analytics">View yield analysis</Link></Button>
+                  <Button asChild><Link to="/dashboard/analytics">{t('reports.view_yield_analysis')}</Link></Button>
                 </CardContent>
               </Card>
             </>
@@ -536,17 +540,17 @@ const Reports = () => {
             <>
               <Card>
                 <CardHeader>
-                  <CardTitle>Equipment Status</CardTitle>
-                  <CardDescription>Current equipment status breakdown</CardDescription>
+                  <CardTitle>{t('reports.equipment_status')}</CardTitle>
+                  <CardDescription>{t('reports.current_equipment_status_breakdown')}</CardDescription>
                 </CardHeader>
                 <CardContent>
                   {isLoadingEquipment ? (
                     <div className="h-80 flex items-center justify-center">
-                      <p>Loading equipment data...</p>
+                      <p>{t('reports.loading_equipment_data')}</p>
                     </div>
                   ) : equipmentData.length === 0 ? (
                     <div className="h-80 flex items-center justify-center">
-                      <p>No equipment data available.</p>
+                      <p>{t('reports.no_equipment_data_available')}</p>
                     </div>
                   ) : (
                     <ResponsiveContainer width="100%" height={400}>
@@ -574,16 +578,16 @@ const Reports = () => {
               
               <Card>
                 <CardHeader>
-                  <CardTitle>Maintenance Schedule</CardTitle>
-                  <CardDescription>Upcoming equipment maintenance</CardDescription>
+                  <CardTitle>{t('reports.maintenance_schedule')}</CardTitle>
+                  <CardDescription>{t('reports.upcoming_equipment_maintenance')}</CardDescription>
                 </CardHeader>
                 <CardContent className="text-center py-8">
                   <Clock className="h-16 w-16 text-muted-foreground mx-auto mb-4" />
-                  <h3 className="text-lg font-semibold mb-2">Equipment Maintenance</h3>
+                  <h3 className="text-lg font-semibold mb-2">{t('reports.equipment_maintenance')}</h3>
                   <p className="text-muted-foreground max-w-md mx-auto mb-4">
-                    Keep track of maintenance schedules and history for all your farm equipment.
+                    {t('reports.keep_track_of_maintenance_schedules_and')}
                   </p>
-                  <Button asChild><Link to="/dashboard/equipment">View Maintenance Schedule</Link></Button>
+                  <Button asChild><Link to="/dashboard/equipment">{t('reports.view_maintenance_schedule')}</Link></Button>
                 </CardContent>
               </Card>
             </>
@@ -591,46 +595,46 @@ const Reports = () => {
           
           <Card>
             <CardHeader>
-              <CardTitle>Available Reports</CardTitle>
+              <CardTitle>{t('reports.available_reports')}</CardTitle>
             </CardHeader>
             <CardContent>
               <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                <Button variant="outline" className="justify-start h-auto py-4 px-4" onClick={() => setReportType('financial')}>
-                  <FileText className="h-5 w-5 mr-2" />
-                  <div className="text-left">
-                    <p className="font-semibold">Financial Summary</p>
-                    <p className="text-sm text-muted-foreground">Income and expense details</p>
+                <Button variant="outline" className="h-auto justify-start whitespace-normal px-4 py-4" onClick={() => setReportType('financial')}>
+                  <FileText className="h-5 w-5 me-2" />
+                  <div className="text-start">
+                    <p className="font-semibold">{t('reports.financial_summary')}</p>
+                    <p className="text-sm text-muted-foreground">{t('reports.income_and_expense_details')}</p>
                   </div>
                 </Button>
-                <Button variant="outline" className="justify-start h-auto py-4 px-4" asChild>
+                <Button variant="outline" className="h-auto justify-start whitespace-normal px-4 py-4" asChild>
                   <Link to="/dashboard/analytics">
-                  <FileText className="h-5 w-5 mr-2" />
-                  <div className="text-left">
-                    <p className="font-semibold">Crop Production</p>
-                    <p className="text-sm text-muted-foreground">Yield and harvest statistics</p>
+                  <FileText className="h-5 w-5 me-2" />
+                  <div className="text-start">
+                    <p className="font-semibold">{t('reports.crop_production')}</p>
+                    <p className="text-sm text-muted-foreground">{t('reports.yield_and_harvest_statistics')}</p>
                   </div>
                   </Link>
                 </Button>
-                <Button variant="outline" className="justify-start h-auto py-4 px-4" onClick={() => setReportType('equipment')}>
-                  <FileText className="h-5 w-5 mr-2" />
-                  <div className="text-left">
-                    <p className="font-semibold">Equipment Usage</p>
-                    <p className="text-sm text-muted-foreground">Maintenance and utilization</p>
+                <Button variant="outline" className="h-auto justify-start whitespace-normal px-4 py-4" onClick={() => setReportType('equipment')}>
+                  <FileText className="h-5 w-5 me-2" />
+                  <div className="text-start">
+                    <p className="font-semibold">{t('reports.equipment_usage')}</p>
+                    <p className="text-sm text-muted-foreground">{t('reports.maintenance_and_utilization')}</p>
                   </div>
                 </Button>
-                <Button variant="outline" className="justify-start h-auto py-4 px-4" onClick={() => setReportType('production')}>
-                  <FileText className="h-5 w-5 mr-2" />
-                  <div className="text-left">
-                    <p className="font-semibold">Field Analysis</p>
-                    <p className="text-sm text-muted-foreground">Soil and productivity data</p>
+                <Button variant="outline" className="h-auto justify-start whitespace-normal px-4 py-4" onClick={() => setReportType('production')}>
+                  <FileText className="h-5 w-5 me-2" />
+                  <div className="text-start">
+                    <p className="font-semibold">{t('reports.field_analysis')}</p>
+                    <p className="text-sm text-muted-foreground">{t('reports.soil_and_productivity_data')}</p>
                   </div>
                 </Button>
-                <Button variant="outline" className="justify-start h-auto py-4 px-4" asChild>
+                <Button variant="outline" className="h-auto justify-start whitespace-normal px-4 py-4" asChild>
                   <Link to="/dashboard/inventory">
-                  <FileText className="h-5 w-5 mr-2" />
-                  <div className="text-left">
-                    <p className="font-semibold">Inventory Status</p>
-                    <p className="text-sm text-muted-foreground">Stock levels and usage</p>
+                  <FileText className="h-5 w-5 me-2" />
+                  <div className="text-start">
+                    <p className="font-semibold">{t('reports.inventory_status')}</p>
+                    <p className="text-sm text-muted-foreground">{t('reports.stock_levels_and_usage')}</p>
                   </div>
                   </Link>
                 </Button>

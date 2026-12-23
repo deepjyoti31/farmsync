@@ -1,9 +1,8 @@
-
-import React, { useState } from 'react';
-import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { supabase } from '@/integrations/supabase/client';
-import { useAuth } from '@/contexts/AuthContext';
-import { Bell, Info, AlertTriangle, AlertCircle, Loader2, Check } from 'lucide-react';
+import React from 'react';
+import { useNavigate } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
+import { Bell, Check, Loader2 } from 'lucide-react';
+import AlertIcon from '@/components/common/AlertIcon';
 import { Button } from '@/components/ui/button';
 import {
   DropdownMenu,
@@ -14,174 +13,71 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
-import { toast } from '@/hooks/use-toast';
-import { useNavigate } from 'react-router-dom';
+import { useNotifications } from '@/hooks/useNotifications';
+import { describeAlert } from '@/lib/alerts';
+import { cn } from '@/lib/utils';
 
+/** The bell in the top bar with the latest few notifications. */
 const NotificationsDropdown = () => {
-  const { user } = useAuth();
+  const { t, i18n } = useTranslation();
   const navigate = useNavigate();
-  const queryClient = useQueryClient();
-  
-  const { data: notifications = [], isLoading } = useQuery({
-    // Not the same key as the Notifications page, which loads every notification.
-    queryKey: ['notifications', 'latest', user?.id],
-    queryFn: async () => {
-      if (!user) return [];
-
-      const { data, error } = await supabase
-        .from('notifications')
-        .select('*')
-        .eq('user_id', user.id)
-        .order('created_at', { ascending: false })
-        .limit(5);
-      if (error) throw error;
-      return data;
-    },
-    enabled: !!user,
-  });
-
-  // Counted on the server: the list above holds only the latest five.
-  const { data: unreadCount = 0 } = useQuery({
-    queryKey: ['notifications', 'unread-count', user?.id],
-    enabled: !!user,
-    queryFn: async () => {
-      const { count, error } = await supabase
-        .from('notifications')
-        .select('id', { count: 'exact', head: true })
-        .eq('user_id', user!.id)
-        .eq('read', false);
-      if (error) throw error;
-      return count ?? 0;
-    },
-  });
-
-  const getIcon = (type: string) => {
-    switch (type) {
-      case 'info':
-        return <Info className="h-4 w-4 text-farm-sky" />;
-      case 'warning':
-        return <AlertTriangle className="h-4 w-4 text-farm-yellow" />;
-      case 'alert':
-        return <AlertCircle className="h-4 w-4 text-destructive" />;
-      default:
-        return <Bell className="h-4 w-4" />;
-    }
-  };
-
-  const handleMarkAsRead = async (id: string) => {
-    if (!user) return;
-    
-    try {
-      const { error } = await supabase
-        .from('notifications')
-        .update({ read: true })
-        .eq('id', id);
-      
-      if (error) throw error;
-      
-      queryClient.invalidateQueries({ queryKey: ['notifications'] });
-    } catch (error) {
-      console.error('Error marking notification as read:', error);
-    }
-  };
-
-  const handleMarkAllAsRead = async () => {
-    if (!user) return;
-    
-    try {
-      const { error } = await supabase
-        .from('notifications')
-        .update({ read: true })
-        .eq('user_id', user.id)
-        .eq('read', false);
-      
-      if (error) throw error;
-      
-      queryClient.invalidateQueries({ queryKey: ['notifications'] });
-      toast({
-        title: "Success",
-        description: "All notifications marked as read",
-      });
-    } catch (error) {
-      console.error('Error marking all notifications as read:', error);
-    }
-  };
-
-  const handleViewAll = () => {
-    navigate('/dashboard/notifications');
-  };
+  const { notifications, unread, isLoading, markRead, markAllRead } = useNotifications(5);
 
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
-        <Button variant="outline" size="icon" className="relative" aria-label={unreadCount > 0 ? `Notifications, ${unreadCount} unread` : 'Notifications'}>
+        <Button variant="outline" size="icon" className="relative" aria-label={unread > 0 ? t('alerts.unread_label', { count: unread }) : t('alerts.title')}>
           <Bell className="h-5 w-5" strokeWidth={1.8} />
-          {unreadCount > 0 && (
-            <span aria-hidden="true" className="absolute -right-1.5 -top-1.5 flex h-5 min-w-5 items-center justify-center rounded-full bg-harvest px-1 font-mono text-[11px] font-medium text-harvest-foreground ring-2 ring-card">
-              {unreadCount > 9 ? '9+' : unreadCount}
+          {unread > 0 && (
+            <span aria-hidden="true" className="absolute -end-1.5 -top-1.5 flex h-5 min-w-5 items-center justify-center rounded-full bg-harvest px-1 font-mono text-[11px] font-medium text-harvest-foreground ring-2 ring-card">
+              {unread > 9 ? '9+' : unread}
             </span>
           )}
         </Button>
       </DropdownMenuTrigger>
-      <DropdownMenuContent align="end" className="w-80">
-        <DropdownMenuLabel className="flex justify-between items-center">
-          <span>Notifications</span>
-          {unreadCount > 0 && (
-            <Button 
-              variant="ghost" 
-              size="sm" 
-              className="h-8 px-2 text-xs"
-              onClick={handleMarkAllAsRead}
-            >
-              <Check className="mr-1 h-3 w-3" />
-              Mark all as read
+      <DropdownMenuContent align="end" className="w-[min(22rem,calc(100vw-2rem))]">
+        <DropdownMenuLabel className="flex items-center justify-between">
+          <span>{t('alerts.title')}</span>
+          {unread > 0 && (
+            <Button variant="ghost" size="sm" className="h-8 px-2 text-xs" onClick={markAllRead}>
+              <Check className="me-1 h-3 w-3" />
+              {t('alerts.mark_all_read')}
             </Button>
           )}
         </DropdownMenuLabel>
         <DropdownMenuSeparator />
         <DropdownMenuGroup className="max-h-[60vh] overflow-y-auto">
           {isLoading ? (
-            <div className="py-4 flex justify-center">
+            <div className="flex justify-center py-4">
               <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" />
             </div>
           ) : notifications.length === 0 ? (
-            <div className="py-8 text-center">
-              <p className="text-muted-foreground">No notifications</p>
-            </div>
+            <p className="py-8 text-center text-muted-foreground">{t('alerts.none')}</p>
           ) : (
-            notifications.map((notification) => (
-              <DropdownMenuItem 
-                key={notification.id} 
-                className="p-3 cursor-default flex items-start gap-3"
-                onSelect={() => handleMarkAsRead(notification.id)}
-              >
-                <div className="mt-0.5 flex-shrink-0">
-                  {getIcon(notification.type)}
-                </div>
-                <div className="grid gap-1 flex-1">
-                  <div className="flex justify-between items-start">
-                    <h4 className="font-medium text-sm">
-                      {notification.title}
-                      {!notification.read && (
-                        <span className="ml-2 inline-block h-2 w-2 rounded-full bg-primary"></span>
-                      )}
-                    </h4>
-                    <span className="text-xs text-muted-foreground whitespace-nowrap">
-                      {new Date(notification.created_at).toLocaleDateString()}
-                    </span>
-                  </div>
-                  <p className="text-xs text-muted-foreground">{notification.message}</p>
-                </div>
-              </DropdownMenuItem>
-            ))
+            notifications.map((row) => {
+              const { title, body, href, group } = describeAlert(row, t, i18n.language);
+              return (
+                <DropdownMenuItem
+                  key={row.id}
+                  className="flex cursor-pointer items-start gap-3 p-3"
+                  onSelect={() => {
+                    if (!row.read) void markRead(row.id);
+                    if (href) navigate(href);
+                  }}
+                >
+                  <AlertIcon group={group} type={row.type} />
+                  <span className="flex min-w-0 flex-1 flex-col gap-0.5">
+                    <span className={cn('text-sm', row.read ? 'text-muted-foreground' : 'font-semibold')}>{title}</span>
+                    {body && <span className="text-xs text-muted-foreground">{body}</span>}
+                  </span>
+                </DropdownMenuItem>
+              );
+            })
           )}
         </DropdownMenuGroup>
         <DropdownMenuSeparator />
-        <DropdownMenuItem 
-          className="p-2 flex justify-center"
-          onSelect={handleViewAll}
-        >
-          <span className="text-sm">View all notifications</span>
+        <DropdownMenuItem className="flex cursor-pointer justify-center p-2 text-sm" onSelect={() => navigate('/dashboard/notifications')}>
+          {t('alerts.view_all')}
         </DropdownMenuItem>
       </DropdownMenuContent>
     </DropdownMenu>

@@ -1,3 +1,4 @@
+import { t } from 'i18next';
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 
@@ -43,7 +44,7 @@ export function useFarmMembers(farmId: string | null) {
         .map((id) => {
           const p = byId.get(id);
           const name = [p?.first_name, p?.last_name].filter(Boolean).join(' ').trim();
-          return { id, name: name || 'Unnamed member' };
+          return { id, name: name || t('team.unnamed') };
         })
         .sort((a, b) => a.name.localeCompare(b.name));
     },

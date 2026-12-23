@@ -20,7 +20,7 @@ const languages = [
 ];
 
 const LanguageSwitcher = () => {
-    const { i18n } = useTranslation();
+    const { t, i18n } = useTranslation();
 
     const changeLanguage = (langCode: string) => {
         i18n.changeLanguage(langCode);
@@ -33,7 +33,7 @@ const LanguageSwitcher = () => {
     return (
         <DropdownMenu>
             <DropdownMenuTrigger asChild>
-                <Button variant="outline" className="h-11 gap-1.5 px-3" aria-label={`Language: ${currentLang.name}`}>
+                <Button variant="outline" className="h-11 gap-1.5 px-3" aria-label={t('shell.language', { name: currentLang.name })}>
                     <Globe className="h-4 w-4" aria-hidden="true" />
                     <span className="font-mono text-[13px] font-medium uppercase">{currentLang.code}</span>
                 </Button>
@@ -45,8 +45,8 @@ const LanguageSwitcher = () => {
                         onClick={() => changeLanguage(lang.code)}
                         className={`cursor-pointer ${currentLang.code === lang.code ? 'bg-accent' : ''}`}
                     >
-                        <span className="mr-2">{lang.name}</span>
-                        {currentLang.code === lang.code && <span className="ml-auto text-xs">✓</span>}
+                        <span className="me-2">{lang.name}</span>
+                        {currentLang.code === lang.code && <span className="ms-auto text-xs">✓</span>}
                     </DropdownMenuItem>
                 ))}
             </DropdownMenuContent>

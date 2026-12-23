@@ -1,3 +1,5 @@
+import { named } from '@/lib/names';
+import { t } from 'i18next';
 import React from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { format } from 'date-fns';
@@ -41,13 +43,13 @@ const LoanList = () => {
     return (
         <div className="space-y-6">
             <PageHeader
-              title="Loans"
-              description="Manage your working capital"
+              title={t('finance.loans')}
+              description={t('finance.manage_your_working_capital')}
               actions={
                 <>
-                  <Button disabled title="Loan applications are coming soon">
-                      <Plus className="h-4 w-4 mr-2" />
-                      Apply for Loan
+                  <Button disabled title={t('finance.loan_applications_are_coming_soon')}>
+                      <Plus className="h-4 w-4 me-2" />
+                      {t('finance.apply_for_loan')}
                   </Button>
                 </>
               }
@@ -59,15 +61,15 @@ const LoanList = () => {
                 <Card>
                     <CardContent className="flex flex-col items-center justify-center py-12">
                         <Wallet className="h-12 w-12 text-muted-foreground mb-4" />
-                        <p className="text-lg font-medium">No loans recorded</p>
-                        <p className="text-muted-foreground">Loans linked to your farms will appear here.</p>
+                        <p className="text-lg font-medium">{t('finance.no_loans_recorded')}</p>
+                        <p className="text-muted-foreground">{t('finance.loans_linked_to_your_farms_will')}</p>
                     </CardContent>
                 </Card>
             ) : (
                 <>
                     <Card>
                         <CardHeader className="pb-2">
-                            <CardDescription>Outstanding principal (active and approved)</CardDescription>
+                            <CardDescription>{t('finance.outstanding_principal_active_and_approved')}</CardDescription>
                             <CardTitle className="text-3xl">{formatMoney(outstanding)}</CardTitle>
                         </CardHeader>
                     </Card>
@@ -78,29 +80,29 @@ const LoanList = () => {
                                     <div>
                                         <CardTitle className="text-lg">{loan.provider}</CardTitle>
                                         <CardDescription>
-                                            {loan.farm?.name ?? 'Farm'} · {loan.created_at ? format(new Date(loan.created_at), 'dd MMM yyyy') : ''}
+                                            {loan.farm?.name ?? t('finance.farm')} · {loan.created_at ? format(new Date(loan.created_at), 'dd MMM yyyy') : ''}
                                         </CardDescription>
                                     </div>
                                     <Badge variant={STATUS_VARIANT[(loan.status ?? 'pending') as LoanStatus]} className="capitalize">
-                                        {loan.status}
+                                        {named(loan.status)}
                                     </Badge>
                                 </CardHeader>
                                 <CardContent>
                                     <dl className="grid grid-cols-2 gap-3 text-sm">
                                         <div>
-                                            <dt className="text-muted-foreground">Amount</dt>
+                                            <dt className="text-muted-foreground">{t('finance.amount')}</dt>
                                             <dd className="font-semibold">{formatMoney(Number(loan.amount))}</dd>
                                         </div>
                                         <div>
-                                            <dt className="text-muted-foreground">Interest</dt>
-                                            <dd className="font-semibold">{Number(loan.interest_rate)}% p.a.</dd>
+                                            <dt className="text-muted-foreground">{t('finance.interest')}</dt>
+                                            <dd className="font-semibold">{t('finance.yearly_rate', { rate: Number(loan.interest_rate) })}</dd>
                                         </div>
                                         <div>
-                                            <dt className="text-muted-foreground">Term</dt>
-                                            <dd className="font-semibold">{loan.term_months} months</dd>
+                                            <dt className="text-muted-foreground">{t('finance.term')}</dt>
+                                            <dd className="font-semibold">{t('finance.months', { n: loan.term_months })}</dd>
                                         </div>
                                         <div>
-                                            <dt className="text-muted-foreground">Monthly payment</dt>
+                                            <dt className="text-muted-foreground">{t('finance.monthly_payment')}</dt>
                                             <dd className="font-semibold">
                                                 {formatMoney(calculateMonthlyPayment(Number(loan.amount), Number(loan.interest_rate), loan.term_months))}
                                             </dd>

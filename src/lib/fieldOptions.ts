@@ -1,3 +1,4 @@
+import { named } from './names';
 import { AREA_UNITS } from './yieldAnalytics';
 
 export { AREA_UNITS };
@@ -17,8 +18,8 @@ export interface Option {
  */
 export function withCurrent(options: readonly Option[], current: string | null | undefined): Option[] {
   const list = [...options];
-  if (current && !list.some((o) => o.value === current)) list.push({ value: current, label: current.replace(/_/g, ' ') });
+  if (current && !list.some((o) => o.value === current)) list.push({ value: current, label: named(current) });
   return list;
 }
 
-export const SOIL_TYPE_OPTIONS: readonly Option[] = SOIL_TYPES.map((s) => ({ value: s, label: s }));
+export const SOIL_TYPE_OPTIONS: readonly Option[] = SOIL_TYPES.map((value) => ({ value, get label() { return named(value); } }));

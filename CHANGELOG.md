@@ -7,6 +7,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ### Added
 
+- **Every screen in six languages**: English, Hindi, Spanish, French, Chinese and Arabic, including dates, units, categories, crop and animal names and weather. Before, most pages were in English whatever the language. The translations are machine-made and need a review by native speakers.
+- **Saving without a signal**: tasks, money, plantings and harvests, stock, animal health and production, and input and water logs are kept on the device and sent in order when the connection returns. The top bar shows how many are waiting, and lists any the server refused.
+- **Profit by crop** on Analytics: income, costs, cost per hectare and break-even price for each planting, crop or field. Link an entry to a planting when recording it or in the list on Finances. Migration `20261223130000_money_per_planting.sql`.
+- **Alerts** for low, finished and expiring stock, vaccinations and treatments, machine services, late tasks, and frost, extreme heat and heavy rain in the forecast. They go away by themselves once dealt with, and Settings chooses which ones to get. This replaces email and SMS switches that did nothing. Migration `20261223120000_farm_alerts.sql`; redeploy `get-weather` for rain amounts.
 - **Tasks page** (`/dashboard/tasks`): create, edit, assign and delete tasks; repeating tasks (daily, weekly, monthly, yearly) schedule their next occurrence when completed; overdue and due-today highlighting. Dashboard task checkboxes now complete tasks.
 - **Livestock health records**: vaccinations, deworming, treatments and check-ups per animal, with a next-due date and a "due in the next two weeks" reminder panel.
 - **Livestock production**: log milk, eggs, wool, weight or honey for one animal or the whole herd or flock, with 7 and 30 day totals and a daily chart.
@@ -19,11 +23,19 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 - Migration `20261102120000_tasks_livestock_records_avatars.sql`.
 - Migration `20261104000000_access_fixes_invites_and_crop_catalog.sql`: crop catalogue, invitation acceptance and access fixes.
 
+### Removed
+
+- The "farm credit score" and "max loan eligibility". Both were invented: 20 harvests and ₹35,000 of income gave the highest score and a loan of ₹1,00,000. Financial Services now shows the figures a lender asks for and which records are still missing.
+
 ### Fixed
 
+- A wrong password, an unconfirmed email, too many attempts and similar problems were always explained in English, in Supabase's words. They now appear in the language of the app.
+- In Arabic, everything inside tabs, and menus and lists, was still laid out from left to right, spacing and icons were on the wrong side in many places, and chart labels covered the chart.
+- On phones, the two chart cards on Analytics were squeezed into part of the screen.
+- Reports drew every field's area as acres, also when it was measured in hectares or bigha.
 - Opening the app without a signal showed "Could not load your farms" after an 11 second wait, although the records were saved on the device. Saved records now appear at once, stay for 14 days instead of 24 hours, and are no longer dropped or replaced by zeros when a refresh fails.
 - Opening the app without a signal more than an hour after last using it led to the login page. It now opens with the saved session and renews it when the signal returns. Signing out also works without a signal.
-- Income, expenses, profit, yields and the indicative credit score left out everything past the first 1,000 records, without saying so.
+- Income, expenses, profit and yields left out everything past the first 1,000 records, without saying so.
 - So did Tasks, where finished tasks could crowd out open ones, and the input and water logs: their CSV exports and audit report were incomplete, and a banned product beyond the first 1,000 inputs passed the compliance check. An export is now refused until all records have loaded. Long lists show 50 rows at a time.
 - Vaccination and treatment reminders looked only at the latest 200 health records, so on larger herds the ones given longest ago, which are due first, could go missing from Livestock and Today. Milk and egg totals stopped at 1,000 entries.
 - **Security:** a team admin could make themselves owner of the workspace and then delete it, with all its members, bulk orders and batches. A buyer could mark their own marketplace inquiry "accepted", and either side could rewrite the other's words. Migration `20261113000000_ownership_inquiry_and_coop_order_rules.sql` fixes both, with new RLS tests.

@@ -1,3 +1,5 @@
+import { errorMessage } from '@/lib/errorMessage';
+import { t } from 'i18next';
 
 import React, { useState, useEffect } from 'react';
 import { Button } from '@/components/ui/button';
@@ -31,7 +33,7 @@ import * as GeoJSON from 'geojson';
 import { calculateArea, formatArea, calculateCenter, formatCoordinates } from '@/utils/mapUtils';
 
 const farmFormSchema = z.object({
-  name: z.string().min(2, { message: 'Farm name must be at least 2 characters' }),
+  name: z.string().min(2, { error: () => t('farms.farm_name_must_be_at_least') }),
   village: z.string().optional(),
   district: z.string().optional(),
   state: z.string().optional(),
@@ -53,7 +55,7 @@ const AddFarmForm: React.FC<AddFarmFormProps> = ({ onClose, onSuccess }) => {
   const [centerCoordinates, setCenterCoordinates] = useState<[number, number]>([0, 0]);
   const { user, currentOrganization } = useAuth();
 
-  const form = useForm<FarmFormData>({
+  const form = useForm<z.input<typeof farmFormSchema>, unknown, FarmFormData>({
     resolver: zodResolver(farmFormSchema),
     defaultValues: {
       name: '',
@@ -101,8 +103,8 @@ const AddFarmForm: React.FC<AddFarmFormProps> = ({ onClose, onSuccess }) => {
     } else if (activeTab === "boundaries") {
       if (!boundaries) {
         toast({
-          title: 'Boundary Required',
-          description: 'Please mark the farm boundaries on the map before proceeding.',
+          title: t('farms.boundary_required'),
+          description: t('farms.please_mark_the_farm_boundaries_on'),
           variant: 'destructive',
         });
         return;
@@ -122,8 +124,8 @@ const AddFarmForm: React.FC<AddFarmFormProps> = ({ onClose, onSuccess }) => {
   const onSubmit = async (data: FarmFormData) => {
     if (!user) {
       toast({
-        title: 'Error',
-        description: 'You must be logged in to add a farm.',
+        title: t('farms.error'),
+        description: t('farms.you_must_be_logged_in_to'),
         variant: 'destructive',
       });
       return;
@@ -131,8 +133,8 @@ const AddFarmForm: React.FC<AddFarmFormProps> = ({ onClose, onSuccess }) => {
 
     if (!boundaries) {
       toast({
-        title: 'Boundary Required',
-        description: 'Please mark the farm boundaries on the map before adding the farm.',
+        title: t('farms.boundary_required'),
+        description: t('farms.please_mark_the_farm_boundaries_on_2'),
         variant: 'destructive',
       });
       setActiveTab("boundaries");
@@ -165,15 +167,15 @@ const AddFarmForm: React.FC<AddFarmFormProps> = ({ onClose, onSuccess }) => {
       if (error) throw error;
 
       toast({
-        title: 'Farm added',
-        description: `The farm "${data.name}" has been added successfully.`,
+        title: t('farms.farm_added'),
+        description: t('farms.the_farm_has_been_added_successfully', { name: data.name }),
       });
 
       onSuccess();
     } catch (error: any) {
       toast({
-        title: 'Error',
-        description: error.message || 'Failed to add the farm.',
+        title: t('farms.error'),
+        description: errorMessage(error, t('farms.failed_to_add_the_farm')),
         variant: 'destructive',
       });
     } finally {
@@ -184,30 +186,30 @@ const AddFarmForm: React.FC<AddFarmFormProps> = ({ onClose, onSuccess }) => {
   return (
     <div className="bg-background p-4 w-full overflow-y-auto">
       <div className="flex justify-between items-center mb-4">
-        <h2 className="text-xl font-semibold">Add New Farm</h2>
+        <h2 className="text-xl font-semibold">{t('farms.add_new_farm')}</h2>
       </div>
 
       <Tabs value={activeTab} className="w-full">
-        <TabsList className="grid w-full grid-cols-3 mb-6">
+        <TabsList className="mb-6 grid h-auto w-full grid-cols-3 [&>button]:h-full [&>button]:whitespace-normal [&>button]:px-2 [&>button]:text-[13px] [&>button]:leading-tight sm:[&>button]:text-sm">
           <TabsTrigger
             value="details"
             onClick={() => setActiveTab("details")}
             disabled={isSubmitting}
           >
-            1. Farm Details
+            {t('farms.1_farm_details')}
           </TabsTrigger>
           <TabsTrigger
             value="boundaries"
             onClick={() => activeTab === "review" ? setActiveTab("boundaries") : null}
             disabled={isSubmitting || activeTab === "details"}
           >
-            2. Mark Boundaries
+            {t('farms.2_mark_boundaries')}
           </TabsTrigger>
           <TabsTrigger
             value="review"
             disabled={isSubmitting || activeTab === "details" || activeTab === "boundaries"}
           >
-            3. Review & Submit
+            {t('farms.3_review_submit')}
           </TabsTrigger>
         </TabsList>
 
@@ -219,9 +221,9 @@ const AddFarmForm: React.FC<AddFarmFormProps> = ({ onClose, onSuccess }) => {
                 name="name"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Farm Name</FormLabel>
+                    <FormLabel>{t('farms.farm_name')}</FormLabel>
                     <FormControl>
-                      <Input placeholder="Farm name" {...field} disabled={isSubmitting} />
+                      <Input placeholder={t('farms.farm_name_2')} {...field} disabled={isSubmitting} />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
@@ -233,9 +235,9 @@ const AddFarmForm: React.FC<AddFarmFormProps> = ({ onClose, onSuccess }) => {
                 name="village"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Village</FormLabel>
+                    <FormLabel>{t('farms.village')}</FormLabel>
                     <FormControl>
-                      <Input placeholder="Village" {...field} disabled={isSubmitting} />
+                      <Input placeholder={t('farms.village')} {...field} disabled={isSubmitting} />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
@@ -248,9 +250,9 @@ const AddFarmForm: React.FC<AddFarmFormProps> = ({ onClose, onSuccess }) => {
                   name="district"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>District</FormLabel>
+                      <FormLabel>{t('farms.district')}</FormLabel>
                       <FormControl>
-                        <Input placeholder="District" {...field} disabled={isSubmitting} />
+                        <Input placeholder={t('farms.district')} {...field} disabled={isSubmitting} />
                       </FormControl>
                       <FormMessage />
                     </FormItem>
@@ -262,9 +264,9 @@ const AddFarmForm: React.FC<AddFarmFormProps> = ({ onClose, onSuccess }) => {
                   name="state"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>State</FormLabel>
+                      <FormLabel>{t('farms.state')}</FormLabel>
                       <FormControl>
-                        <Input placeholder="State" {...field} disabled={isSubmitting} />
+                        <Input placeholder={t('farms.state')} {...field} disabled={isSubmitting} />
                       </FormControl>
                       <FormMessage />
                     </FormItem>
@@ -278,7 +280,7 @@ const AddFarmForm: React.FC<AddFarmFormProps> = ({ onClose, onSuccess }) => {
                   name="areaUnit"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>Area Unit</FormLabel>
+                      <FormLabel>{t('farms.area_unit')}</FormLabel>
                       <Select
                         defaultValue={field.value}
                         onValueChange={field.onChange}
@@ -286,18 +288,18 @@ const AddFarmForm: React.FC<AddFarmFormProps> = ({ onClose, onSuccess }) => {
                       >
                         <FormControl>
                           <SelectTrigger>
-                            <SelectValue placeholder="Select unit" />
+                            <SelectValue placeholder={t('farms.select_unit')} />
                           </SelectTrigger>
                         </FormControl>
                         <SelectContent>
-                          <SelectItem value="acres">Acres</SelectItem>
-                          <SelectItem value="hectares">Hectares</SelectItem>
-                          <SelectItem value="bigha">Bigha</SelectItem>
+                          <SelectItem value="acres">{t('farms.acres')}</SelectItem>
+                          <SelectItem value="hectares">{t('farms.hectares')}</SelectItem>
+                          <SelectItem value="bigha">{t('farms.bigha')}</SelectItem>
                         </SelectContent>
                       </Select>
                       <FormMessage />
                       <p className="text-xs text-muted-foreground mt-1">
-                        The farm area will be calculated automatically from the boundaries you mark on the map.
+                        {t('farms.the_farm_area_will_be_calculated')}
                       </p>
                     </FormItem>
                   )}
@@ -311,15 +313,15 @@ const AddFarmForm: React.FC<AddFarmFormProps> = ({ onClose, onSuccess }) => {
                   onClick={onClose}
                   disabled={isSubmitting}
                 >
-                  Cancel
+                  {t('farms.cancel')}
                 </Button>
                 <Button
                   type="button"
                   onClick={goToNextStep}
                   disabled={isSubmitting}
                 >
-                  Next Step
-                  <ChevronRight className="ml-2 h-4 w-4" />
+                  {t('farms.next_step')}
+                  <ChevronRight className="rtl:rotate-180 ms-2 h-4 w-4" />
                 </Button>
               </div>
             </div>
@@ -328,10 +330,9 @@ const AddFarmForm: React.FC<AddFarmFormProps> = ({ onClose, onSuccess }) => {
 
         <TabsContent value="boundaries" className="space-y-3">
           <div>
-            <h3 className="text-lg font-medium mb-1">Mark Farm Boundaries</h3>
+            <h3 className="text-lg font-medium mb-1">{t('farms.mark_farm_boundaries')}</h3>
             <p className="text-muted-foreground text-sm mb-2">
-              Use the polygon tool <span className="inline-block bg-info-tint text-info px-1 rounded">◻</span> in the top left corner of the map to draw your farm boundaries.
-              Click on the map to add points and complete the polygon by clicking on the first point.
+              {t('farms.use_the_polygon_tool')} <span className="inline-block bg-info-tint text-info px-1 rounded">◻</span> {t('farms.in_the_top_left_corner_of')}
             </p>
 
             <BoundaryMap
@@ -348,8 +349,8 @@ const AddFarmForm: React.FC<AddFarmFormProps> = ({ onClose, onSuccess }) => {
               disabled={isSubmitting}
               size="sm"
             >
-              <ChevronLeft className="mr-1 h-4 w-4" />
-              Previous
+              <ChevronLeft className="rtl:rotate-180 me-1 h-4 w-4" />
+              {t('farms.previous')}
             </Button>
             <Button
               type="button"
@@ -357,65 +358,65 @@ const AddFarmForm: React.FC<AddFarmFormProps> = ({ onClose, onSuccess }) => {
               disabled={isSubmitting || !boundaries}
               size="sm"
             >
-              Next
-              <ChevronRight className="ml-1 h-4 w-4" />
+              {t('farms.next')}
+              <ChevronRight className="rtl:rotate-180 ms-1 h-4 w-4" />
             </Button>
           </div>
         </TabsContent>
 
         <TabsContent value="review" className="space-y-3">
           <div>
-            <h3 className="text-lg font-medium mb-1">Review Farm Details</h3>
+            <h3 className="text-lg font-medium mb-1">{t('farms.review_farm_details')}</h3>
             <p className="text-muted-foreground text-sm mb-2">
-              Please review the farm details and boundaries before submitting.
+              {t('farms.please_review_the_farm_details_and')}
             </p>
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
               <div className="space-y-3">
                 <div className="border rounded-lg p-3">
-                  <h4 className="font-medium mb-2">Farm Information</h4>
+                  <h4 className="font-medium mb-2">{t('farms.farm_information')}</h4>
                   <dl className="grid grid-cols-2 gap-1 text-sm">
-                    <dt className="text-muted-foreground font-medium">Name:</dt>
+                    <dt className="text-muted-foreground font-medium">{t('farms.name')}</dt>
                     <dd className="font-semibold">{form.getValues().name}</dd>
 
-                    <dt className="text-muted-foreground font-medium">Village:</dt>
-                    <dd>{form.getValues().village || 'Not specified'}</dd>
+                    <dt className="text-muted-foreground font-medium">{t('farms.village_2')}</dt>
+                    <dd>{form.getValues().village || t('farms.not_specified')}</dd>
 
-                    <dt className="text-muted-foreground font-medium">District:</dt>
-                    <dd>{form.getValues().district || 'Not specified'}</dd>
+                    <dt className="text-muted-foreground font-medium">{t('farms.district_2')}</dt>
+                    <dd>{form.getValues().district || t('farms.not_specified')}</dd>
 
-                    <dt className="text-muted-foreground font-medium">State:</dt>
-                    <dd>{form.getValues().state || 'Not specified'}</dd>
+                    <dt className="text-muted-foreground font-medium">{t('farms.state_2')}</dt>
+                    <dd>{form.getValues().state || t('farms.not_specified')}</dd>
                   </dl>
                 </div>
 
                 <div className="border rounded-lg p-3">
-                  <h4 className="font-medium mb-2">Boundary Information</h4>
+                  <h4 className="font-medium mb-2">{t('farms.boundary_information')}</h4>
                   <dl className="grid grid-cols-2 gap-1 text-sm mb-3">
-                    <dt className="text-muted-foreground font-medium">Calculated Area:</dt>
+                    <dt className="text-muted-foreground font-medium">{t('farms.calculated_area')}</dt>
                     <dd className="font-semibold">
                       {formatArea(calculatedArea)} {form.getValues().areaUnit}
                     </dd>
 
-                    <dt className="text-muted-foreground font-medium">GPS Coordinates:</dt>
+                    <dt className="text-muted-foreground font-medium">{t('farms.gps_coordinates')}</dt>
                     <dd>
                       {formatCoordinates(centerCoordinates[0], centerCoordinates[1])}
                     </dd>
                   </dl>
 
                   <p className="text-muted-foreground text-sm mb-2">
-                    These boundaries will be used for:
+                    {t('farms.these_boundaries_will_be_used_for')}
                   </p>
-                  <ul className="list-disc pl-5 space-y-1 text-sm">
-                    <li>Weather forecasts for your location</li>
-                    <li>Precision farming features</li>
-                    <li>Field planning and management</li>
+                  <ul className="list-disc ps-5 space-y-1 text-sm">
+                    <li>{t('farms.weather_forecasts_for_your_location')}</li>
+                    <li>{t('farms.precision_farming_features')}</li>
+                    <li>{t('farms.field_planning_and_management')}</li>
                   </ul>
                 </div>
               </div>
 
               <div>
-                <h4 className="font-medium text-sm mb-1">Farm Boundaries</h4>
+                <h4 className="font-medium text-sm mb-1">{t('farms.farm_boundaries')}</h4>
                 <BoundaryMap
                   existingBoundaries={boundaries}
                   readOnly={true}
@@ -434,17 +435,17 @@ const AddFarmForm: React.FC<AddFarmFormProps> = ({ onClose, onSuccess }) => {
                   disabled={isSubmitting}
                   size="sm"
                 >
-                  <ChevronLeft className="mr-1 h-4 w-4" />
-                  Previous
+                  <ChevronLeft className="rtl:rotate-180 me-1 h-4 w-4" />
+                  {t('farms.previous')}
                 </Button>
                 <Button type="submit" disabled={isSubmitting} size="sm">
                   {isSubmitting ? (
                     <>
-                      <Loader2 className="mr-1 h-4 w-4 animate-spin" />
-                      Saving...
+                      <Loader2 className="me-1 h-4 w-4 animate-spin" />
+                      {t('farms.saving')}
                     </>
                   ) : (
-                    "Add Farm"
+                    t('farms.add_farm')
                   )}
                 </Button>
               </div>

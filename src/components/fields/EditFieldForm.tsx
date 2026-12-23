@@ -1,3 +1,5 @@
+import { errorMessage } from '@/lib/errorMessage';
+import { t } from 'i18next';
 import React, { useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -27,15 +29,15 @@ import { toast } from '@/hooks/use-toast';
 import { useQueryClient } from '@tanstack/react-query';
 
 const fieldFormSchema = z.object({
-  name: z.string().min(2, { message: 'Field name must be at least 2 characters' }),
-  area: z.coerce.number().positive({ message: 'Area must be a positive number' }),
+  name: z.string().min(2, { error: () => t('fields.field_name_must_be_at_least') }),
+  area: z.coerce.number<number>().positive({ error: () => t('fields.area_must_be_a_positive_number') }),
   areaUnit: z.string().default('acres'),
   // Optional when editing: a field saved without soil details must not gain
   // made-up ones ("Clay", pH 7) just because its name or area was changed.
   soilType: z.string().optional(),
   soilPH: z.union([
     z.literal(''),
-    z.coerce.number().min(0, { message: 'Soil pH must be at least 0' }).max(14, { message: 'Soil pH must be at most 14' }),
+    z.coerce.number<number>().min(0, { error: () => t('fields.soil_ph_must_be_at_least') }).max(14, { error: () => t('fields.soil_ph_must_be_at_most') }),
   ]).optional(),
 });
 
@@ -54,7 +56,7 @@ const EditFieldForm: React.FC<EditFieldFormProps> = ({ field, onClose, onSuccess
   const unitOptions = withCurrent(AREA_UNITS, field.areaUnit);
   const soilOptions = withCurrent(SOIL_TYPE_OPTIONS, field.soilType);
 
-  const form = useForm<FieldFormData>({
+  const form = useForm<z.input<typeof fieldFormSchema>, unknown, FieldFormData>({
     resolver: zodResolver(fieldFormSchema),
     defaultValues: {
       name: field.name,
@@ -76,11 +78,11 @@ const EditFieldForm: React.FC<EditFieldFormProps> = ({ field, onClose, onSuccess
           soil_type: data.soilType || null,
           soil_ph: typeof data.soilPH === 'number' ? data.soilPH : null,
           updated_at: new Date().toISOString(),
-        }, 'This field');
+        }, t('fields.this_field'));
 
       toast({
-        title: 'Field updated',
-        description: `The field "${data.name}" has been updated successfully.`,
+        title: t('fields.field_updated'),
+        description: t('fields.the_field_has_been_updated_successfully', { name: data.name }),
       });
 
       // Invalidate queries to refetch the fields list
@@ -90,8 +92,8 @@ const EditFieldForm: React.FC<EditFieldFormProps> = ({ field, onClose, onSuccess
       onClose();
     } catch (error: any) {
       toast({
-        title: 'Error',
-        description: error.message || 'Failed to update the field.',
+        title: t('fields.error'),
+        description: errorMessage(error, t('fields.failed_to_update_the_field')),
         variant: 'destructive',
       });
     } finally {
@@ -108,9 +110,9 @@ const EditFieldForm: React.FC<EditFieldFormProps> = ({ field, onClose, onSuccess
             name="name"
             render={({ field }) => (
               <FormItem>
-                <FormLabel>Field Name</FormLabel>
+                <FormLabel>{t('fields.field_name')}</FormLabel>
                 <FormControl>
-                  <Input placeholder="Field name" {...field} disabled={isSubmitting} />
+                  <Input placeholder={t('fields.field_name_2')} {...field} disabled={isSubmitting} />
                 </FormControl>
                 <FormMessage />
               </FormItem>
@@ -123,13 +125,13 @@ const EditFieldForm: React.FC<EditFieldFormProps> = ({ field, onClose, onSuccess
               name="area"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Area</FormLabel>
+                  <FormLabel>{t('fields.area')}</FormLabel>
                   <FormControl>
                     <Input
                       type="number"
                       step="0.01"
                       min="0.01"
-                      placeholder="Area"
+                      placeholder={t('fields.area')}
                       {...field}
                       disabled={isSubmitting}
                     />
@@ -144,7 +146,7 @@ const EditFieldForm: React.FC<EditFieldFormProps> = ({ field, onClose, onSuccess
               name="areaUnit"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Unit</FormLabel>
+                  <FormLabel>{t('fields.unit')}</FormLabel>
                   <Select
                     disabled={isSubmitting}
                     onValueChange={field.onChange}
@@ -152,7 +154,7 @@ const EditFieldForm: React.FC<EditFieldFormProps> = ({ field, onClose, onSuccess
                   >
                     <FormControl>
                       <SelectTrigger>
-                        <SelectValue placeholder="Select unit" />
+                        <SelectValue placeholder={t('fields.select_unit')} />
                       </SelectTrigger>
                     </FormControl>
                     <SelectContent>
@@ -173,7 +175,7 @@ const EditFieldForm: React.FC<EditFieldFormProps> = ({ field, onClose, onSuccess
               name="soilType"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Soil Type</FormLabel>
+                  <FormLabel>{t('fields.soil_type')}</FormLabel>
                   <Select
                     disabled={isSubmitting}
                     onValueChange={field.onChange}
@@ -181,7 +183,7 @@ const EditFieldForm: React.FC<EditFieldFormProps> = ({ field, onClose, onSuccess
                   >
                     <FormControl>
                       <SelectTrigger>
-                        <SelectValue placeholder="Select soil type" />
+                        <SelectValue placeholder={t('fields.select_soil_type')} />
                       </SelectTrigger>
                     </FormControl>
                     <SelectContent>
@@ -200,7 +202,7 @@ const EditFieldForm: React.FC<EditFieldFormProps> = ({ field, onClose, onSuccess
               name="soilPH"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Soil pH</FormLabel>
+                  <FormLabel>{t('fields.soil_ph')}</FormLabel>
                   <FormControl>
                     <Input
                       type="number"
@@ -224,16 +226,16 @@ const EditFieldForm: React.FC<EditFieldFormProps> = ({ field, onClose, onSuccess
               onClick={onClose}
               disabled={isSubmitting}
             >
-              Cancel
+              {t('fields.cancel')}
             </Button>
             <Button type="submit" disabled={isSubmitting}>
               {isSubmitting ? (
                 <>
-                  <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                  Saving...
+                  <Loader2 className="me-2 h-4 w-4 animate-spin" />
+                  {t('fields.saving')}
                 </>
               ) : (
-                "Update Field"
+                t('fields.update_field')
               )}
             </Button>
           </div>

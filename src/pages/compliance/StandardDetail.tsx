@@ -1,3 +1,5 @@
+import { named } from '@/lib/names';
+import { t } from 'i18next';
 
 import React, { useEffect, useState } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
@@ -66,25 +68,25 @@ const StandardDetail = () => {
             const failed = audit.filter((r) => r.status === 'fail').length;
             const manual = audit.filter((r) => r.status === 'manual').length;
             toast({
-                title: failed > 0 ? `${failed} rule${failed === 1 ? '' : 's'} failed` : "Audit complete",
-                description: `${audit.length - failed - manual} passed, ${failed} failed, ${manual} need manual review.`,
+                title: failed > 0 ? t('compliance.rules_failed', { count: failed }) : t('compliance.audit_complete'),
+                description: t('compliance.passed_failed_need_manual_review', { audit: audit.length - failed - manual, failed, manual }),
                 variant: failed > 0 ? "destructive" : "default",
             });
         } catch (e) {
             console.error(e);
-            toast({ title: "Audit failed", description: "Could not read input logs.", variant: "destructive" });
+            toast({ title: t('compliance.audit_failed'), description: t('compliance.could_not_read_input_logs'), variant: "destructive" });
         } finally {
             setIsAuditing(false);
         }
     };
 
-    if (loading) return <div className="p-8">Loading...</div>;
-    if (!standard) return <div className="p-8">Standard not found</div>;
+    if (loading) return <div className="p-8">{t('compliance.loading')}</div>;
+    if (!standard) return <div className="p-8">{t('compliance.standard_not_found')}</div>;
 
     return (
         <div className="space-y-6">
             <Button variant="ghost" onClick={() => navigate('/dashboard/compliance')} className="mb-4">
-                <ArrowLeft className="h-4 w-4 mr-2" /> Back to Compass
+                <ArrowLeft className="rtl:rotate-180 h-4 w-4 me-2" /> {t('compliance.back_to_compass')}
             </Button>
 
             <PageHeader
@@ -96,14 +98,14 @@ const StandardDetail = () => {
                     <FarmSelector selectedFarmId={farmId} onFarmChange={setFarmId} />
                     <Button onClick={handleRunAudit} size="lg" disabled={isAuditing || rules.length === 0 || !farmId}>
                         <PlayCircle className="h-5 w-5" />
-                        {isAuditing ? 'Checking...' : 'Run compliance check'}
+                        {isAuditing ? t('compliance.checking') : t('compliance.run_compliance_check')}
                     </Button>
                     </>
                 }
             />
 
             <div className="grid gap-4 mt-8">
-                <h2 className="text-xl font-semibold">Rules & Criteria</h2>
+                <h2 className="text-xl font-semibold">{t('compliance.rules_criteria')}</h2>
                 {rules.map(rule => (
                     <Card key={rule.id}>
                         <CardHeader className="py-4">
@@ -112,18 +114,18 @@ const StandardDetail = () => {
                                     {rule.category}: {rule.rule_description}
                                 </CardTitle>
                                 <Badge variant={rule.severity === 'critical' ? 'destructive' : 'secondary'}>
-                                    {rule.severity}
+                                    {named(rule.severity)}
                                 </Badge>
                             </div>
                         </CardHeader>
                         <CardContent className="pb-4 space-y-2">
                             <div className="text-xs font-mono bg-muted p-2 rounded">
-                                Logic: {JSON.stringify(rule.validation_logic)}
+                                {t('compliance.logic', { validationlogic: JSON.stringify(rule.validation_logic) })}
                             </div>
                             {results[rule.id] && (
                                 <div className="flex items-center gap-2 text-sm">
                                     <Badge variant={results[rule.id].status === 'fail' ? 'destructive' : results[rule.id].status === 'pass' ? 'default' : 'outline'}>
-                                        {results[rule.id].status === 'manual' ? 'Manual review' : results[rule.id].status}
+                                        {results[rule.id].status === 'manual' ? t('compliance.manual_review') : results[rule.id].status}
                                     </Badge>
                                     <span className="text-muted-foreground">{results[rule.id].detail}</span>
                                 </div>

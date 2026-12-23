@@ -1,7 +1,9 @@
-import React from 'react';
+import { workspaceName } from '@/lib/names';
+import { t } from 'i18next';
+import React, { useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { ListChecks, Menu, PawPrint, Plus, Sprout, Wallet, Package } from 'lucide-react';
+import { CloudUpload, ListChecks, Menu, PawPrint, Plus, Sprout, TriangleAlert, Wallet, Package } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import {
   DropdownMenu,
@@ -12,9 +14,11 @@ import {
 } from '@/components/ui/dropdown-menu';
 import { useAuth } from '@/contexts/AuthContext';
 import { useOnlineStatus } from '@/hooks/useOnlineStatus';
+import { useOutbox } from '@/hooks/useOutbox';
 import { cn } from '@/lib/utils';
 import NotificationsDropdown from './NotificationsDropdown';
 import LanguageSwitcher from './LanguageSwitcher';
+import OutboxDialog from './OutboxDialog';
 import { findNavItem } from './navigation';
 
 const recordActions = [
@@ -25,10 +29,35 @@ const recordActions = [
   { icon: Package, labelKey: 'shell.record.stock', fallback: 'Stock in or out', path: '/dashboard/inventory' },
 ];
 
-/** Green "synced" or amber "offline" pill. */
+/** Green "online" or amber "offline" pill; a button with the number of records when some still have to be sent. */
 export const SyncPill = ({ className }: { className?: string }) => {
   const online = useOnlineStatus();
+  const { items } = useOutbox();
+  const [open, setOpen] = useState(false);
   const { t } = useTranslation();
+  const refused = items.some((item) => item.error);
+
+  if (items.length > 0 || open) {
+    return (
+      <>
+        <button
+          type="button"
+          onClick={() => setOpen(true)}
+          aria-label={t('sync.waiting', { count: items.length })}
+          className={cn(
+            'inline-flex h-10 items-center gap-2 whitespace-nowrap rounded-full px-3 text-[13px] font-semibold sm:h-8',
+            refused ? 'bg-rust-tint text-rust' : 'bg-warning-tint text-[#5C3A00] dark:text-warning',
+          )}
+        >
+          {refused ? <TriangleAlert className="h-4 w-4" aria-hidden="true" /> : <CloudUpload className="h-4 w-4" aria-hidden="true" />}
+          <span className="font-mono sm:hidden">{items.length}</span>
+          <span className="hidden sm:inline">{t('sync.waiting', { count: items.length })}</span>
+        </button>
+        <OutboxDialog open={open} onOpenChange={setOpen} />
+      </>
+    );
+  }
+
   return (
     <span
       role="status"
@@ -59,15 +88,15 @@ const TopBar = ({ onMenuClick }: { onMenuClick?: () => void }) => {
         </Button>
       )}
 
-      <nav aria-label="Breadcrumb" className="flex min-w-0 flex-1 items-center gap-2 text-sm text-muted-foreground">
+      <nav aria-label={t('shell.breadcrumb')} className="flex min-w-0 flex-1 items-center gap-2 text-sm text-muted-foreground">
         {currentOrganization?.name && (
           <>
-            <span className="hidden truncate sm:inline">{currentOrganization.name}</span>
+            <span className="hidden truncate sm:inline">{workspaceName(currentOrganization)}</span>
             <span aria-hidden="true" className="hidden sm:inline">/</span>
           </>
         )}
         <span className="truncate font-semibold text-foreground" aria-current="page">
-          {page ? t(page.labelKey) : 'FarmSync'}
+          {page ? t(page.labelKey) : t('shell.farmsync')}
         </span>
       </nav>
 
@@ -77,7 +106,7 @@ const TopBar = ({ onMenuClick }: { onMenuClick?: () => void }) => {
 
       <DropdownMenu>
         <DropdownMenuTrigger asChild>
-          <Button className="pl-3" aria-label={t('shell.record.label', 'Record')}>
+          <Button className="ps-3" aria-label={t('shell.record.label', 'Record')}>
             <Plus className="h-[18px] w-[18px]" strokeWidth={2.4} />
             <span className="hidden sm:inline">{t('shell.record.label', 'Record')}</span>
           </Button>

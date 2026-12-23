@@ -1,3 +1,5 @@
+import { named } from './names';
+import { t } from 'i18next';
 import { differenceInCalendarDays, parseISO } from 'date-fns';
 import { transactionType, type TransactionLike } from './financeSummary';
 
@@ -123,8 +125,8 @@ interface StockRow { name: string; quantity: number; minimum_stock: number | nul
 interface EquipmentRow { name: string; next_maintenance_date: string | null }
 interface HealthDue { label: string; recordType: string; daysUntilDue: number }
 
-const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? '' : 's'}`;
-const inDays = (days: number) => (days < 0 ? `${plural(-days, 'day')} late` : days === 0 ? 'today' : `in ${plural(days, 'day')}`);
+const inDays = (days: number): string =>
+  days < 0 ? t('today.when_late', { count: -days }) : days === 0 ? t('today.when_today') : t('today.when_in', { count: days });
 
 /** Everything on the farm that needs a decision soon, most urgent first. */
 export function attentionItems(
@@ -135,15 +137,15 @@ export function attentionItems(
   const items: AttentionItem[] = [];
 
   for (const s of input.stock ?? []) {
-    const unit = s.unit ? ` ${s.unit}` : '';
+    const unit = named(s.unit);
     const hasMin = s.minimum_stock !== null && s.minimum_stock !== undefined;
     const out = Number(s.quantity) <= 0;
     // Out of stock always needs attention, even without a reorder level.
     if (out || (hasMin && s.quantity <= s.minimum_stock!)) {
       items.push({
         kind: 'stock', tone: 'warning', href: '/dashboard/inventory', urgency: out ? -1 : 2,
-        title: out ? `${s.name} is out of stock` : `${s.name}: ${s.quantity}${unit} left`,
-        detail: hasMin ? `Reorder level is ${s.minimum_stock}${unit}` : 'No stock left',
+        title: out ? t('alerts.stock_out.title', { item: s.name }) : t('today.left', { name: s.name, quantity: s.quantity, unit }),
+        detail: hasMin ? t('today.reorder_level_is', { minimumstock: s.minimum_stock, unit }) : t('today.no_stock_left'),
       });
     }
     if (s.expiry_date) {
@@ -151,8 +153,8 @@ export function attentionItems(
       if (days <= windowDays) {
         items.push({
           kind: 'expiry', tone: 'warning', href: '/dashboard/inventory', urgency: days,
-          title: days < 0 ? `${s.name} has expired` : `${s.name} expires ${inDays(days)}`,
-          detail: 'Use it first or set it aside',
+          title: days < 0 ? t('alerts.expired.title', { item: s.name }) : t('alerts.expiring.title', { item: s.name }),
+          detail: `${inDays(days)}. ${t('today.use_it_first_or_set_it')}`,
         });
       }
     }
@@ -164,8 +166,8 @@ export function attentionItems(
     if (days <= windowDays) {
       items.push({
         kind: 'service', tone: days < 0 ? 'warning' : 'info', href: '/dashboard/equipment', urgency: days,
-        title: `${e.name} ${days < 0 ? 'is overdue for service' : 'is due for service'}`,
-        detail: `Service ${inDays(days)}`,
+        title: days < 0 ? t('alerts.service_late.title', { machine: e.name }) : t('alerts.service_due.title', { machine: e.name }),
+        detail: inDays(days),
       });
     }
   }
@@ -173,8 +175,8 @@ export function attentionItems(
   for (const h of input.health ?? []) {
     items.push({
       kind: 'health', tone: 'warning', href: '/dashboard/livestock', urgency: h.daysUntilDue,
-      title: `${h.recordType} for ${h.label}`,
-      detail: `Due ${inDays(h.daysUntilDue)}`,
+      title: `${h.recordType}: ${h.label}`,
+      detail: inDays(h.daysUntilDue),
     });
   }
 

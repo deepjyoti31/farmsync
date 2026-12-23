@@ -1,6 +1,10 @@
+import { named } from '@/lib/names';
+import { t } from 'i18next';
 import { toDateValue } from '@/lib/dateRanges';
 import { planCropStatusChange } from '@/lib/cropStatus';
-import { errorMessage, updateByIdOrThrow } from '@/utils/deleteUtils';
+import { newRowId, saveRow } from '@/lib/outbox';
+import { toastSaved } from '@/lib/saveToast';
+import { errorMessage } from '@/lib/errorMessage';
 import React, { useState } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
@@ -20,11 +24,13 @@ import { HARVEST_UNITS } from '@/lib/yieldAnalytics';
 interface UpdateCropStatusFormProps {
   cropId: string;
   currentStatus: string;
+  cropName: string;
 }
 
 const UpdateCropStatusForm: React.FC<UpdateCropStatusFormProps> = ({
   cropId,
   currentStatus,
+  cropName,
 }) => {
   const [status, setStatus] = useState<string>(currentStatus);
   const [isUpdating, setIsUpdating] = useState(false);
@@ -49,10 +55,10 @@ const UpdateCropStatusForm: React.FC<UpdateCropStatusFormProps> = ({
     if ('reason' in plan) {
       toast(
         plan.reason === 'unchanged'
-          ? { title: "No changes", description: "The status is already set to this value." }
+          ? { title: t('crops.no_changes'), description: t('crops.the_status_is_already_set_to') }
           : {
-              title: "Invalid quantity",
-              description: "Enter a harvested quantity greater than zero, or leave it blank.",
+              title: t('crops.invalid_quantity'),
+              description: t('crops.enter_a_harvested_quantity_greater_than'),
               variant: "destructive",
             },
       );
@@ -62,20 +68,34 @@ const UpdateCropStatusForm: React.FC<UpdateCropStatusFormProps> = ({
     try {
       setIsUpdating(true);
 
-      await updateByIdOrThrow('field_crops', cropId, { ...plan.update, updated_at: new Date().toISOString() }, 'This planting');
-
-      // Harvest records feed the yield charts in Analytics.
+      // Taking back a harvest deletes its record, which needs a connection. Done
+      // first, so that nothing has changed when it does not get through.
       if (plan.undoHarvest) {
         const { error: undoError } = await supabase.from('harvests').delete().eq('field_crop_id', cropId);
         if (undoError) throw undoError;
         queryClient.invalidateQueries({ queryKey: ['analytics_yield'] });
         queryClient.invalidateQueries({ queryKey: ['finance_hub_summary'] });
       }
+
+      const result = await saveRow({
+        table: 'field_crops',
+        op: 'update',
+        rowId: cropId,
+        values: { ...plan.update, updated_at: new Date().toISOString() },
+        label: cropName,
+      });
+      if (result.status === 'failed') throw new Error(result.message);
+
+      // Harvest records feed the yield charts in Analytics.
       if (plan.harvest) {
-        const { error: harvestError } = await supabase
-          .from('harvests')
-          .insert({ field_crop_id: cropId, ...plan.harvest });
-        if (harvestError) throw harvestError;
+        const harvest = await saveRow({
+          table: 'harvests',
+          op: 'insert',
+          rowId: newRowId(),
+          values: { field_crop_id: cropId, ...plan.harvest },
+          label: `${cropName}: ${plan.harvest.quantity} ${named(plan.harvest.unit)}`,
+        });
+        if (harvest.status === 'failed') throw new Error(harvest.message);
         queryClient.invalidateQueries({ queryKey: ['analytics_yield'] });
       }
 
@@ -83,14 +103,11 @@ const UpdateCropStatusForm: React.FC<UpdateCropStatusFormProps> = ({
       queryClient.invalidateQueries({ queryKey: ['field_crops'] });
       queryClient.invalidateQueries({ queryKey: ['crop-details', cropId] });
 
-      toast({
-        title: "Status updated",
-        description: `Crop status has been updated to ${status}.`,
-      });
+      toastSaved(result, t('crops.status_updated'), t('crops.crop_status_has_been_updated_to', { status }));
     } catch (error) {
       toast({
-        title: "Error updating status",
-        description: errorMessage(error, "An error occurred while updating the status."),
+        title: t('crops.error_updating_status'),
+        description: errorMessage(error, t('crops.an_error_occurred_while_updating_the')),
         variant: "destructive",
       });
     } finally {
@@ -100,18 +117,18 @@ const UpdateCropStatusForm: React.FC<UpdateCropStatusFormProps> = ({
 
   return (
     <div className="flex flex-col gap-2">
-      <h3 className="text-lg font-medium mb-1">Update Status</h3>
+      <h3 className="text-lg font-medium mb-1">{t('crops.update_status')}</h3>
       <div className="flex items-center gap-2">
         <Select value={status} onValueChange={handleStatusChange}>
           <SelectTrigger className="w-[180px]">
-            <SelectValue placeholder="Select status" />
+            <SelectValue placeholder={t('crops.select_status')} />
           </SelectTrigger>
           <SelectContent>
-            <SelectItem value="planned">Planned</SelectItem>
-            <SelectItem value="planted">Planted</SelectItem>
-            <SelectItem value="growing">Growing</SelectItem>
-            <SelectItem value="harvested">Harvested</SelectItem>
-            <SelectItem value="failed">Failed</SelectItem>
+            <SelectItem value="planned">{t('crops.planned')}</SelectItem>
+            <SelectItem value="planted">{t('crops.planted')}</SelectItem>
+            <SelectItem value="growing">{t('crops.growing')}</SelectItem>
+            <SelectItem value="harvested">{t('crops.harvested')}</SelectItem>
+            <SelectItem value="failed">{t('crops.failed')}</SelectItem>
           </SelectContent>
         </Select>
         <Button
@@ -120,11 +137,11 @@ const UpdateCropStatusForm: React.FC<UpdateCropStatusFormProps> = ({
         >
           {isUpdating ? (
             <>
-              <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-              Updating
+              <Loader2 className="me-2 h-4 w-4 animate-spin" />
+              {t('crops.updating')}
             </>
           ) : (
-            'Update'
+            t('crops.update')
           )}
         </Button>
       </div>
@@ -135,19 +152,19 @@ const UpdateCropStatusForm: React.FC<UpdateCropStatusFormProps> = ({
             min="0"
             step="any"
             inputMode="decimal"
-            placeholder="Quantity harvested"
-            aria-label="Quantity harvested"
+            placeholder={t('crops.quantity_harvested')}
+            aria-label={t('crops.quantity_harvested')}
             className="w-[180px]"
             value={harvestQuantity}
             onChange={(e) => setHarvestQuantity(e.target.value)}
           />
           <Select value={harvestUnit} onValueChange={setHarvestUnit}>
-            <SelectTrigger className="w-[120px]" aria-label="Harvest unit">
+            <SelectTrigger className="w-[120px]" aria-label={t('crops.harvest_unit')}>
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
               {HARVEST_UNITS.map((unit) => (
-                <SelectItem key={unit} value={unit}>{unit}</SelectItem>
+                <SelectItem key={unit} value={unit}>{named(unit)}</SelectItem>
               ))}
             </SelectContent>
           </Select>

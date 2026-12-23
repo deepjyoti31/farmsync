@@ -1,3 +1,4 @@
+import { t } from 'i18next';
 import { addDays, addMonths, addWeeks, addYears, differenceInCalendarDays, format, getDaysInMonth, parseISO, setDate } from 'date-fns';
 
 export const RECURRENCES = ['none', 'daily', 'weekly', 'monthly', 'yearly'] as const;
@@ -6,14 +7,14 @@ export type Recurrence = (typeof RECURRENCES)[number];
 export const PRIORITIES = ['low', 'medium', 'high'] as const;
 export type Priority = (typeof PRIORITIES)[number];
 
-export const PRIORITY_LABELS: Record<Priority, string> = { low: 'Low', medium: 'Medium', high: 'High' };
+export const PRIORITY_LABELS: Record<Priority, string> = { get low() { return t('tasks.low'); }, get medium() { return t('tasks.medium'); }, get high() { return t('tasks.high'); } };
 
 export const RECURRENCE_LABELS: Record<Recurrence, string> = {
-  none: 'Does not repeat',
-  daily: 'Every day',
-  weekly: 'Every week',
-  monthly: 'Every month',
-  yearly: 'Every year',
+  get none() { return t('tasks.does_not_repeat'); },
+  get daily() { return t('tasks.every_day'); },
+  get weekly() { return t('tasks.every_week'); },
+  get monthly() { return t('tasks.every_month'); },
+  get yearly() { return t('tasks.every_year'); },
 };
 
 /** Fields of a task row that the helpers below rely on. */
@@ -108,12 +109,12 @@ export function sortTasks<T extends TaskLike>(tasks: T[]): T[] {
 export type TaskGroupKey = 'overdue' | 'today' | 'week' | 'later' | 'undated' | 'done';
 
 export const TASK_GROUP_LABELS: Record<TaskGroupKey, string> = {
-  overdue: 'Late',
-  today: 'Today',
-  week: 'Next 7 days',
-  later: 'Later',
-  undated: 'No date',
-  done: 'Done',
+  get overdue() { return t('tasks.late'); },
+  get today() { return t('tasks.today'); },
+  get week() { return t('tasks.next_7_days'); },
+  get later() { return t('tasks.later'); },
+  get undated() { return t('tasks.no_date'); },
+  get done() { return t('tasks.done'); },
 };
 
 const GROUP_ORDER: TaskGroupKey[] = ['overdue', 'today', 'week', 'later', 'undated', 'done'];

@@ -1,3 +1,5 @@
+import { named } from '@/lib/names';
+import { t } from 'i18next';
 import React from 'react';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
@@ -21,9 +23,9 @@ const SupplierCard: React.FC<SupplierCardProps> = ({ supplier }) => {
                                 <CheckCircle className="h-4 w-4 text-info" />
                             )}
                         </div>
-                        <CardDescription className="mt-1">{supplier.category}</CardDescription>
+                        <CardDescription className="mt-1">{named(supplier.category)}</CardDescription>
                     </div>
-                    <Badge variant="secondary">{supplier.category}</Badge>
+                    <Badge variant="secondary">{named(supplier.category)}</Badge>
                 </div>
             </CardHeader>
             <CardContent>
@@ -60,7 +62,7 @@ const SupplierCard: React.FC<SupplierCardProps> = ({ supplier }) => {
                         <div className="flex items-center gap-2">
                             <Globe className="h-4 w-4 text-muted-foreground" />
                             <a href={supplier.contact_info.website} target="_blank" rel="noopener noreferrer" className="hover:text-info hover:underline">
-                                Visit Website
+                                {t('market.visit_website')}
                             </a>
                         </div>
                     )}

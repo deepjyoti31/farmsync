@@ -1,3 +1,5 @@
+import { named } from '@/lib/names';
+import { t } from 'i18next';
 
 import React, { useEffect, useState, useRef } from 'react';
 import { useAuth } from '@/contexts/AuthContext';
@@ -88,7 +90,7 @@ const CoopDashboard = () => {
             if (orgIdRef.current !== orgId) return;
             const counts = new Map<string, number>();
             for (const p of plantings || []) {
-                const name = p.crops?.name ?? p.name ?? 'Other';
+                const name = (named(p.crops?.name) || p.name) ?? t('coop.other');
                 counts.set(name, (counts.get(name) ?? 0) + 1);
             }
             setCropDistribution(
@@ -110,15 +112,15 @@ const CoopDashboard = () => {
     return (
         <div className="space-y-6">
             <PageHeader
-              title="Cooperative"
-              description={<>Overview for {currentOrganization?.name}</>}
+              title={t('coop.cooperative')}
+              description={<>{t('coop.overview_for', { name: currentOrganization?.name })}</>}
               actions={
                 <>
                   <Button asChild variant="outline" size="sm">
-                      <Link to="/dashboard/coop/orders"><ShoppingCart className="h-4 w-4 mr-2" />Bulk Orders</Link>
+                      <Link to="/dashboard/coop/orders"><ShoppingCart className="h-4 w-4 me-2" />{t('coop.bulk_orders')}</Link>
                   </Button>
                   <Button asChild variant="outline" size="sm">
-                      <Link to="/dashboard/coop/batches"><Package className="h-4 w-4 mr-2" />Produce Batches</Link>
+                      <Link to="/dashboard/coop/batches"><Package className="h-4 w-4 me-2" />{t('coop.produce_batches')}</Link>
                   </Button>
                 </>
               }
@@ -127,7 +129,7 @@ const CoopDashboard = () => {
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
                 <Card>
                     <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                        <CardTitle className="text-sm font-medium">Total Members</CardTitle>
+                        <CardTitle className="text-sm font-medium">{t('coop.total_members')}</CardTitle>
                         <Users className="h-4 w-4 text-muted-foreground" />
                     </CardHeader>
                     <CardContent>
@@ -136,16 +138,16 @@ const CoopDashboard = () => {
                 </Card>
                 <Card>
                     <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                        <CardTitle className="text-sm font-medium">Total Acreage</CardTitle>
+                        <CardTitle className="text-sm font-medium">{t('coop.total_acreage')}</CardTitle>
                         <MapIcon className="h-4 w-4 text-muted-foreground" />
                     </CardHeader>
                     <CardContent>
-                        <div className="text-2xl font-bold">{stats.totalArea.toFixed(1)} ha</div>
+                        <div className="text-2xl font-bold">{t('units.with.hectares', { n: stats.totalArea.toFixed(1) })}</div>
                     </CardContent>
                 </Card>
                 <Card>
                     <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                        <CardTitle className="text-sm font-medium">Active Batches</CardTitle>
+                        <CardTitle className="text-sm font-medium">{t('coop.active_batches')}</CardTitle>
                         <Package className="h-4 w-4 text-muted-foreground" />
                     </CardHeader>
                     <CardContent>
@@ -154,7 +156,7 @@ const CoopDashboard = () => {
                 </Card>
                 <Card>
                     <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                        <CardTitle className="text-sm font-medium">Open Bulk Orders</CardTitle>
+                        <CardTitle className="text-sm font-medium">{t('coop.open_bulk_orders')}</CardTitle>
                         <ShoppingCart className="h-4 w-4 text-muted-foreground" />
                     </CardHeader>
                     <CardContent>
@@ -166,13 +168,13 @@ const CoopDashboard = () => {
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                 <Card className="col-span-1">
                     <CardHeader>
-                        <CardTitle>Crop Distribution</CardTitle>
-                        <CardDescription>Active plantings across member farms</CardDescription>
+                        <CardTitle>{t('coop.crop_distribution')}</CardTitle>
+                        <CardDescription>{t('coop.active_plantings_across_member_farms')}</CardDescription>
                     </CardHeader>
                     <CardContent className="h-[300px]">
                         {cropDistribution.length === 0 ? (
                             <div className="flex h-full items-center justify-center text-sm text-muted-foreground">
-                                No active plantings on member farms yet.
+                                {t('coop.no_active_plantings_on_member_farms')}
                             </div>
                         ) : (
                         <ResponsiveContainer width="100%" height="100%">
@@ -199,13 +201,13 @@ const CoopDashboard = () => {
 
                 <Card className="col-span-1">
                     <CardHeader>
-                        <CardTitle>Recent Activities</CardTitle>
-                        <CardDescription>Latest updates from the cooperative</CardDescription>
+                        <CardTitle>{t('coop.recent_activities')}</CardTitle>
+                        <CardDescription>{t('coop.latest_updates_from_the_cooperative')}</CardDescription>
                     </CardHeader>
                     <CardContent>
                         <div className="space-y-4">
                             <div className="text-sm text-muted-foreground text-center py-8">
-                                No recent activities recorded.
+                                {t('coop.no_recent_activities_recorded')}
                             </div>
                         </div>
                     </CardContent>

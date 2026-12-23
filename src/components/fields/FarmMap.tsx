@@ -1,3 +1,4 @@
+import { t } from 'i18next';
 import React, { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { fieldShapes } from '@/lib/fieldShapes';
@@ -28,11 +29,11 @@ export const stageSwatch = (stage: FieldStage) =>
   stage === 'empty' ? 'repeating-linear-gradient(45deg,#EFE7D6 0 3px,#C9B994 3px 5px)' : STAGE_FILL[stage];
 
 export const STAGE_LABEL: Record<FieldStage, string> = {
-  growing: 'Growing',
-  ready: 'Ready to harvest',
-  planned: 'Planned',
-  harvested: 'Harvested',
-  empty: 'Nothing planted',
+  get growing() { return t('fields.growing'); },
+  get ready() { return t('fields.ready_to_harvest'); },
+  get planned() { return t('fields.planned'); },
+  get harvested() { return t('fields.harvested'); },
+  get empty() { return t('fields.nothing_planted'); },
 };
 
 interface FarmMapProps {

@@ -38,6 +38,7 @@ flowchart LR
 | Layout | `src/components/layout` | Sidebar, top bar, organization switcher, notifications, language switcher |
 | Auth and tenancy | `src/contexts/AuthContext.tsx` | Session, the user's organizations, the selected organization and the user's role in it |
 | Data access | `@tanstack/react-query` + `src/integrations/supabase/client.ts` | Queries call Supabase directly; query keys include the selected farm so switching farms refetches |
+| Money per crop | `src/lib/cropProfit.ts` | An entry can be linked to a planting (`financial_transactions.field_crop_id`); Analytics adds them up per planting, crop or field. Entries without a link belong to the farm as a whole and are listed separately, not spread over the crops |
 | Pure logic | `src/lib` | Unit conversion, yield maths, market price summaries, telemetry shaping, CSV export, date ranges, compliance checks. Covered by Vitest |
 | UI primitives | `src/components/ui` | shadcn/ui components. Treat as vendored code; prefer composing over editing |
 
@@ -68,11 +69,24 @@ A farm belongs to the user who created it and optionally to one organization. Me
 - TanStack Query persists its cache to `localStorage` for 14 days after the app was last used, so previously viewed lists and dashboards render offline (`src/lib/offlineCache.ts`). Forecasts are shown for 24 hours only.
 - A session whose access token ran out stays usable without a signal: the app opens with the copy saved on the device and renews it when the connection returns (`src/lib/storedSession.ts`). A session that was signed out or revoked is removed from the device and does not come back.
 - A query must throw when a request fails, never return an empty result: an empty result would replace the records saved for offline use.
-- Writes currently require a connection. Queued offline writes are on the [roadmap](roadmap.md).
+- Everyday records can be saved without a signal: tasks, money, plantings and harvests, stock, animal health and production, input and water logs. `saveRow` (`src/lib/outbox.ts`) sends a change, or keeps it in the outbox on the device when the server cannot be reached. The outbox is sent in order when the connection returns; anything the server refuses is listed with the reason, to try again or discard.
+  - New rows get their id on the device, so sending one twice cannot create a duplicate.
+  - Lists show waiting changes through `usePendingRows`, which merges them into what the server returned.
+  - A later change wins over an earlier one, column by column. There is no merging of two people's edits to the same field.
+  - The outbox belongs to the user, survives signing out, and is not shown to or sent for anyone else.
+- Farms, fields, machines and animals can only be added or edited with a connection, and so can deletes.
+- Lists that forms choose from (categories, crops, fields) are loaded when the app opens (`src/lib/referenceData.ts`), so forms can be filled in offline.
 
 ## Internationalisation
 
-Translations live in `public/locales/<lang>/translation.json` and are loaded on demand by `i18next-http-backend`. The language is detected from the query string, cookie, local storage or browser, and Arabic switches the document to right-to-left via `useDirection`. Not every page is translated yet; new user-facing strings should be added to the English file and referenced with `t()`.
+Every text on screen comes from `public/locales/<lang>/translation.json`, in English, Hindi, Spanish, French, Chinese and Arabic. The language is detected from the query string, cookie, local storage or browser, and can be changed in the top bar and in Settings. All languages are stored with the app, so it also opens without a signal in each of them.
+
+- Components and helpers call `t` from `i18next` directly. `src/components/providers/LanguageScope.tsx` starts the app afresh when the language changes, so nothing on screen outlives the change. Labels defined at module level are getters (`get label() { return t('...') }`), because the texts are not loaded yet when the module is.
+- Values stored in the database (categories, crops, animals, units, statuses, weather conditions) stay in English there and are shown with `named(value)` from `src/lib/names.ts`. What people typed themselves is not in its list and is shown as it is.
+- `src/lib/dateLocale.ts` sets the language of dates for date-fns.
+- Arabic is laid out from right to left. Use the start and end classes (`ms-`, `pe-`, `start-`, `text-end`), not left and right ones. Charts and maps keep their direction (`src/index.css`).
+- CSV files and the audit PDF are in English in every language.
+- `src/locales.test.ts` fails when a language lacks a text, a plural form or a filled-in value, or when the code asks for a text that does not exist. `e2e/languages.spec.ts` looks for English texts left on the everyday screens.
 
 ## Edge functions
 

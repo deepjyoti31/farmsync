@@ -1,3 +1,5 @@
+import { errorMessage } from '@/lib/errorMessage';
+import { t } from 'i18next';
 
 import React, { useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -73,7 +75,7 @@ const CreateOrgDialog: React.FC<CreateOrgDialogProps> = ({ children, open: contr
 
             toast({
                 title: t('common.success'),
-                description: "Organization created successfully",
+                description: t('team.organization_created_successfully'),
             });
 
             setOpen?.(false);
@@ -82,7 +84,7 @@ const CreateOrgDialog: React.FC<CreateOrgDialogProps> = ({ children, open: contr
             console.error('Error creating organization:', error);
             toast({
                 title: t('common.error'),
-                description: error.message || "Failed to create organization",
+                description: errorMessage(error, t('team.failed_to_create_organization')),
                 variant: "destructive",
             });
         } finally {
@@ -98,28 +100,28 @@ const CreateOrgDialog: React.FC<CreateOrgDialogProps> = ({ children, open: contr
                     {children || (
                         <Button variant="outline" className="w-full justify-start gap-2">
                             <Plus className="h-4 w-4" />
-                            <span>Create Organization</span>
+                            <span>{t('team.create_organization')}</span>
                         </Button>
                     )}
                 </DialogTrigger>
             )}
             <DialogContent>
                 <DialogHeader>
-                    <DialogTitle>Create Organization</DialogTitle>
+                    <DialogTitle>{t('team.create_organization')}</DialogTitle>
                     <DialogDescription>
-                        Create a new organization to collaborate with your team.
+                        {t('team.create_a_new_organization_to_collaborate')}
                     </DialogDescription>
                 </DialogHeader>
 
                 <form onSubmit={handleCreate} className="space-y-4 py-4">
                     <div className="space-y-2">
-                        <Label htmlFor="org-name">Organization Name</Label>
+                        <Label htmlFor="org-name">{t('team.organization_name')}</Label>
                         <div className="relative">
-                            <Building2 className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
+                            <Building2 className="absolute start-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
                             <Input
                                 id="org-name"
-                                placeholder="e.g. Sunny Valley Co-op"
-                                className="pl-9"
+                                placeholder={t('team.e_g_sunny_valley_co_op')}
+                                className="ps-9"
                                 value={name}
                                 onChange={(e) => setName(e.target.value)}
                                 required
@@ -134,10 +136,10 @@ const CreateOrgDialog: React.FC<CreateOrgDialogProps> = ({ children, open: contr
                             onClick={() => setOpen?.(false)}
                             disabled={loading}
                         >
-                            Cancel
+                            {t('team.cancel')}
                         </Button>
                         <Button type="submit" disabled={loading || !name.trim()}>
-                            {loading ? "Creating..." : "Create Organization"}
+                            {loading ? t('team.creating') : t('team.create_organization')}
                         </Button>
                     </DialogFooter>
                 </form>

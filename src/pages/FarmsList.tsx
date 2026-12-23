@@ -1,3 +1,5 @@
+import { named } from '@/lib/names';
+import { t } from 'i18next';
 import React, { useMemo, useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { Info, Loader2, MapPin, MoreHorizontal, Pencil, Plus, Rows3, Trash2, TriangleAlert } from 'lucide-react';
@@ -35,12 +37,12 @@ const FarmOutline = ({ farm, fields }: { farm: FarmRow; fields: { id: string; bo
   if (shapes.length === 0) {
     return (
       <div className="flex h-[140px] items-center justify-center rounded-xl bg-background text-sm text-muted-foreground">
-        <MapPin className="me-2 h-4 w-4" aria-hidden="true" /> Not mapped yet
+        <MapPin className="me-2 h-4 w-4" aria-hidden="true" /> {t('farms.not_mapped_yet')}
       </div>
     );
   }
   return (
-    <svg viewBox="0 0 320 140" role="img" aria-label={`Outline of ${farm.name}`} className="block h-[140px] w-full rounded-xl bg-[#EEF1E8] dark:bg-muted">
+    <svg viewBox="0 0 320 140" role="img" aria-label={t('farms.outline_of', { name: farm.name })} className="block h-[140px] w-full rounded-xl bg-[#EEF1E8] dark:bg-muted">
       {shapes.map((s) =>
         s.id === '__farm' ? (
           <path key={s.id} d={s.d} fill="#FFFFFF" fillOpacity={0.6} stroke="#1F6B3A" strokeWidth={2} strokeDasharray="6 4" />
@@ -96,10 +98,10 @@ const FarmsList = () => {
     const problem = await deleteById('farms', deleting.id, deleting.name);
     setIsDeleting(false);
     if (problem) {
-      toast({ title: 'Could not delete the farm', description: problem, variant: 'destructive' });
+      toast({ title: t('farms.could_not_delete_the_farm'), description: problem, variant: 'destructive' });
     } else {
       queryClient.invalidateQueries({ queryKey: ['farms'] });
-      toast({ title: `${deleting.name} deleted` });
+      toast({ title: t('common.deleted_name', { name: deleting.name }) });
     }
     setDeleting(null);
   };
@@ -107,17 +109,17 @@ const FarmsList = () => {
   return (
     <div>
       <PageHeader
-        title="Farms"
-        description={farms.length > 0 ? `${farms.length} ${farms.length === 1 ? 'farm' : 'farms'} in this workspace` : 'Add each farm you manage, with its location and boundary.'}
+        title={t('farms.farms')}
+        description={farms.length > 0 ? t('farms.in_this_workspace', { count: farms.length }) : t('farms.add_each_farm_you_manage_with')}
         actions={
           <Button onClick={() => setAddOpen(true)}>
-            <Plus /> Add a farm
+            <Plus /> {t('farms.add_a_farm')}
           </Button>
         }
       />
 
       {isLoading ? (
-        <div className="flex justify-center p-12" role="status" aria-label="Loading farms">
+        <div className="flex justify-center p-12" role="status" aria-label={t('farms.loading_farms_2')}>
           <Loader2 className="h-8 w-8 animate-spin text-primary" />
         </div>
       ) : farms.length === 0 ? (
@@ -125,10 +127,10 @@ const FarmsList = () => {
           <span className="flex h-16 w-16 items-center justify-center rounded-[18px] bg-leaf-tint text-primary">
             <MapPin className="h-8 w-8" aria-hidden="true" />
           </span>
-          <h2 className="text-xl font-bold">No farms yet</h2>
-          <p className="max-w-sm text-muted-foreground">Add your farm with its village and boundary. Weather, maps and reports all start from here.</p>
+          <h2 className="text-xl font-bold">{t('farms.no_farms_yet')}</h2>
+          <p className="max-w-sm text-muted-foreground">{t('farms.add_your_farm_with_its_village')}</p>
           <Button size="lg" className="mt-2" onClick={() => setAddOpen(true)}>
-            <Plus /> Add your first farm
+            <Plus /> {t('farms.add_your_first_farm_2')}
           </Button>
         </div>
       ) : (
@@ -146,53 +148,53 @@ const FarmsList = () => {
                     <button type="button" onClick={() => setViewingId(farm.id)} className="truncate text-start text-lg font-bold hover:underline">
                       {farm.name}
                     </button>
-                    <span className="truncate text-[13px] text-muted-foreground">{place || 'No village or district set'}</span>
+                    <span className="truncate text-[13px] text-muted-foreground">{place || t('farms.no_village_or_district_set')}</span>
                   </div>
                   <DropdownMenu>
                     <DropdownMenuTrigger asChild>
-                      <Button variant="ghost" size="icon" aria-label={`More for ${farm.name}`}>
+                      <Button variant="ghost" size="icon" aria-label={t('farms.more_for', { name: farm.name })}>
                         <MoreHorizontal />
                       </Button>
                     </DropdownMenuTrigger>
                     <DropdownMenuContent align="end">
                       <DropdownMenuItem onClick={() => setViewingId(farm.id)}>
-                        <Info className="h-4 w-4" /> Details
+                        <Info className="h-4 w-4" /> {t('farms.details')}
                       </DropdownMenuItem>
                       <DropdownMenuItem onClick={() => setEditing(farm as unknown as Farm)}>
-                        <Pencil className="h-4 w-4" /> Edit farm
+                        <Pencil className="h-4 w-4" /> {t('farms.edit_farm_2')}
                       </DropdownMenuItem>
                       <DropdownMenuSeparator />
                       <DropdownMenuItem onClick={() => setDeleting(farm)} className="text-destructive focus:text-destructive">
-                        <Trash2 className="h-4 w-4" /> Delete farm
+                        <Trash2 className="h-4 w-4" /> {t('farms.delete_farm')}
                       </DropdownMenuItem>
                     </DropdownMenuContent>
                   </DropdownMenu>
                 </div>
                 <dl className="grid grid-cols-2 gap-2">
                   <div className="rounded-xl bg-background p-3">
-                    <dt className="text-xs text-muted-foreground">Total area</dt>
-                    <dd className="mt-0.5 font-mono text-[15px] font-medium">{farm.total_area ? `${farm.total_area} ${farm.area_unit || 'acres'}` : '·'}</dd>
+                    <dt className="text-xs text-muted-foreground">{t('farms.total_area_2')}</dt>
+                    <dd className="mt-0.5 font-mono text-[15px] font-medium">{farm.total_area ? `${farm.total_area} ${named(farm.area_unit || 'acres')}` : '·'}</dd>
                   </div>
                   <div className="rounded-xl bg-background p-3">
-                    <dt className="text-xs text-muted-foreground">Fields</dt>
+                    <dt className="text-xs text-muted-foreground">{t('farms.fields')}</dt>
                     <dd className="mt-0.5 font-mono text-[15px] font-medium">
                       {farmFields.length}
-                      {fieldHa > 0 && <span className="text-muted-foreground"> · {Math.round(fieldHa * 10) / 10} ha</span>}
+                      {fieldHa > 0 && <span className="text-muted-foreground"> · {t('units.with.hectares', { n: Math.round(fieldHa * 10) / 10 })}</span>}
                     </dd>
                   </div>
                 </dl>
                 {!located && (
                   <p className="flex items-start gap-2 rounded-[10px] bg-warning-tint px-3 py-2.5 text-[13px] text-[#5C3A00] dark:text-warning">
                     <TriangleAlert className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
-                    No location yet. Edit the farm and draw its boundary to get weather and maps.
+                    {t('farms.no_location_yet_edit_the_farm')}
                   </p>
                 )}
                 <div className="mt-auto flex gap-2">
                   <Button variant="outline" className="flex-1" onClick={() => setAddFieldFor(farm.id)}>
-                    <Rows3 /> Add a field
+                    <Rows3 /> {t('farms.add_a_field')}
                   </Button>
                   <Button variant="secondary" className="flex-1" onClick={() => setEditing(farm as unknown as Farm)}>
-                    <Pencil /> Edit
+                    <Pencil /> {t('farms.edit')}
                   </Button>
                 </div>
               </li>
@@ -205,10 +207,10 @@ const FarmsList = () => {
         <DialogContent className="max-w-4xl p-0">
           <DialogHeader>
             <VisuallyHidden>
-              <DialogTitle>Add a farm</DialogTitle>
+              <DialogTitle>{t('farms.add_a_farm')}</DialogTitle>
             </VisuallyHidden>
             <VisuallyHidden>
-              <DialogDescription>Add a new farm to this workspace</DialogDescription>
+              <DialogDescription>{t('farms.add_a_new_farm_to_this')}</DialogDescription>
             </VisuallyHidden>
           </DialogHeader>
           <AddFarmForm
@@ -216,7 +218,7 @@ const FarmsList = () => {
             onSuccess={() => {
               setAddOpen(false);
               queryClient.invalidateQueries({ queryKey: ['farms'] });
-              toast({ title: 'Farm added' });
+              toast({ title: t('farms.farm_added') });
             }}
           />
         </DialogContent>
@@ -226,10 +228,10 @@ const FarmsList = () => {
         <DialogContent className="max-w-4xl p-0">
           <DialogHeader>
             <VisuallyHidden>
-              <DialogTitle>Edit farm</DialogTitle>
+              <DialogTitle>{t('farms.edit_farm_2')}</DialogTitle>
             </VisuallyHidden>
             <VisuallyHidden>
-              <DialogDescription>Change this farm's details and boundary</DialogDescription>
+              <DialogDescription>{t('farms.change_this_farms_details_and_boundary')}</DialogDescription>
             </VisuallyHidden>
           </DialogHeader>
           {editing && (
@@ -239,7 +241,7 @@ const FarmsList = () => {
               onSuccess={() => {
                 setEditing(null);
                 queryClient.invalidateQueries({ queryKey: ['farms'] });
-                toast({ title: 'Farm updated' });
+                toast({ title: t('farms.farm_updated') });
               }}
             />
           )}
@@ -249,14 +251,14 @@ const FarmsList = () => {
       <AlertDialog open={!!deleting} onOpenChange={(o) => !o && setDeleting(null)}>
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>Delete {deleting?.name}?</AlertDialogTitle>
-            <AlertDialogDescription>Its fields, crops, animals, tasks and money records go too. This can't be undone.</AlertDialogDescription>
+            <AlertDialogTitle>{t('farms.delete', { name: deleting?.name })}</AlertDialogTitle>
+            <AlertDialogDescription>{t('farms.its_fields_crops_animals_tasks_and')}</AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogCancel disabled={isDeleting}>Keep it</AlertDialogCancel>
+            <AlertDialogCancel disabled={isDeleting}>{t('farms.keep_it')}</AlertDialogCancel>
             <AlertDialogAction onClick={removeFarm} disabled={isDeleting} className="bg-destructive text-destructive-foreground hover:bg-destructive/90">
               {isDeleting && <Loader2 className="animate-spin" />}
-              Delete farm
+              {t('farms.delete_farm')}
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
@@ -267,8 +269,8 @@ const FarmsList = () => {
       <Dialog open={!!addFieldFor} onOpenChange={(o) => !o && setAddFieldFor(null)}>
         <DialogContent className="max-w-md p-0">
           <DialogHeader className="p-6 pb-2">
-            <DialogTitle>Add a field</DialogTitle>
-            <DialogDescription>You can draw its boundary afterwards on the Fields page.</DialogDescription>
+            <DialogTitle>{t('farms.add_a_field')}</DialogTitle>
+            <DialogDescription>{t('farms.you_can_draw_its_boundary_afterwards')}</DialogDescription>
           </DialogHeader>
           {addFieldFor && (
             <AddFieldForm
@@ -278,7 +280,7 @@ const FarmsList = () => {
                 setAddFieldFor(null);
                 queryClient.invalidateQueries({ queryKey: ['fields'] });
                 queryClient.invalidateQueries({ queryKey: ['farm-fields', id] });
-                toast({ title: 'Field added' });
+                toast({ title: t('farms.field_added') });
               }}
               onClose={() => setAddFieldFor(null)}
             />

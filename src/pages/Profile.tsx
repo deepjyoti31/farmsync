@@ -1,3 +1,5 @@
+import { errorMessage } from '@/lib/errorMessage';
+import { t } from 'i18next';
 
 import React, { useState, useEffect, useRef } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
@@ -25,7 +27,7 @@ import { AVATAR_ACCEPT, AVATAR_BUCKET, avatarPath, avatarPathFromUrl, validateAv
 import PageHeader from '@/components/common/PageHeader';
 
 const profileFormSchema = z.object({
-  firstName: z.string().min(1, { message: 'First name is required' }),
+  firstName: z.string().min(1, { error: () => t('profile.first_name_is_required') }),
   lastName: z.string().optional(),
   phone: z.string().optional(),
 });
@@ -152,13 +154,13 @@ const Profile = () => {
       form.reset(data);
       queryClient.invalidateQueries({ queryKey: ['profile'] });
       toast({
-        title: "Profile updated",
-        description: "Your profile has been updated successfully.",
+        title: t('profile.profile_updated'),
+        description: t('profile.your_profile_has_been_updated_successfully'),
       });
     } catch (error: any) {
       toast({
-        title: "Error",
-        description: error.message || "Failed to update profile",
+        title: t('profile.error'),
+        description: errorMessage(error, t('profile.failed_to_update_profile')),
         variant: "destructive",
       });
     } finally {
@@ -181,7 +183,7 @@ const Profile = () => {
 
     const problem = validateAvatarFile(file);
     if (problem) {
-      toast({ title: "Can't use this image", description: problem, variant: "destructive" });
+      toast({ title: t('profile.cant_use_this_image'), description: problem, variant: "destructive" });
       return;
     }
 
@@ -210,11 +212,11 @@ const Profile = () => {
 
       setAvatarUrl(publicUrl);
       queryClient.invalidateQueries({ queryKey: ['profile'] });
-      toast({ title: "Profile picture updated" });
+      toast({ title: t('profile.profile_picture_updated') });
     } catch (error) {
       toast({
-        title: "Upload failed",
-        description: (error as Error).message || "Could not upload the image.",
+        title: t('profile.upload_failed'),
+        description: errorMessage(error, t('profile.could_not_upload_the_image')),
         variant: "destructive",
       });
     } finally {
@@ -226,15 +228,15 @@ const Profile = () => {
     <div className="mx-auto w-full max-w-4xl">
       <div className="flex flex-col space-y-6">
         <PageHeader
-          title="Profile"
-          description="Manage your personal information"
+          title={t('profile.profile')}
+          description={t('profile.manage_your_personal_information')}
         />
 
         <Card>
           <CardHeader>
-            <CardTitle>Personal Information</CardTitle>
+            <CardTitle>{t('profile.personal_information')}</CardTitle>
             <CardDescription>
-              Update your personal details here
+              {t('profile.update_your_personal_details_here')}
             </CardDescription>
           </CardHeader>
           <CardContent>
@@ -252,10 +254,10 @@ const Profile = () => {
                     </Avatar>
                     <Button
                       size="icon"
-                      className="absolute -bottom-2 -right-2 h-8 w-8 rounded-full"
+                      className="absolute -bottom-2 -end-2 h-8 w-8 rounded-full"
                       onClick={() => fileInputRef.current?.click()}
                       disabled={isUploadingAvatar}
-                      aria-label="Change profile picture"
+                      aria-label={t('profile.change_profile_picture')}
                     >
                       {isUploadingAvatar ? <Loader2 className="h-4 w-4 animate-spin" /> : <Camera className="h-4 w-4" />}
                     </Button>
@@ -267,7 +269,7 @@ const Profile = () => {
                       onChange={handleAvatarSelected}
                     />
                   </div>
-                  <div className="text-center sm:text-left">
+                  <div className="text-center sm:text-start">
                     <h2 className="text-lg font-medium">
                       {form.watch('firstName')} {form.watch('lastName')}
                     </h2>
@@ -285,9 +287,9 @@ const Profile = () => {
                         name="firstName"
                         render={({ field }) => (
                           <FormItem>
-                            <FormLabel>First Name</FormLabel>
+                            <FormLabel>{t('profile.first_name')}</FormLabel>
                             <FormControl>
-                              <Input placeholder="First name" {...field} />
+                              <Input placeholder={t('profile.first_name_2')} {...field} />
                             </FormControl>
                             <FormMessage />
                           </FormItem>
@@ -298,9 +300,9 @@ const Profile = () => {
                         name="lastName"
                         render={({ field }) => (
                           <FormItem>
-                            <FormLabel>Last Name</FormLabel>
+                            <FormLabel>{t('profile.last_name')}</FormLabel>
                             <FormControl>
-                              <Input placeholder="Last name" {...field} />
+                              <Input placeholder={t('profile.last_name_2')} {...field} />
                             </FormControl>
                             <FormMessage />
                           </FormItem>
@@ -313,9 +315,9 @@ const Profile = () => {
                       name="phone"
                       render={({ field }) => (
                         <FormItem>
-                          <FormLabel>Phone Number</FormLabel>
+                          <FormLabel>{t('profile.phone_number')}</FormLabel>
                           <FormControl>
-                            <Input placeholder="Phone number" {...field} />
+                            <Input placeholder={t('profile.phone_number_2')} {...field} />
                           </FormControl>
                           <FormMessage />
                         </FormItem>
@@ -326,13 +328,13 @@ const Profile = () => {
                       <Button type="submit" disabled={isLoading}>
                         {isLoading ? (
                           <>
-                            <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                            Saving...
+                            <Loader2 className="me-2 h-4 w-4 animate-spin" />
+                            {t('profile.saving')}
                           </>
                         ) : (
                           <>
-                            <Save className="mr-2 h-4 w-4" />
-                            Save Changes
+                            <Save className="me-2 h-4 w-4" />
+                            {t('profile.save_changes')}
                           </>
                         )}
                       </Button>

@@ -1,3 +1,4 @@
+import { errorMessage } from '@/lib/errorMessage';
 import React, { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useForm } from 'react-hook-form';
@@ -47,7 +48,7 @@ const ResetPassword = () => {
   const onSubmit = async ({ password }: z.infer<typeof schema>) => {
     const { error } = await supabase.auth.updateUser({ password });
     if (error) {
-      toast({ title: t('auth.reset.save_failed'), description: error.message, variant: 'destructive' });
+      toast({ title: t('auth.reset.save_failed'), description: errorMessage(error), variant: 'destructive' });
       return;
     }
     endPasswordRecovery();
@@ -98,7 +99,7 @@ const ResetPassword = () => {
             )}
           />
           <Button type="submit" size="lg" className="w-full" disabled={saving}>
-            {saving && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+            {saving && <Loader2 className="me-2 h-4 w-4 animate-spin" />}
             {saving ? t('auth.reset.saving') : t('auth.reset.save')}
           </Button>
         </form>
