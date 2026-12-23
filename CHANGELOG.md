@@ -33,6 +33,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ### Fixed
 
+- In Arabic, the knob of a switch slid out of its track when it was on. Long titles of dialogs ran under the close button on phones.
 - Every installation came with one made-up price, rice at ₹22.50 "from the Ministry of Agriculture", shown as if it were per quintal and without the "sample data" label. It is removed.
 - The Loans page added up the full amount of every loan as still owed, however much had been repaid, and showed loans and policies of every workspace at once.
 - Every bigha was counted as 2,500 m². In Assam and West Bengal, where it is 1,338 m², yields per hectare came out at about half of what they were, and so did costs per hectare. The Farms page now asks farms measured in bigha for their size, and shows what changes before saving.

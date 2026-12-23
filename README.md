@@ -27,7 +27,7 @@ FarmSync is designed the other way round:
 
 - **Free and self-hostable.** MIT licensed, runs on a free Supabase project and any static host.
 - **Works offline.** Installable as a Progressive Web App; records stay readable without a signal, and what you add is sent when it returns.
-- **Local units and languages.** Acres, hectares and bigha; quintals and tonnes; English, Hindi, Spanish, French, Chinese and Arabic (with right-to-left layout).
+- **Local units and languages.** Acres, hectares and the bigha of your region; quintals and tonnes; English, Hindi, Spanish, French, Chinese and Arabic (with right-to-left layout).
 - **Built for groups.** Farms can belong to a team or cooperative with owner, admin, editor and viewer roles, enforced in the database.
 
 ## Features
@@ -43,7 +43,8 @@ FarmSync is designed the other way round:
 | Weather | Current conditions and 5-day forecast for each farm | Stable |
 | IoT sensors | Register devices, ingest readings over HTTPS, chart live telemetry | Beta |
 | Analytics and reports | Financial health, yield per hectare by crop, exportable reports | Beta |
-| Market | Mandi price board, produce marketplace listings and buyer inquiries, supplier directory | Beta |
+| Alerts | Low stock, vaccinations, machine services, late tasks, frost, heat and heavy rain, on the phone too while the app is closed | Beta |
+| Market | Daily mandi prices from the Government of India for your state, produce marketplace listings and buyer inquiries, supplier directory | Beta |
 | Community | Discussion forums and expert tips | Beta |
 | Cooperatives | Member farms, crop mix, bulk input orders, produce batches for traceability | Beta |
 | Financial services | Loan and insurance records, and which records a lender will ask for | Beta |
