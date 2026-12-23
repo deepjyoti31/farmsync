@@ -1,5 +1,6 @@
 import React from 'react';
 import { createRoot } from 'react-dom/client';
+import ErrorScreen from './components/common/ErrorScreen';
 import SetupRequired from './components/common/SetupRequired';
 import './index.css';
 
@@ -13,13 +14,18 @@ const isConfigured = Boolean(import.meta.env.VITE_SUPABASE_URL && import.meta.en
 if (isConfigured) {
   // App is imported dynamically because creating the Supabase client throws
   // when credentials are missing.
-  import('./App.tsx').then(({ default: App }) => {
-    root.render(
-      <React.StrictMode>
-        <App />
-      </React.StrictMode>
-    );
-  });
+  import('./App.tsx')
+    .then(({ default: App }) => {
+      root.render(
+        <React.StrictMode>
+          <App />
+        </React.StrictMode>
+      );
+    })
+    .catch((error) => {
+      console.error('Could not load the app:', error);
+      root.render(<ErrorScreen error={error} fullScreen />);
+    });
 } else {
   root.render(<SetupRequired />);
 }

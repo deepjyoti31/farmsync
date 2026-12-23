@@ -28,21 +28,14 @@ const NotificationsDropdown = () => {
     queryFn: async () => {
       if (!user) return [];
 
-      try {
-        const { data, error } = await supabase
-          .from('notifications')
-          .select('*')
-          .eq('user_id', user.id)
-          .order('created_at', { ascending: false })
-          .limit(5);
-        
-        if (error) throw error;
-        
-        return data;
-      } catch (error) {
-        console.error('Error fetching notifications:', error);
-        return [];
-      }
+      const { data, error } = await supabase
+        .from('notifications')
+        .select('*')
+        .eq('user_id', user.id)
+        .order('created_at', { ascending: false })
+        .limit(5);
+      if (error) throw error;
+      return data;
     },
     enabled: !!user,
   });
@@ -57,7 +50,7 @@ const NotificationsDropdown = () => {
         .select('id', { count: 'exact', head: true })
         .eq('user_id', user!.id)
         .eq('read', false);
-      if (error) return 0;
+      if (error) throw error;
       return count ?? 0;
     },
   });

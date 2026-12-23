@@ -11,7 +11,7 @@ import NoFarmState from '@/components/farms/NoFarmState';
 import WeatherIcon from '@/components/weather/WeatherIcon';
 import { supabase } from '@/integrations/supabase/client';
 import { AXIS_PROPS, CATEGORICAL, CHART, GRID_PROPS, TOOLTIP_PROPS } from '@/lib/chartPalette';
-import { WEATHER_RULES, fieldWorkAdvice } from '@/lib/weatherAdvice';
+import { WEATHER_RULES, fieldWorkAdvice, isCurrentForecast } from '@/lib/weatherAdvice';
 import { cn } from '@/lib/utils';
 
 interface WeatherResponse {
@@ -40,7 +40,7 @@ const Weather = () => {
   const hasCoords = farm?.gps_latitude != null && farm?.gps_longitude != null;
 
   // Same key as the Today screen's weather band, so the two share one cached forecast.
-  const { data: weather, isLoading, isFetching, isError, refetch, dataUpdatedAt } = useQuery({
+  const { data: savedWeather, isLoading, isFetching, refetch, dataUpdatedAt } = useQuery({
     queryKey: ['weather', farmId, farm?.gps_latitude, farm?.gps_longitude],
     enabled: !!farm && hasCoords,
     refetchInterval: 1000 * 60 * 30,
@@ -52,6 +52,7 @@ const Weather = () => {
     },
   });
 
+  const weather = isCurrentForecast(dataUpdatedAt) ? savedWeather : null;
   const place = [farm?.village, farm?.district, farm?.state].filter(Boolean).join(', ');
   const days = weather?.forecast ?? [];
   const chart = days.map((d) => ({ day: format(parseISO(d.date), 'EEE'), high: Math.round(d.temperature_max), low: Math.round(d.temperature_min), rain: d.precipitation_chance }));
@@ -89,7 +90,7 @@ const Weather = () => {
             <Link to="/dashboard/farms">Add the farm's location</Link>
           </Button>
         </div>
-      ) : isError || !weather ? (
+      ) : !weather ? (
         <div className="surface flex flex-col items-center gap-3 p-12 text-center">
           <CloudSun className="h-10 w-10 text-muted-foreground" aria-hidden="true" />
           <h2 className="text-xl font-bold">The forecast service did not answer</h2>
@@ -123,7 +124,7 @@ const Weather = () => {
                 </div>
               ))}
             </dl>
-            {dataUpdatedAt > 0 && <p className="w-full text-xs text-muted-foreground">Updated {format(new Date(dataUpdatedAt), 'h:mm a')}</p>}
+            {dataUpdatedAt > 0 && <p className="w-full text-xs text-muted-foreground">Updated {format(new Date(dataUpdatedAt), 'd MMM, h:mm a')}</p>}
           </section>
 
           <section aria-labelledby="days-h">

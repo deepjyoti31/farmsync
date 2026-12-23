@@ -16,6 +16,10 @@ i18n
     // for all options read: https://www.i18next.com/overview/configuration-options
     .init({
         fallbackLng: 'en',
+        // Only these files exist. Asking for a regional one ("hi-IN") fails, and
+        // without a signal i18next retries it for 11 seconds before the app opens.
+        supportedLngs: ['en', 'es', 'fr', 'hi', 'ar', 'zh'],
+        load: 'languageOnly',
         debug: import.meta.env.DEV,
 
         interpolation: {

@@ -99,10 +99,11 @@ const Market = () => {
     queryKey: ['field_crops', selectedFarmId, 'crop-names'],
     enabled: !!selectedFarmId,
     queryFn: async () => {
-      const { data } = await supabase
+      const { data, error } = await supabase
         .from('field_crops')
         .select('name, crop:crops(name), field:fields!inner(farm_id)')
         .eq('field.farm_id', selectedFarmId!);
+      if (error) throw error;
       return Array.from(new Set((data ?? []).map((r) => r.crop?.name || r.name).filter((n): n is string => !!n)));
     },
   });
@@ -121,10 +122,7 @@ const Market = () => {
         .order('price_date', { ascending: false })
         .limit(500);
 
-      if (error) {
-        console.warn('Market data fetch failed:', error);
-        return [];
-      }
+      if (error) throw error;
       return (data || []).map(toMarketPrice);
     },
     enabled: activeTab === 'prices'

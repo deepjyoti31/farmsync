@@ -132,6 +132,28 @@
             "password": "••••••••",
             "first_name": "Nombre",
             "last_name": "Apellido"
+        },
+        "reset": {
+            "title": "¿Olvidaste tu contraseña?",
+            "subtitle": "Escribe tu correo y te enviaremos un enlace para elegir una nueva",
+            "send": "Enviar el enlace",
+            "sending": "Enviando...",
+            "send_failed": "No se pudo enviar el enlace",
+            "sent_title": "Revisa tu correo",
+            "sent_subtitle": "El enlace sirve una sola vez y caduca pasado un tiempo",
+            "sent_body": "Si {{email}} tiene una cuenta, recibirás un enlace para elegir una nueva contraseña. Si no llega en unos minutos, mira en la carpeta de correo no deseado.",
+            "back_to_login": "Volver a iniciar sesión",
+            "new_title": "Elige una nueva contraseña",
+            "new_subtitle": "Para {{email}}",
+            "new_password": "Nueva contraseña",
+            "save": "Guardar la nueva contraseña",
+            "saving": "Guardando...",
+            "save_failed": "No se pudo guardar la nueva contraseña",
+            "saved_title": "Contraseña cambiada",
+            "saved_body": "Has iniciado sesión. Usa la nueva contraseña la próxima vez.",
+            "invalid_title": "Este enlace ya no funciona",
+            "invalid_body": "Puede que haya caducado o que ya se haya usado. Pide uno nuevo para continuar.",
+            "request_new": "Enviar un enlace nuevo"
         }
     },
     "landing": {
@@ -253,5 +275,12 @@
             "logout_error": "Error al cerrar sesión",
             "logout_error_desc": "Hubo un error al cerrar la sesión."
         }
+    },
+    "error": {
+        "title": "Algo salió mal",
+        "body": "Los registros que guardaste están a salvo. Recarga la página para continuar.",
+        "load_title": "Esta página no se cargó",
+        "load_body": "Puede que se haya perdido la conexión o que FarmSync se acabe de actualizar. Recarga para intentarlo de nuevo.",
+        "reload": "Recargar"
     }
 }

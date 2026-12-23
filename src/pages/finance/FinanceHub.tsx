@@ -6,6 +6,7 @@ import { useAuth } from '@/contexts/AuthContext';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { calculateCreditScore, calculateLoanEligibility, creditScoreLabel } from '@/lib/financialCalc';
+import { fetchAllRows } from '@/lib/fetchAllRows';
 import { totalOfType } from '@/lib/financeSummary';
 import { Loader2, TrendingUp, Shield, CreditCard, Wallet } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
@@ -23,14 +24,19 @@ const FinanceHub = () => {
                 supabase.from('harvests').select('id', { count: 'exact', head: true }),
                 // The add-transaction form sets only category_id, so the type may live on the category.
                 // Fetch both and classify client-side rather than filtering on financial_transactions.type.
-                supabase.from('financial_transactions').select('amount, type, category:financial_categories(type)'),
+                fetchAllRows((from, to) =>
+                    supabase
+                        .from('financial_transactions')
+                        .select('amount, type, category:financial_categories(type)', { count: 'exact' })
+                        .order('id')
+                        .range(from, to),
+                ),
                 supabase.from('payments').select('*').order('created_at', { ascending: false }).limit(5),
             ]);
             if (harvests.error) throw harvests.error;
-            if (transactions.error) throw transactions.error;
             if (payments.error) throw payments.error;
 
-            const totalRevenue = totalOfType(transactions.data || [], 'income');
+            const totalRevenue = totalOfType(transactions, 'income');
             const score = calculateCreditScore(harvests.count ?? 0, totalRevenue);
             return {
                 score,

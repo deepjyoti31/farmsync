@@ -8,6 +8,7 @@ import { supabase } from '@/integrations/supabase/client';
 import { Button } from '@/components/ui/button';
 import { rainAdvice } from '@/lib/dashboard';
 import { cn } from '@/lib/utils';
+import { isCurrentForecast } from '@/lib/weatherAdvice';
 
 interface WeatherWidgetProps {
   farmId: string | null;
@@ -55,25 +56,22 @@ const WeatherWidget: React.FC<WeatherWidgetProps> = ({ farmId }) => {
   // 0 is a valid latitude or longitude, so test for presence rather than truthiness.
   const hasCoords = farm?.gps_latitude != null && farm?.gps_longitude != null;
 
-  const { data: weather, isLoading, isFetching, refetch } = useQuery({
+  const { data: savedWeather, isLoading, isFetching, refetch, dataUpdatedAt } = useQuery({
     queryKey: ['weather', farmId, farm?.gps_latitude, farm?.gps_longitude],
     queryFn: async () => {
       if (!farm || !hasCoords) return null;
-      try {
-        const { data, error } = await supabase.functions.invoke('get-weather', {
-          body: { latitude: farm.gps_latitude, longitude: farm.gps_longitude },
-        });
-        if (error) throw error;
-        return data as WeatherData;
-      } catch {
-        return null;
-      }
+      const { data, error } = await supabase.functions.invoke('get-weather', {
+        body: { latitude: farm.gps_latitude, longitude: farm.gps_longitude },
+      });
+      if (error) throw error;
+      return data as WeatherData;
     },
     enabled: !!farm && hasCoords,
     refetchInterval: 1000 * 60 * 30,
     retry: false,
   });
 
+  const weather = isCurrentForecast(dataUpdatedAt) ? savedWeather : null;
   const wet = rainAdvice(weather?.forecast);
   const place = [farm?.village, farm?.district].filter(Boolean).join(', ');
 

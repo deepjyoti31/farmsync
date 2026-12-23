@@ -15,7 +15,8 @@ npx supabase db push
 
 In the Supabase dashboard:
 
-- **Authentication > URL Configuration**: set the Site URL to your production domain and add it to the redirect allow list, so confirmation emails link to the right place.
+- **Authentication > URL Configuration**: set the Site URL to your production domain, and add `https://<your-domain>/reset-password` to the redirect URLs, so confirmation and password emails link to the right place.
+- **Authentication > Emails > SMTP Settings**: set up your own mail server. Supabase's built-in one is for trying things out: it sends only a few emails an hour, which password resets quickly use up.
 - **Authentication > Providers > Email**: decide whether email confirmation is required.
 
 ## 2. Edge functions
@@ -72,7 +73,7 @@ Upload `dist/` to your host. Because FarmSync is a single-page app, the host mus
 - [ ] `scripts/test-db.sh` passes on the release commit (CI does this)
 - [ ] Only public keys in `VITE_` variables; the service role key is never in the frontend
 - [ ] Mapbox token restricted to your production domain in the Mapbox dashboard
-- [ ] Supabase Auth Site URL and redirect URLs point at the production domain
+- [ ] Supabase Auth Site URL and redirect URLs point at the production domain, including `/reset-password`
 - [ ] `WEATHER_API_KEY` set as a function secret and both edge functions deployed
 - [ ] HTTPS enabled (required for the PWA service worker)
 - [ ] Database backups enabled for your Supabase plan

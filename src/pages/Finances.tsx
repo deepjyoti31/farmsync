@@ -19,6 +19,7 @@ import { KpiTile } from '@/components/dashboard/SideCards';
 import { supabase } from '@/integrations/supabase/client';
 import { formatMoney } from '@/lib/dashboard';
 import { getDateRange } from '@/lib/dateRanges';
+import { fetchAllRows } from '@/lib/fetchAllRows';
 import { categoryTotals, monthlySeries, transactionType } from '@/lib/financeSummary';
 import { toCsv, downloadCsv } from '@/lib/csv';
 import { toHectares } from '@/lib/yieldAnalytics';
@@ -52,13 +53,16 @@ const Finances = () => {
     queryKey: ['financial_transactions', farmId],
     enabled: !!farmId,
     queryFn: async () => {
-      const { data, error } = await supabase
-        .from('financial_transactions')
-        .select('*, category:financial_categories(name, type)')
-        .eq('farm_id', farmId!)
-        .order('transaction_date', { ascending: false });
-      if (error) throw error;
-      return data ?? [];
+      // All of them: the totals and the chart are added up from this list.
+      return fetchAllRows((from, to) =>
+        supabase
+          .from('financial_transactions')
+          .select('*, category:financial_categories(name, type)', { count: 'exact' })
+          .eq('farm_id', farmId!)
+          .order('transaction_date', { ascending: false })
+          .order('id')
+          .range(from, to),
+      );
     },
   });
 
@@ -66,7 +70,8 @@ const Finances = () => {
     queryKey: ['fields', farmId, 'hectares'],
     enabled: !!farmId,
     queryFn: async () => {
-      const { data } = await supabase.from('fields').select('area, area_unit').eq('farm_id', farmId!);
+      const { data, error } = await supabase.from('fields').select('area, area_unit').eq('farm_id', farmId!);
+      if (error) throw error;
       return (data ?? []).reduce((s, f) => s + (toHectares(Number(f.area) || 0, f.area_unit) ?? 0), 0);
     },
   });

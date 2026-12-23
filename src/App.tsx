@@ -3,14 +3,16 @@ import { Toaster } from "@/components/ui/toaster";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { QueryClient } from "@tanstack/react-query";
-import { PersistQueryClientProvider } from "@tanstack/react-query-persist-client";
+import { PersistQueryClientProvider, removeOldestQuery } from "@tanstack/react-query-persist-client";
 import { createSyncStoragePersister } from "@tanstack/query-sync-storage-persister";
 import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 import { AuthProvider } from "./contexts/AuthContext";
 import ProtectedRoute from "./components/auth/ProtectedRoute";
 import PageLoader from "./components/common/PageLoader";
+import ErrorBoundary from "./components/common/ErrorBoundary";
 import { I18nProvider } from "./components/providers/I18nProvider";
 import { useDirection } from "./hooks/useDirection";
+import { hasDataToKeep, OFFLINE_CACHE_MS, serializeOfflineCache } from "./lib/offlineCache";
 import "./i18n";
 
 // Pages are loaded on demand so each route ships only the code it needs.
@@ -19,6 +21,8 @@ const MainLayout = lazy(() => import("./components/layout/MainLayout"));
 const LandingPage = lazy(() => import("./pages/LandingPage"));
 const Login = lazy(() => import("./pages/Login"));
 const Signup = lazy(() => import("./pages/Signup"));
+const ForgotPassword = lazy(() => import("./pages/ForgotPassword"));
+const ResetPassword = lazy(() => import("./pages/ResetPassword"));
 const NotFound = lazy(() => import("./pages/NotFound"));
 
 const Dashboard = lazy(() => import("./pages/Dashboard"));
@@ -53,14 +57,23 @@ const StandardDetail = lazy(() => import("./pages/compliance/StandardDetail"));
 const queryClient = new QueryClient({
   defaultOptions: {
     queries: {
-      gcTime: 1000 * 60 * 60 * 24, // 24 hours, so cached data survives offline use
+      gcTime: OFFLINE_CACHE_MS, // as long as the saved copy, so cached data survives offline use
     },
   },
 });
 
 const persister = createSyncStoragePersister({
   storage: window.localStorage,
+  serialize: serializeOfflineCache,
+  // When the browser's storage is full, drop the oldest records rather than saving nothing.
+  retry: removeOldestQuery,
 });
+
+const persistOptions = {
+  persister,
+  maxAge: OFFLINE_CACHE_MS,
+  dehydrateOptions: { shouldDehydrateQuery: hasDataToKeep },
+};
 
 const AppContent = () => {
   useDirection(); // Handle RTL direction
@@ -72,6 +85,8 @@ const AppContent = () => {
         <Route path="/landing" element={<LandingPage />} />
         <Route path="/login" element={<Login />} />
         <Route path="/signup" element={<Signup />} />
+        <Route path="/forgot-password" element={<ForgotPassword />} />
+        <Route path="/reset-password" element={<ResetPassword />} />
         <Route
           path="/dashboard"
           element={
@@ -126,19 +141,21 @@ const AppContent = () => {
 
 const App = () => {
   return (
-    <PersistQueryClientProvider client={queryClient} persistOptions={{ persister }}>
-      <TooltipProvider>
-        <I18nProvider>
-          <Toaster />
-          <Sonner />
-          <BrowserRouter>
-            <AuthProvider>
-              <AppContent />
-            </AuthProvider>
-          </BrowserRouter>
-        </I18nProvider>
-      </TooltipProvider>
-    </PersistQueryClientProvider>
+    <ErrorBoundary fullScreen>
+      <PersistQueryClientProvider client={queryClient} persistOptions={persistOptions}>
+        <TooltipProvider>
+          <I18nProvider>
+            <Toaster />
+            <Sonner />
+            <BrowserRouter>
+              <AuthProvider>
+                <AppContent />
+              </AuthProvider>
+            </BrowserRouter>
+          </I18nProvider>
+        </TooltipProvider>
+      </PersistQueryClientProvider>
+    </ErrorBoundary>
   );
 };
 

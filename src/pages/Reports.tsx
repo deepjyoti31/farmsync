@@ -47,6 +47,7 @@ import { Link } from 'react-router-dom';
 import { parseISO } from 'date-fns';
 import { supabase } from '@/integrations/supabase/client';
 import { getDateRange } from '@/lib/dateRanges';
+import { fetchAllRows } from '@/lib/fetchAllRows';
 import { downloadCsv, toCsv } from '@/lib/csv';
 import { toast } from '@/hooks/use-toast';
 import FarmSelector from '@/components/farms/FarmSelector';
@@ -71,23 +72,17 @@ const Reports = () => {
       const { startDate, endDate } = getDateRange(dateRange);
       
       // Query financial transactions from Supabase
-      const { data, error } = await supabase
-        .from('financial_transactions')
-        .select(`
-          *,
-          financial_categories(name, type)
-        `)
-        .eq('farm_id', selectedFarmId)
-        .gte('transaction_date', startDate)
-        .lte('transaction_date', endDate)
-        .order('transaction_date', { ascending: true });
-      
-      if (error) {
-        console.error('Error fetching transactions:', error);
-        throw error;
-      }
-      
-      return data || [];
+      return fetchAllRows((from, to) =>
+        supabase
+          .from('financial_transactions')
+          .select('*, financial_categories(name, type)', { count: 'exact' })
+          .eq('farm_id', selectedFarmId)
+          .gte('transaction_date', startDate)
+          .lte('transaction_date', endDate)
+          .order('transaction_date', { ascending: true })
+          .order('id')
+          .range(from, to),
+      );
     },
     enabled: !!selectedFarmId && reportType === 'financial',
   });

@@ -103,6 +103,11 @@ const Login = () => {
                       />
                     </FormControl>
                     <FormMessage />
+                    <div className="flex justify-end">
+                      <Link to="/forgot-password" className="inline-flex min-h-11 items-center text-sm font-semibold text-primary hover:underline">
+                        {t('auth.forgot_password')}
+                      </Link>
+                    </div>
                   </FormItem>
                 )}
               />

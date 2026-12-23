@@ -75,6 +75,8 @@ const Community = () => {
         supabase.from('profiles').select('id', { count: 'exact', head: true }),
         supabase.from('forum_posts').select('id', { count: 'exact', head: true }),
       ]);
+      const failed = members.error ?? discussions.error;
+      if (failed) throw failed;
       return {
         members: members.count ?? 0,
         discussions: discussions.count ?? 0,

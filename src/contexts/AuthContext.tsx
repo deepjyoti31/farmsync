@@ -1,9 +1,11 @@
-import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
-import { Session, User } from '@supabase/supabase-js';
+import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
+import { isAuthRetryableFetchError, Session, User } from '@supabase/supabase-js';
 import { useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { useNavigate } from 'react-router-dom';
 import { toast } from '@/hooks/use-toast';
+import { endPasswordRecovery, openedFromRecoveryLink } from '@/lib/passwordRecovery';
+import { readStoredSession, removeStoredSession, sessionOutOfReach } from '@/lib/storedSession';
 
 import { Organization } from '@/types/rbac';
 
@@ -34,6 +36,8 @@ const orgKey = (userId: string) => `farmsync.org.${userId}`;
 // The last workspace list that loaded, so the app still knows which workspace
 // it is in (and which farms belong to it) when it is opened without a connection.
 const orgListKey = (userId: string) => `farmsync.orgs.${userId}`;
+/** How long a slow connection may take to renew the session before the app opens with the saved one. */
+const RENEWAL_WAIT_MS = 3000;
 
 const readCachedOrganizations = (userId: string): { orgs: Organization[]; roles: Record<string, string> } | null => {
   try {
@@ -74,6 +78,14 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   // Whose workspaces are in state; compared with the current user below.
   const [organizationsLoadedFor, setOrganizationsLoadedFor] = useState<string | null>(null);
 
+  // True while the app runs on the session saved on this device because it
+  // could not be renewed yet, i.e. there is no signal.
+  const onSavedSession = useRef(false);
+  // Set by signing out without a signal, until someone signs in again.
+  const signedOutOffline = useRef(false);
+  // Goes up each time a saved session is renewed, to reload what could not be loaded.
+  const [renewals, setRenewals] = useState(0);
+
   const navigate = useNavigate();
   const queryClient = useQueryClient();
   const userId = user?.id ?? null;
@@ -92,6 +104,21 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     },
     [userId],
   );
+
+  /** Put a loaded workspace list in state. */
+  const showOrganizations = useCallback((forUser: string, orgs: Organization[], nextRoles: Record<string, string>) => {
+    setOrganizations(orgs);
+    setRoles(nextRoles);
+
+    // Keep the selected organization if the user still belongs to it (with its
+    // latest name), otherwise fall back to the last one used, then personal.
+    setCurrentOrganizationState((current) => {
+      const stillMember = current && orgs.find((o) => o.id === current.id);
+      if (stillMember) return stillMember;
+      const remembered = orgs.find((o) => o.id === readStorage(orgKey(forUser)));
+      return remembered ?? orgs.find((o) => o.is_personal) ?? orgs[0] ?? null;
+    });
+  }, []);
 
   const refreshOrganizations = useCallback(async () => {
     if (!userId) return;
@@ -126,60 +153,109 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         nextRoles = Object.fromEntries((members ?? []).filter((m) => m.organization).map((m) => [(m.organization as Organization).id, m.role]));
         writeStorage(orgListKey(userId), JSON.stringify({ orgs, roles: nextRoles }));
       }
-      setOrganizations(orgs);
-      setRoles(nextRoles);
-
-      // Keep the selected organization if the user still belongs to it (with its
-      // latest name), otherwise fall back to the last one used, then personal.
-      setCurrentOrganizationState((current) => {
-        const stillMember = current && orgs.find((o) => o.id === current.id);
-        if (stillMember) return stillMember;
-        const remembered = orgs.find((o) => o.id === readStorage(orgKey(userId)));
-        return remembered ?? orgs.find((o) => o.is_personal) ?? orgs[0] ?? null;
-      });
+      showOrganizations(userId, orgs, nextRoles);
     } catch (err) {
       console.error('Unexpected error loading organizations:', err);
     } finally {
       setIsLoadingOrganizations(false);
       setOrganizationsLoadedFor(userId);
     }
-  }, [userId]);
+  }, [userId, showOrganizations]);
 
-  useEffect(() => {
-    const applySession = (event: string | null, currentSession: Session | null) => {
-      setSession(currentSession);
-      setUser(currentSession?.user ?? null);
+  const applySession = useCallback(
+    (event: string | null, currentSession: Session | null) => {
+      if (event === 'SIGNED_IN') signedOutOffline.current = false;
+      if (signedOutOffline.current && currentSession) {
+        // A renewal was under way when the person signed out without a signal,
+        // and brought the session back. Finish signing out now that it can.
+        setTimeout(() => void supabase.auth.signOut(), 0);
+        return;
+      }
 
-      const nextId = currentSession?.user?.id ?? null;
+      // No session, but not signed out and one still saved on the device: it
+      // only could not be renewed. Carry on with it so records stay readable.
+      const nextSession = currentSession ?? (event === 'SIGNED_OUT' ? null : readStoredSession());
+      setSession(nextSession);
+      setUser(nextSession?.user ?? null);
+
+      const nextId = nextSession?.user?.id ?? null;
       if (event === 'SIGNED_OUT') {
         queryClient.clear();
         writeStorage(CACHE_OWNER_KEY, null);
         resetOrganizations();
+        endPasswordRecovery();
       } else if (nextId) {
         const owner = readStorage(CACHE_OWNER_KEY);
         if (owner && owner !== nextId) queryClient.clear();
         writeStorage(CACHE_OWNER_KEY, nextId);
       }
-    };
 
+      if (!currentSession) {
+        onSavedSession.current = !!nextSession;
+      } else if (onSavedSession.current) {
+        // The signal is back and the session renewed: load what is out of date.
+        onSavedSession.current = false;
+        void queryClient.invalidateQueries();
+        setRenewals((n) => n + 1);
+      }
+    },
+    [queryClient, resetOrganizations],
+  );
+
+  useEffect(() => {
     // Subscribe once. Supabase replays the current session as INITIAL_SESSION.
     const {
       data: { subscription },
     } = supabase.auth.onAuthStateChange((event, currentSession) => applySession(event, currentSession));
 
-    supabase.auth.getSession().then(({ data: { session: currentSession } }) => {
-      applySession(null, currentSession);
+    // On a connection too weak to renew the session, open with the saved one.
+    // Not from a password email: that link is about to replace the session.
+    const wait = setTimeout(() => {
+      if (openedFromRecoveryLink() || !readStoredSession()) return;
+      applySession(null, null);
       setLoading(false);
-    });
+    }, RENEWAL_WAIT_MS);
 
-    return () => subscription.unsubscribe();
-  }, [queryClient, resetOrganizations]);
+    supabase.auth
+      .getSession()
+      .then(({ data: { session: currentSession } }) => {
+        clearTimeout(wait);
+        applySession(null, currentSession);
+      })
+      .catch((err) => console.error('Error reading the session:', err))
+      .finally(() => setLoading(false));
 
-  // Load organizations when the signed-in user changes (not on every token refresh).
+    return () => {
+      clearTimeout(wait);
+      subscription.unsubscribe();
+    };
+  }, [applySession]);
+
+  // Load organizations when the signed-in user changes (not on every token
+  // refresh) and when the signal returns. The list saved on the device is shown
+  // meanwhile, so pages do not wait for it on a slow connection.
   useEffect(() => {
-    if (userId) refreshOrganizations();
-    else resetOrganizations();
-  }, [userId, refreshOrganizations, resetOrganizations]);
+    if (!userId) {
+      resetOrganizations();
+      return;
+    }
+    const cached = readCachedOrganizations(userId);
+    if (cached) {
+      showOrganizations(userId, cached.orgs, cached.roles);
+      setOrganizationsLoadedFor(userId);
+    }
+    refreshOrganizations();
+  }, [userId, renewals, showOrganizations, refreshOrganizations, resetOrganizations]);
+
+  // The link in a password email opens the site's home page when the reset page
+  // is missing from Supabase's list of allowed redirects.
+  useEffect(() => {
+    if (userId && openedFromRecoveryLink() && window.location.pathname !== '/reset-password') {
+      navigate('/reset-password', { replace: true });
+    }
+    // Once per sign-in: people may leave the page afterwards.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [userId]);
 
   const signUp = async (email: string, password: string, metadata: { first_name: string; last_name: string }) => {
     try {
@@ -241,8 +317,16 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
   const signOut = async () => {
     try {
-      const { error } = await supabase.auth.signOut();
-      if (error) throw error;
+      const { error } = sessionOutOfReach() ? { error: null } : await supabase.auth.signOut();
+      if (error && !isAuthRetryableFetchError(error)) throw error;
+
+      // No signal, so the server could not be told. Still sign this device out,
+      // so the next person on a shared phone does not see these records.
+      if (readStoredSession()) {
+        signedOutOffline.current = true;
+        removeStoredSession();
+        applySession('SIGNED_OUT', null);
+      }
 
       toast({
         title: 'Signed out',

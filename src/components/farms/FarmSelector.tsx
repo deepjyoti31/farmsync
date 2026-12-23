@@ -35,9 +35,13 @@ const FarmSelector: React.FC<FarmSelectorProps> = ({
 
   // Keep the selection inside this workspace: pick the first farm when nothing
   // (or a farm of another workspace, or a deleted one) is selected, and clear
-  // it when the workspace has no farms.
+  // it when the workspace has no farms. A list saved on the device is good
+  // enough to pick from while it refreshes, or when it cannot (no signal). Wait
+  // for the refresh before clearing or replacing a selection, though: the farm
+  // may be newer than the saved list.
   React.useEffect(() => {
-    if (isPending || isFetching || error) return;
+    if (isPending) return;
+    if (farms.length === 0 ? isFetching || error : isFetching && selectedFarmId) return;
     if (farms.some((farm) => farm.id === selectedFarmId)) return;
     const next = farms[0]?.id ?? null;
     if (next !== selectedFarmId) onFarmChange(next);
@@ -54,15 +58,17 @@ const FarmSelector: React.FC<FarmSelectorProps> = ({
 
   const selectedFarm = farms.find(farm => farm.id === selectedFarmId);
 
-  // Toast once per error, not on every render.
+  // Toast once per error, not on every render. With a saved list to show there
+  // is nothing to report: the offline banner already says the data is not fresh.
+  const nothingToShow = farms.length === 0;
   React.useEffect(() => {
-    if (!error) return;
+    if (!error || !nothingToShow) return;
     toast({
       title: 'Error',
       description: (error as Error).message || 'Failed to load farms.',
       variant: 'destructive',
     });
-  }, [error]);
+  }, [error, nothingToShow]);
 
   return (
     <div className="flex items-center space-x-2">
