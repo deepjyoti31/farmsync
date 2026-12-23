@@ -1314,6 +1314,8 @@ export type Database = {
           id: string
           interest_rate: number
           provider: string
+          repayment: string
+          start_date: string | null
           status: string | null
           term_months: number
         }
@@ -1324,6 +1326,8 @@ export type Database = {
           id?: string
           interest_rate: number
           provider: string
+          repayment?: string
+          start_date?: string | null
           status?: string | null
           term_months: number
         }
@@ -1334,6 +1338,8 @@ export type Database = {
           id?: string
           interest_rate?: number
           provider?: string
+          repayment?: string
+          start_date?: string | null
           status?: string | null
           term_months?: number
         }

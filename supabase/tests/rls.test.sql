@@ -363,6 +363,23 @@ SELECT pg_temp.expect_invalid('a cost cannot be linked to a planting of another 
 DELETE FROM public.field_crops WHERE id = :hill_crop;
 SELECT pg_temp.expect('deleting the planting keeps the cost', (SELECT count(*) FROM public.financial_transactions WHERE id = :seed_cost AND field_crop_id IS NULL), 1);
 
+-- 6g. Loans and insurance policies are kept by owners and admins ------------------
+INSERT INTO public.loans (farm_id, provider, amount, interest_rate, term_months, start_date, repayment, status)
+    VALUES (:alert_farm, 'Kisan Credit Card', 50000, 7, 12, CURRENT_DATE, 'at_end', 'active');
+SELECT pg_temp.expect('an owner records a loan repaid in one go', (SELECT count(*) FROM public.loans WHERE repayment = 'at_end'), 1);
+SELECT pg_temp.expect_invalid('a loan is repaid monthly or at the end',
+    format('INSERT INTO public.loans (farm_id, provider, amount, interest_rate, term_months, repayment) VALUES (%L, %L, 1, 1, 1, %L)',
+           'abababab-0000-0000-0000-000000000031', 'x', 'never'));
+SELECT pg_temp.expect_invalid('a policy cannot end before it starts',
+    format('INSERT INTO public.insurance_policies (farm_id, provider, policy_number, coverage_type, premium_amount, coverage_amount, start_date, end_date) VALUES (%L, %L, %L, %L, 1, 1, CURRENT_DATE, CURRENT_DATE - 1)',
+           'abababab-0000-0000-0000-000000000031', 'x', '1', 'Crop'));
+SET LOCAL request.jwt.claim.sub = 'ffffffff-1111-0000-0000-00000000000a';
+SELECT pg_temp.expect_denied('a team viewer cannot record a loan',
+    format('INSERT INTO public.loans (farm_id, provider, amount, interest_rate, term_months) VALUES (%L, %L, 1, 1, 1)', 'abababab-0000-0000-0000-000000000031', 'x'));
+SELECT pg_temp.expect_denied('a team viewer cannot record a policy',
+    format('INSERT INTO public.insurance_policies (farm_id, provider, policy_number, coverage_type, premium_amount, coverage_amount, start_date, end_date) VALUES (%L, %L, %L, %L, 1, 1, CURRENT_DATE, CURRENT_DATE)',
+           'abababab-0000-0000-0000-000000000031', 'x', '1', 'Crop'));
+
 -- 7. Every public table has RLS enabled and at least one policy -----------------
 RESET ROLE;
 SELECT pg_temp.expect('all public tables have RLS enabled',

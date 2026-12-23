@@ -37,7 +37,7 @@ type TableNameMapping = {
   [key in EntityType]: TableName;
 };
 
-type DeletableTable = TableName | 'tasks';
+type DeletableTable = TableName | 'tasks' | 'loans' | 'insurance_policies';
 
 /**
  * Delete one row by id. Returns null on success, or a message saying why the
