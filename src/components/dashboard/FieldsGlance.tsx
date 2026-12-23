@@ -1,3 +1,4 @@
+import { named } from '@/lib/names';
 import React from 'react';
 import { useTranslation } from 'react-i18next';
 import FarmMap, { StageLegend, stageSwatch, type FieldStage } from '@/components/fields/FarmMap';
@@ -32,7 +33,7 @@ const FieldsGlance = ({ fields }: { fields: GlanceField[] }) => {
                 <span className="truncate text-[13px] text-muted-foreground">{f.summary}</span>
               </span>
               <span className="whitespace-nowrap font-mono text-[13px] text-[#34453A] dark:text-muted-foreground">
-                {f.area} {f.areaUnit}
+                {f.area} {named(f.areaUnit)}
               </span>
             </li>
           ))}

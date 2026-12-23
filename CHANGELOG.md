@@ -7,6 +7,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ### Added
 
+- **Every screen in six languages**: English, Hindi, Spanish, French, Chinese and Arabic, including dates, units, categories, crop and animal names and weather. Before, most pages were in English whatever the language. The translations are machine-made and need a review by native speakers.
 - **Saving without a signal**: tasks, money, plantings and harvests, stock, animal health and production, and input and water logs are kept on the device and sent in order when the connection returns. The top bar shows how many are waiting, and lists any the server refused.
 - **Profit by crop** on Analytics: income, costs, cost per hectare and break-even price for each planting, crop or field. Link an entry to a planting when recording it or in the list on Finances. Migration `20261223130000_money_per_planting.sql`.
 - **Alerts** for low, finished and expiring stock, vaccinations and treatments, machine services, late tasks, and frost, extreme heat and heavy rain in the forecast. They go away by themselves once dealt with, and Settings chooses which ones to get. This replaces email and SMS switches that did nothing. Migration `20261223120000_farm_alerts.sql`; redeploy `get-weather` for rain amounts.
@@ -28,6 +29,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ### Fixed
 
+- In Arabic, everything inside tabs, and menus and lists, was still laid out from left to right, spacing and icons were on the wrong side in many places, and chart labels covered the chart.
+- Reports drew every field's area as acres, also when it was measured in hectares or bigha.
 - Opening the app without a signal showed "Could not load your farms" after an 11 second wait, although the records were saved on the device. Saved records now appear at once, stay for 14 days instead of 24 hours, and are no longer dropped or replaced by zeros when a refresh fails.
 - Opening the app without a signal more than an hour after last using it led to the login page. It now opens with the saved session and renews it when the signal returns. Signing out also works without a signal.
 - Income, expenses, profit and yields left out everything past the first 1,000 records, without saying so.

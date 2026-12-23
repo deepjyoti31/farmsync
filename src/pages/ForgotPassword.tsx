@@ -63,7 +63,7 @@ const ForgotPassword = () => {
               )}
             />
             <Button type="submit" size="lg" className="w-full" disabled={sending}>
-              {sending && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+              {sending && <Loader2 className="me-2 h-4 w-4 animate-spin" />}
               {sending ? t('auth.reset.sending') : t('auth.reset.send')}
             </Button>
           </form>

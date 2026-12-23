@@ -1,5 +1,6 @@
 import { t } from 'i18next';
 
+import { format } from 'date-fns';
 import React, { useState, useEffect } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
@@ -245,7 +246,7 @@ const Community = () => {
                     />
                     <div className="flex justify-end">
                       <Button onClick={handleCreatePost}>
-                        <SendHorizontal className="mr-2 h-4 w-4" />
+                        <SendHorizontal className="me-2 h-4 w-4" />
                         {t('community.post')}
                       </Button>
                     </div>
@@ -299,7 +300,7 @@ const Community = () => {
                                     <div>
                                       <p className="font-medium">{post.user?.first_name} {post.user?.last_name}</p>
                                       <p className="text-xs text-muted-foreground">
-                                        {new Date(post.created_at).toLocaleDateString()}
+                                        {format(new Date(post.created_at), 'd MMM yyyy')}
                                       </p>
                                     </div>
                                   </div>
@@ -313,7 +314,7 @@ const Community = () => {
                                       className={post.liked ? 'text-primary' : undefined}
                                       onClick={() => toggleLike(post)}
                                     >
-                                      <ThumbsUp className={`h-4 w-4 mr-1 ${post.liked ? 'fill-current' : ''}`} />
+                                      <ThumbsUp className={`h-4 w-4 me-1 ${post.liked ? 'fill-current' : ''}`} />
                                       {post.like_count || 0}
                                     </Button>
                                     <Button
@@ -322,7 +323,7 @@ const Community = () => {
                                       aria-expanded={openComments === post.id}
                                       onClick={() => setOpenComments((id) => (id === post.id ? null : post.id))}
                                     >
-                                      <MessageCircle className="h-4 w-4 mr-1" />
+                                      <MessageCircle className="h-4 w-4 me-1" />
                                       {post.comment_count || 0}
                                     </Button>
                                   </div>
@@ -358,7 +359,7 @@ const Community = () => {
                         {getCategoryIcon(tip.category)}
                         <h4 className="font-medium text-sm">{tip.title}</h4>
                         {tip.is_verified && (
-                          <Badge variant="outline" className="ml-auto text-xs">{t('community.verified')}</Badge>
+                          <Badge variant="outline" className="ms-auto text-xs">{t('community.verified')}</Badge>
                         )}
                       </div>
                       <p className="text-xs text-muted-foreground">{tip.content}</p>

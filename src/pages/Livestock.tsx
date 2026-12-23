@@ -1,3 +1,4 @@
+import { named } from '@/lib/names';
 import { t } from 'i18next';
 import React, { useMemo, useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
@@ -70,7 +71,7 @@ const Livestock = () => {
         if (status === 'active' && !isActive) return false;
         if (status === 'gone' && isActive) return false;
         if (type !== ALL && (a.livestock_type?.name ?? t('livestock.animal')) !== type) return false;
-        if (q && !`${a.tag_id ?? ''} ${a.breed ?? ''} ${a.livestock_type?.name ?? ''} ${a.notes ?? ''}`.toLowerCase().includes(q)) return false;
+        if (q && !`${a.tag_id ?? ''} ${a.breed ?? ''} ${a.livestock_type?.name ?? ''} ${named(a.livestock_type?.name)} ${a.notes ?? ''}`.toLowerCase().includes(q)) return false;
         return true;
       })
       .sort((a, b) => (a.livestock_type?.name ?? '').localeCompare(b.livestock_type?.name ?? '') || (a.tag_id ?? '').localeCompare(b.tag_id ?? '', undefined, { numeric: true }));
@@ -134,16 +135,16 @@ const Livestock = () => {
       ) : (
         <div className="flex flex-col gap-6">
           <div className="grid grid-cols-[repeat(auto-fit,minmax(200px,1fr))] gap-3">
-            <KpiTile label={t('livestock.on_the_farm')} value={String(herd.active)} note={gone > 0 ? t('livestock.sold_or_died', { gone }) : 'animals'} />
+            <KpiTile label={t('livestock.on_the_farm')} value={String(herd.active)} note={gone > 0 ? t('livestock.sold_or_died', { gone }) : t('livestock.animals_note')} />
             <KpiTile
               label={t('livestock.herd')}
               value={String(herd.byType.length)}
-              note={herd.byType.slice(0, 3).map((t) => `${t.count} ${t.name.toLowerCase()}`).join(' · ') || 'types'}
+              note={herd.byType.slice(0, 3).map((group) => `${group.count} ${named(group.name).toLowerCase()}`).join(' · ') || t('livestock.types_note')}
             />
             <KpiTile
               label={t('livestock.health_checks_due')}
               value={String(due.length)}
-              note={late > 0 ? `${late} overdue` : due.length > 0 ? t('livestock.in_the_next_two_weeks') : t('livestock.nothing_in_the_next_two_weeks')}
+              note={late > 0 ? t('common.overdue_count', { n: late }) : due.length > 0 ? t('livestock.in_the_next_two_weeks') : t('livestock.nothing_in_the_next_two_weeks')}
             />
           </div>
 
@@ -178,7 +179,7 @@ const Livestock = () => {
               {herd.byType.length > 1 && (
                 <div role="group" aria-label={t('livestock.animal_type')} className="flex flex-wrap gap-2">
                   {typeChip(t('livestock.all_types'), null, ALL)}
-                  {herd.byType.map((t) => typeChip(t.name, t.count, t.name))}
+                  {herd.byType.map((group) => typeChip(named(group.name), group.count, group.name))}
                 </div>
               )}
             </div>

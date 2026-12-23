@@ -79,7 +79,14 @@ A farm belongs to the user who created it and optionally to one organization. Me
 
 ## Internationalisation
 
-Translations live in `public/locales/<lang>/translation.json` and are loaded on demand by `i18next-http-backend`. The language is detected from the query string, cookie, local storage or browser, and Arabic switches the document to right-to-left via `useDirection`. Not every page is translated yet; new user-facing strings should be added to the English file and referenced with `t()`.
+Every text on screen comes from `public/locales/<lang>/translation.json`, in English, Hindi, Spanish, French, Chinese and Arabic. The language is detected from the query string, cookie, local storage or browser, and can be changed in the top bar and in Settings. All languages are stored with the app, so it also opens without a signal in each of them.
+
+- Components and helpers call `t` from `i18next` directly. `src/components/providers/LanguageScope.tsx` starts the app afresh when the language changes, so nothing on screen outlives the change. Labels defined at module level are getters (`get label() { return t('...') }`), because the texts are not loaded yet when the module is.
+- Values stored in the database (categories, crops, animals, units, statuses, weather conditions) stay in English there and are shown with `named(value)` from `src/lib/names.ts`. What people typed themselves is not in its list and is shown as it is.
+- `src/lib/dateLocale.ts` sets the language of dates for date-fns.
+- Arabic is laid out from right to left. Use the start and end classes (`ms-`, `pe-`, `start-`, `text-end`), not left and right ones. Charts and maps keep their direction (`src/index.css`).
+- CSV files and the audit PDF are in English in every language.
+- `src/locales.test.ts` fails when a language lacks a text, a plural form or a filled-in value, or when the code asks for a text that does not exist. `e2e/languages.spec.ts` looks for English texts left on the everyday screens.
 
 ## Edge functions
 

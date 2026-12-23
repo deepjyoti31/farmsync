@@ -76,7 +76,7 @@ const UserMenu = ({ variant = 'default', onNavigate }: UserMenuProps) => {
         {variant === 'sidebar' ? (
           <button
             type="button"
-            className="flex w-full items-center gap-2.5 rounded-[10px] px-2 py-1.5 text-left text-sidebar-foreground transition-colors hover:bg-sidebar-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sidebar-ring"
+            className="flex w-full items-center gap-2.5 rounded-[10px] px-2 py-1.5 text-start text-sidebar-foreground transition-colors hover:bg-sidebar-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sidebar-ring"
           >
             <Avatar className="h-9 w-9">
               <AvatarImage src={user?.user_metadata?.avatar_url || ""} alt="" />
@@ -103,16 +103,16 @@ const UserMenu = ({ variant = 'default', onNavigate }: UserMenuProps) => {
         <DropdownMenuLabel>{t('layout.user_menu.my_account')}</DropdownMenuLabel>
         <DropdownMenuSeparator />
         <DropdownMenuItem onClick={handleProfileClick}>
-          <User className="mr-2 h-4 w-4" />
+          <User className="me-2 h-4 w-4" />
           <span>{t('layout.user_menu.profile')}</span>
         </DropdownMenuItem>
         <DropdownMenuItem onClick={handleSettingsClick}>
-          <Settings className="mr-2 h-4 w-4" />
+          <Settings className="me-2 h-4 w-4" />
           <span>{t('layout.user_menu.settings')}</span>
         </DropdownMenuItem>
         <DropdownMenuSeparator />
         <DropdownMenuItem onClick={handleLogout}>
-          <LogOut className="mr-2 h-4 w-4" />
+          <LogOut className="me-2 h-4 w-4" />
           <span>{t('layout.user_menu.logout')}</span>
         </DropdownMenuItem>
       </DropdownMenuContent>

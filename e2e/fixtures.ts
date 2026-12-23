@@ -35,7 +35,7 @@ export class Farmer {
       organizations: [{ id: org, name: 'Personal', is_personal: true, owner_id: this.id }],
       organization_members: [{ id: randomUUID(), user_id: this.id, organization_id: org, role: 'owner' }],
       farms: [{ id: this.farmId, name: 'River Farm', user_id: this.id, organization_id: org, village: 'Majuli', district: 'Majuli', state: 'Assam', total_area: 4, area_unit: 'acres', gps_latitude: 26.9, gps_longitude: 94.2 }],
-      fields: [{ id: this.fieldId, farm_id: this.farmId, name: 'East field', area: 2, area_unit: 'acres', soil_type: 'Loam', soil_ph: 6.5, boundaries: null }],
+      fields: [{ id: this.fieldId, farm_id: this.farmId, name: 'East field', area: 2, area_unit: 'acres', soil_type: 'Loamy', soil_ph: 6.5, boundaries: null }],
       crops: [{ id: this.wheatId, name: 'Wheat', variety: null, growing_duration: 120 }],
       financial_categories: [{ id: randomUUID(), name: 'Seeds', type: 'expense' }, { id: randomUUID(), name: 'Crop sales', type: 'income' }],
       inventory_categories: [{ id: randomUUID(), name: 'Seeds', type: 'input' }],

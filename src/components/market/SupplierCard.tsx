@@ -1,3 +1,4 @@
+import { named } from '@/lib/names';
 import { t } from 'i18next';
 import React from 'react';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
@@ -22,9 +23,9 @@ const SupplierCard: React.FC<SupplierCardProps> = ({ supplier }) => {
                                 <CheckCircle className="h-4 w-4 text-info" />
                             )}
                         </div>
-                        <CardDescription className="mt-1">{supplier.category}</CardDescription>
+                        <CardDescription className="mt-1">{named(supplier.category)}</CardDescription>
                     </div>
-                    <Badge variant="secondary">{supplier.category}</Badge>
+                    <Badge variant="secondary">{named(supplier.category)}</Badge>
                 </div>
             </CardHeader>
             <CardContent>

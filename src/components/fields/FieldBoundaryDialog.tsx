@@ -100,7 +100,7 @@ const FieldBoundaryDialog = ({ open, onOpenChange, field, fallbackCenter }: Fiel
           <label className="flex items-center gap-3 rounded-xl bg-background px-4 py-3 text-sm">
             <Checkbox checked={updateArea} onCheckedChange={(c) => setUpdateArea(c === true)} disabled={inUnit === null} />
             <span>
-              {t('fields.set_the_area_to')} <strong className="font-mono">{inUnit !== null ? `${inUnit.toFixed(2)} ${named(field.area_unit)}` : `${hectares.toFixed(2)} ha`}</strong>{' '}
+              {t('fields.set_the_area_to')} <strong className="font-mono">{inUnit !== null ? `${inUnit.toFixed(2)} ${named(field.area_unit)}` : t('units.with.hectares', { n: hectares.toFixed(2) })}</strong>{' '}
               <span className="text-muted-foreground">{t('fields.area_now', { area: field.area, unit: named(field.area_unit) })}</span>
             </span>
           </label>

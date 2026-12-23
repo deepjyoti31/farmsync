@@ -1,6 +1,5 @@
 import React, { Suspense, lazy } from 'react';
 import { Toaster } from "@/components/ui/toaster";
-import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { QueryClient } from "@tanstack/react-query";
 import { PersistQueryClientProvider, removeOldestQuery } from "@tanstack/react-query-persist-client";
@@ -149,7 +148,6 @@ const App = () => {
         <TooltipProvider>
           <I18nProvider>
             <Toaster />
-            <Sonner />
             <BrowserRouter>
               <AuthProvider>
                 <AppContent />

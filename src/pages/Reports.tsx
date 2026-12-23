@@ -45,7 +45,8 @@ import {
 } from '@/components/ui/select';
 import { useQuery } from '@tanstack/react-query';
 import { Link } from 'react-router-dom';
-import { parseISO } from 'date-fns';
+import { format, parseISO } from 'date-fns';
+import { fromHectares, toHectares } from '@/lib/yieldAnalytics';
 import { supabase } from '@/integrations/supabase/client';
 import { getDateRange } from '@/lib/dateRanges';
 import { fetchAllRows } from '@/lib/fetchAllRows';
@@ -186,17 +187,19 @@ const Reports = () => {
   const fieldAreaData = React.useMemo(() => {
     if (!fieldsData || fieldsData.length === 0) return [];
     
-    return fieldsData.map(field => ({
-      name: field.name,
-      area: Number(field.area) || 0
-    }));
+    return fieldsData.map((field) => {
+      // The bars share one axis, so fields measured in other units are converted.
+      const hectares = toHectares(Number(field.area) || 0, field.area_unit);
+      const acres = hectares === null ? Number(field.area) || 0 : (fromHectares(hectares, 'acres') ?? 0);
+      return { name: field.name, area: Math.round(acres * 100) / 100 };
+    });
   }, [fieldsData]);
   
   // Helper function to format month labels
   function formatMonthLabel(monthYear: string) {
     const [year, month] = monthYear.split('-');
     const date = new Date(parseInt(year), parseInt(month) - 1, 1);
-    return date.toLocaleDateString('en-US', { month: 'short', year: '2-digit' });
+    return format(date, 'MMM yy');
   }
   
   // Calculate summary stats
@@ -335,7 +338,7 @@ const Reports = () => {
                   </CardHeader>
                   <CardContent>
                     <div className="flex items-center">
-                      <TrendingUp className="h-5 w-5 text-leaf mr-2" />
+                      <TrendingUp className="h-5 w-5 text-leaf me-2" />
                       <span className="text-2xl font-bold">₹{totalIncome.toLocaleString()}</span>
                     </div>
                   </CardContent>
@@ -349,7 +352,7 @@ const Reports = () => {
                   </CardHeader>
                   <CardContent>
                     <div className="flex items-center">
-                      <TrendingUp className="h-5 w-5 text-destructive mr-2" />
+                      <TrendingUp className="h-5 w-5 text-destructive me-2" />
                       <span className="text-2xl font-bold">₹{totalExpenses.toLocaleString()}</span>
                     </div>
                   </CardContent>
@@ -363,7 +366,7 @@ const Reports = () => {
                   </CardHeader>
                   <CardContent>
                     <div className="flex items-center">
-                      <TrendingUp className="h-5 w-5 text-info mr-2" />
+                      <TrendingUp className="h-5 w-5 text-info me-2" />
                       <span className="text-2xl font-bold">₹{netProfit.toLocaleString()}</span>
                     </div>
                   </CardContent>
@@ -395,8 +398,8 @@ const Reports = () => {
                         <YAxis {...AXIS_PROPS} tickFormatter={compactRupees} width={60} />
                         <Tooltip {...TOOLTIP_PROPS} />
                         <Legend />
-                        <Bar dataKey="income" name="Income" fill={CHART.income} />
-                        <Bar dataKey="expenses" name="Expenses" fill={CHART.expense} />
+                        <Bar dataKey="income" name={t('analytics.income')} fill={CHART.income} />
+                        <Bar dataKey="expenses" name={t('money.expenses')} fill={CHART.expense} />
                       </BarChart>
                     </ResponsiveContainer>
                   )}
@@ -468,7 +471,7 @@ const Reports = () => {
                           <Line
                             type="monotone"
                             dataKey="profit"
-                            name="Profit/Loss"
+                            name={t('reports.profit_loss')}
                             stroke={CHART.single}
                             strokeWidth={2}
                             dot={{ r: 4 }}
@@ -509,7 +512,7 @@ const Reports = () => {
                         <YAxis {...AXIS_PROPS} />
                         <Tooltip {...TOOLTIP_PROPS} />
                         <Legend />
-                        <Bar dataKey="area" name="Area (acres)" fill={CHART.single} />
+                        <Bar dataKey="area" name={t('reports.area_acres')} fill={CHART.single} />
                       </BarChart>
                     </ResponsiveContainer>
                   )}
@@ -597,39 +600,39 @@ const Reports = () => {
             <CardContent>
               <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                 <Button variant="outline" className="justify-start h-auto py-4 px-4" onClick={() => setReportType('financial')}>
-                  <FileText className="h-5 w-5 mr-2" />
-                  <div className="text-left">
+                  <FileText className="h-5 w-5 me-2" />
+                  <div className="text-start">
                     <p className="font-semibold">{t('reports.financial_summary')}</p>
                     <p className="text-sm text-muted-foreground">{t('reports.income_and_expense_details')}</p>
                   </div>
                 </Button>
                 <Button variant="outline" className="justify-start h-auto py-4 px-4" asChild>
                   <Link to="/dashboard/analytics">
-                  <FileText className="h-5 w-5 mr-2" />
-                  <div className="text-left">
+                  <FileText className="h-5 w-5 me-2" />
+                  <div className="text-start">
                     <p className="font-semibold">{t('reports.crop_production')}</p>
                     <p className="text-sm text-muted-foreground">{t('reports.yield_and_harvest_statistics')}</p>
                   </div>
                   </Link>
                 </Button>
                 <Button variant="outline" className="justify-start h-auto py-4 px-4" onClick={() => setReportType('equipment')}>
-                  <FileText className="h-5 w-5 mr-2" />
-                  <div className="text-left">
+                  <FileText className="h-5 w-5 me-2" />
+                  <div className="text-start">
                     <p className="font-semibold">{t('reports.equipment_usage')}</p>
                     <p className="text-sm text-muted-foreground">{t('reports.maintenance_and_utilization')}</p>
                   </div>
                 </Button>
                 <Button variant="outline" className="justify-start h-auto py-4 px-4" onClick={() => setReportType('production')}>
-                  <FileText className="h-5 w-5 mr-2" />
-                  <div className="text-left">
+                  <FileText className="h-5 w-5 me-2" />
+                  <div className="text-start">
                     <p className="font-semibold">{t('reports.field_analysis')}</p>
                     <p className="text-sm text-muted-foreground">{t('reports.soil_and_productivity_data')}</p>
                   </div>
                 </Button>
                 <Button variant="outline" className="justify-start h-auto py-4 px-4" asChild>
                   <Link to="/dashboard/inventory">
-                  <FileText className="h-5 w-5 mr-2" />
-                  <div className="text-left">
+                  <FileText className="h-5 w-5 me-2" />
+                  <div className="text-start">
                     <p className="font-semibold">{t('reports.inventory_status')}</p>
                     <p className="text-sm text-muted-foreground">{t('reports.stock_levels_and_usage')}</p>
                   </div>

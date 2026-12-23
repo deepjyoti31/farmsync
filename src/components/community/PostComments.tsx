@@ -1,4 +1,5 @@
 import { t } from 'i18next';
+import { format } from 'date-fns';
 import React, { useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { Loader2, SendHorizontal } from 'lucide-react';
@@ -65,7 +66,7 @@ const PostComments: React.FC<PostCommentsProps> = ({ postId, userId, onChanged }
           {comments.map((c) => (
             <li key={c.id} className="rounded-md bg-muted/50 px-3 py-2 text-sm">
               <span className="font-medium">{c.author}</span>
-              <span className="text-xs text-muted-foreground"> · {new Date(c.created_at).toLocaleDateString()}</span>
+              <span className="text-xs text-muted-foreground"> · {format(new Date(c.created_at), 'd MMM yyyy')}</span>
               <p className="mt-0.5 whitespace-pre-line">{c.content}</p>
             </li>
           ))}

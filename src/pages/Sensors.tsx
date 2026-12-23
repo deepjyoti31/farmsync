@@ -288,7 +288,7 @@ const Sensors = () => {
                                                     <p className="text-sm text-muted-foreground capitalize">{named(device.type)}</p>
                                                 </div>
                                             </div>
-                                            <div className="text-right">
+                                            <div className="text-end">
                                                 <div className={`flex items-center gap-2 text-sm ${device.is_active ? 'text-leaf' : 'text-muted-foreground'}`}>
                                                     <div className={`h-2 w-2 rounded-full ${device.is_active ? 'bg-leaf' : 'bg-muted-foreground'}`} />
                                                     {device.is_active ? t('sensors.active') : t('sensors.inactive')}

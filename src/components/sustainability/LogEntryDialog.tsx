@@ -93,7 +93,7 @@ const LogEntryDialog: React.FC<LogEntryDialogProps> = ({ kind, farmId, open, onO
             table: 'sustainability_logs',
             op: 'insert',
             rowId: newRowId(),
-            label: `${form.product_name.trim()}: ${quantity} ${unit}`,
+            label: `${form.product_name.trim()}: ${quantity} ${named(unit)}`,
             values: {
               field_id: form.field_id,
               log_date: form.date,
@@ -110,7 +110,7 @@ const LogEntryDialog: React.FC<LogEntryDialogProps> = ({ kind, farmId, open, onO
             table: 'water_usage',
             op: 'insert',
             rowId: newRowId(),
-            label: `${quantity} ${unit}`,
+            label: `${quantity} ${named(unit)}`,
             values: { field_id: form.field_id, usage_date: form.date, volume: quantity, unit, source: form.source },
             view,
           },
@@ -212,7 +212,7 @@ const LogEntryDialog: React.FC<LogEntryDialogProps> = ({ kind, farmId, open, onO
             <DialogFooter>
               <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>{t('sustainability.cancel')}</Button>
               <Button type="submit" disabled={saving}>
-                {saving && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+                {saving && <Loader2 className="me-2 h-4 w-4 animate-spin" />}
                 {t('sustainability.save')}
               </Button>
             </DialogFooter>

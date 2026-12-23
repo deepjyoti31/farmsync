@@ -180,11 +180,11 @@ const AddTransactionForm: React.FC<AddTransactionFormProps> = ({ farmId, onSucce
               <Button
                 variant="outline"
                 className={cn(
-                  "w-full justify-start text-left font-normal",
+                  "w-full justify-start text-start font-normal",
                   !transactionDate && "text-muted-foreground"
                 )}
               >
-                <CalendarIcon className="mr-2 h-4 w-4" />
+                <CalendarIcon className="me-2 h-4 w-4" />
                 {transactionDate ? format(transactionDate, "PPP") : t('money.select_date')}
               </Button>
             </PopoverTrigger>

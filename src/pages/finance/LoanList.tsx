@@ -48,7 +48,7 @@ const LoanList = () => {
               actions={
                 <>
                   <Button disabled title={t('finance.loan_applications_are_coming_soon')}>
-                      <Plus className="h-4 w-4 mr-2" />
+                      <Plus className="h-4 w-4 me-2" />
                       {t('finance.apply_for_loan')}
                   </Button>
                 </>
@@ -95,11 +95,11 @@ const LoanList = () => {
                                         </div>
                                         <div>
                                             <dt className="text-muted-foreground">{t('finance.interest')}</dt>
-                                            <dd className="font-semibold">{Number(loan.interest_rate)}% p.a.</dd>
+                                            <dd className="font-semibold">{t('finance.yearly_rate', { rate: Number(loan.interest_rate) })}</dd>
                                         </div>
                                         <div>
                                             <dt className="text-muted-foreground">{t('finance.term')}</dt>
-                                            <dd className="font-semibold">{loan.term_months} months</dd>
+                                            <dd className="font-semibold">{t('finance.months', { n: loan.term_months })}</dd>
                                         </div>
                                         <div>
                                             <dt className="text-muted-foreground">{t('finance.monthly_payment')}</dt>

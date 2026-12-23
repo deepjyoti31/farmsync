@@ -44,8 +44,8 @@ export const LivestockTable: React.FC<LivestockTableProps> = ({ livestock, onDel
     </TableHeader>
     <TableBody>
       {livestock.map((animal) => {
-        const status = STATUS[(animal.status || 'active').toLowerCase()] ?? { variant: 'secondary' as const, label: animal.status ?? '' };
-        const name = animal.livestock_type?.name || t('livestock.animal');
+        const status = STATUS[(animal.status || 'active').toLowerCase()] ?? { variant: 'secondary' as const, label: named(animal.status) };
+        const name = named(animal.livestock_type?.name) || t('livestock.animal');
         return (
           <TableRow key={animal.id}>
             <TableCell className="ps-5 font-mono text-[13px] md:ps-6">{animal.tag_id ? `#${animal.tag_id}` : '·'}</TableCell>

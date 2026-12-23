@@ -86,7 +86,7 @@ const StandardDetail = () => {
     return (
         <div className="space-y-6">
             <Button variant="ghost" onClick={() => navigate('/dashboard/compliance')} className="mb-4">
-                <ArrowLeft className="h-4 w-4 mr-2" /> {t('compliance.back_to_compass')}
+                <ArrowLeft className="rtl:rotate-180 h-4 w-4 me-2" /> {t('compliance.back_to_compass')}
             </Button>
 
             <PageHeader

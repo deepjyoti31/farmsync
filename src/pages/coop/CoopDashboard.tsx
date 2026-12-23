@@ -1,3 +1,4 @@
+import { named } from '@/lib/names';
 import { t } from 'i18next';
 
 import React, { useEffect, useState, useRef } from 'react';
@@ -89,7 +90,7 @@ const CoopDashboard = () => {
             if (orgIdRef.current !== orgId) return;
             const counts = new Map<string, number>();
             for (const p of plantings || []) {
-                const name = p.crops?.name ?? p.name ?? t('coop.other');
+                const name = (named(p.crops?.name) || p.name) ?? t('coop.other');
                 counts.set(name, (counts.get(name) ?? 0) + 1);
             }
             setCropDistribution(
@@ -116,10 +117,10 @@ const CoopDashboard = () => {
               actions={
                 <>
                   <Button asChild variant="outline" size="sm">
-                      <Link to="/dashboard/coop/orders"><ShoppingCart className="h-4 w-4 mr-2" />{t('coop.bulk_orders')}</Link>
+                      <Link to="/dashboard/coop/orders"><ShoppingCart className="h-4 w-4 me-2" />{t('coop.bulk_orders')}</Link>
                   </Button>
                   <Button asChild variant="outline" size="sm">
-                      <Link to="/dashboard/coop/batches"><Package className="h-4 w-4 mr-2" />{t('coop.produce_batches')}</Link>
+                      <Link to="/dashboard/coop/batches"><Package className="h-4 w-4 me-2" />{t('coop.produce_batches')}</Link>
                   </Button>
                 </>
               }
@@ -141,7 +142,7 @@ const CoopDashboard = () => {
                         <MapIcon className="h-4 w-4 text-muted-foreground" />
                     </CardHeader>
                     <CardContent>
-                        <div className="text-2xl font-bold">{stats.totalArea.toFixed(1)} ha</div>
+                        <div className="text-2xl font-bold">{t('units.with.hectares', { n: stats.totalArea.toFixed(1) })}</div>
                     </CardContent>
                 </Card>
                 <Card>

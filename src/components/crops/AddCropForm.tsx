@@ -296,7 +296,7 @@ const AddCropForm: React.FC<AddCropFormProps> = ({ farmId, onSuccess, onCancel }
                         {fieldsByFarm[farmId].name}
                       </SelectItem>
                       {fieldsByFarm[farmId].fields.map((fieldItem: any) => (
-                        <SelectItem key={fieldItem.id} value={fieldItem.id} className="pl-6">
+                        <SelectItem key={fieldItem.id} value={fieldItem.id} className="ps-6">
                           {fieldItem.name} ({fieldItem.area} {named(fieldItem.area_unit)})
                         </SelectItem>
                       ))}
@@ -321,14 +321,14 @@ const AddCropForm: React.FC<AddCropFormProps> = ({ farmId, onSuccess, onCancel }
                     <FormControl>
                       <Button
                         variant={"outline"}
-                        className="pl-3 text-left font-normal"
+                        className="ps-3 text-start font-normal"
                       >
                         {field.value ? (
                           format(field.value, "PPP")
                         ) : (
                           <span>{t('crops.pick_a_date')}</span>
                         )}
-                        <CalendarIcon className="ml-auto h-4 w-4 opacity-50" />
+                        <CalendarIcon className="ms-auto h-4 w-4 opacity-50" />
                       </Button>
                     </FormControl>
                   </PopoverTrigger>
@@ -354,7 +354,7 @@ const AddCropForm: React.FC<AddCropFormProps> = ({ farmId, onSuccess, onCancel }
                 <FormLabel>
                   {t('crops.expected_harvest_date')}
                   {cropId && plantingDate && (
-                    <span className="text-xs text-muted-foreground ml-2">
+                    <span className="text-xs text-muted-foreground ms-2">
                       {t('crops.auto_calculated')}
                     </span>
                   )}
@@ -364,14 +364,14 @@ const AddCropForm: React.FC<AddCropFormProps> = ({ farmId, onSuccess, onCancel }
                     <FormControl>
                       <Button
                         variant={"outline"}
-                        className="pl-3 text-left font-normal"
+                        className="ps-3 text-start font-normal"
                       >
                         {field.value ? (
                           format(field.value, "PPP")
                         ) : (
                           <span>{t('crops.pick_a_date')}</span>
                         )}
-                        <CalendarIcon className="ml-auto h-4 w-4 opacity-50" />
+                        <CalendarIcon className="ms-auto h-4 w-4 opacity-50" />
                       </Button>
                     </FormControl>
                   </PopoverTrigger>

@@ -1,3 +1,4 @@
+import { named } from '@/lib/names';
 import { t } from 'i18next';
 import React from 'react';
 import { Link } from 'react-router-dom';
@@ -112,14 +113,14 @@ const Weather = () => {
                   {t('weather.now')}
                 </h2>
                 <span className="font-display text-[56px] font-bold leading-none">{Math.round(weather.current.temperature)}°</span>
-                <span className="text-muted-foreground">{weather.current.condition}</span>
+                <span className="text-muted-foreground">{named(weather.current.condition)}</span>
               </div>
             </div>
             <dl className="grid flex-[1_1_320px] grid-cols-3 gap-3">
               {[
                 [t('weather.humidity'), `${weather.current.humidity}%`],
-                [t('weather.wind'), `${weather.current.wind_speed} km/h`],
-                [t('weather.rain_today'), `${weather.current.precipitation} mm`],
+                [t('weather.wind'), t('units.with.kmh', { n: weather.current.wind_speed })],
+                [t('weather.rain_today'), t('units.with.mm', { n: weather.current.precipitation })],
               ].map(([k, v]) => (
                 <div key={k} className="rounded-xl bg-background p-3.5">
                   <dt className="text-xs text-muted-foreground">{k}</dt>
@@ -144,11 +145,11 @@ const Weather = () => {
                       <span className="font-mono text-xs text-muted-foreground">{format(parseISO(d.date), 'd MMM')}</span>
                     </span>
                     <WeatherIcon condition={d.condition} className="h-8 w-8" />
-                    <span className="text-sm text-muted-foreground">{d.condition}</span>
+                    <span className="text-sm text-muted-foreground">{named(d.condition)}</span>
                     <span className="font-mono">
                       <span className="sr-only">{t('weather.high')} </span>
                       {Math.round(d.temperature_max)}°<span className="text-muted-foreground"> / </span>
-                      <span className="sr-only">low </span>
+                      <span className="sr-only">{t('weather.low')} </span>
                       <span className="text-muted-foreground">{Math.round(d.temperature_min)}°</span>
                     </span>
                     <span className="flex flex-col gap-1">
@@ -201,8 +202,8 @@ const Weather = () => {
                     <YAxis {...AXIS_PROPS} unit="°" width={44} />
                     <Tooltip {...TOOLTIP_PROPS} formatter={(v: number) => `${v}°`} />
                     <Legend iconType="plainline" wrapperStyle={{ fontSize: 13 }} />
-                    <Line type="monotone" dataKey="high" name="High" stroke={HIGH} strokeWidth={2} dot={{ r: 4, fill: HIGH, stroke: '#FFFFFF', strokeWidth: 2 }} />
-                    <Line type="monotone" dataKey="low" name="Low" stroke={LOW} strokeWidth={2} dot={{ r: 4, fill: LOW, stroke: '#FFFFFF', strokeWidth: 2 }} />
+                    <Line type="monotone" dataKey="high" name={t('weather.high')} stroke={HIGH} strokeWidth={2} dot={{ r: 4, fill: HIGH, stroke: '#FFFFFF', strokeWidth: 2 }} />
+                    <Line type="monotone" dataKey="low" name={t('weather.low')} stroke={LOW} strokeWidth={2} dot={{ r: 4, fill: LOW, stroke: '#FFFFFF', strokeWidth: 2 }} />
                   </LineChart>
                 </ResponsiveContainer>
               </div>
@@ -218,7 +219,7 @@ const Weather = () => {
                     <XAxis {...AXIS_PROPS} dataKey="day" />
                     <YAxis {...AXIS_PROPS} unit="%" domain={[0, 100]} width={44} />
                     <Tooltip {...TOOLTIP_PROPS} formatter={(v: number) => `${v}%`} />
-                    <Bar dataKey="rain" name="Chance of rain" fill={CHART.water} radius={[4, 4, 0, 0]} maxBarSize={36} />
+                    <Bar dataKey="rain" name={t('weather.chance_of_rain')} fill={CHART.water} radius={[4, 4, 0, 0]} maxBarSize={36} />
                   </BarChart>
                 </ResponsiveContainer>
               </div>

@@ -1,3 +1,4 @@
+import { workspaceName } from '@/lib/names';
 import { t } from 'i18next';
 
 import React from 'react';
@@ -38,13 +39,13 @@ const OrgSwitcher = ({ variant = 'default' }: { variant?: 'default' | 'sidebar' 
                         <button
                             type="button"
                             aria-label={t('team.switch_workspace')}
-                            className="flex min-h-[52px] w-full items-center gap-2.5 rounded-xl border border-sidebar-border bg-sidebar-accent px-2.5 py-2 text-left text-sidebar-foreground transition-colors hover:bg-[#1E3A28] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sidebar-ring"
+                            className="flex min-h-[52px] w-full items-center gap-2.5 rounded-xl border border-sidebar-border bg-sidebar-accent px-2.5 py-2 text-start text-sidebar-foreground transition-colors hover:bg-[#1E3A28] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sidebar-ring"
                         >
                             <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#2E5A3E] text-[13px] font-bold">
-                                {(currentOrganization?.name || '?').slice(0, 2).toUpperCase()}
+                                {(workspaceName(currentOrganization) || '?').slice(0, 2).toUpperCase()}
                             </span>
                             <span className="flex min-w-0 flex-1 flex-col">
-                                <span className="truncate text-sm font-semibold">{currentOrganization?.name || t('team.select_workspace')}</span>
+                                <span className="truncate text-sm font-semibold">{workspaceName(currentOrganization) || t('team.select_workspace')}</span>
                                 <span className="truncate text-xs text-sidebar-muted">{currentOrganization?.is_personal ? t('team.personal') : t('team.team')}</span>
                             </span>
                             <ChevronsUpDown className="h-4 w-4 shrink-0 text-sidebar-muted" aria-hidden="true" />
@@ -61,10 +62,10 @@ const OrgSwitcher = ({ variant = 'default' }: { variant?: 'default' | 'sidebar' 
                                 <Building2 className="h-4 w-4 shrink-0" />
                             )}
                             <span className="truncate">
-                                {currentOrganization?.name || t('team.select_organization')}
+                                {workspaceName(currentOrganization) || t('team.select_organization')}
                             </span>
                         </div>
-                        <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
+                        <ChevronsUpDown className="ms-2 h-4 w-4 shrink-0 opacity-50" />
                     </Button>
                     )}
                 </DropdownMenuTrigger>
@@ -77,9 +78,9 @@ const OrgSwitcher = ({ variant = 'default' }: { variant?: 'default' | 'sidebar' 
                             className="gap-2"
                         >
                             <User className="h-4 w-4" />
-                            <span className="truncate">{personalOrg.name}</span>
+                            <span className="truncate">{workspaceName(personalOrg)}</span>
                             {currentOrganization?.id === personalOrg.id && (
-                                <Check className="ml-auto h-4 w-4" />
+                                <Check className="ms-auto h-4 w-4" />
                             )}
                         </DropdownMenuItem>
                     )}
@@ -96,7 +97,7 @@ const OrgSwitcher = ({ variant = 'default' }: { variant?: 'default' | 'sidebar' 
                                 <Building2 className="h-4 w-4" />
                                 <span className="truncate">{org.name}</span>
                                 {currentOrganization?.id === org.id && (
-                                    <Check className="ml-auto h-4 w-4" />
+                                    <Check className="ms-auto h-4 w-4" />
                                 )}
                             </DropdownMenuItem>
                         ))}

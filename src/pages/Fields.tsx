@@ -25,7 +25,6 @@ import type { Field } from '@/types';
 import { cn } from '@/lib/utils';
 
 type Unit = 'hectares' | 'acres' | 'bigha';
-const UNIT_SHORT: Record<Unit, string> = { hectares: 'ha', acres: 'ac', bigha: 'bigha' };
 const UNIT_KEY = 'farmsync.fields.unit';
 
 const BADGE_FOR_STAGE: Record<FieldStage, 'default' | 'warning' | 'outline' | 'info' | 'secondary'> = {
@@ -94,19 +93,19 @@ const Fields = () => {
         .map((p) => ({ p, prog: cropProgress(p, now) }))
         .filter(({ prog }) => prog.stage !== 'harvested')
         .sort((a, b) => b.prog.percent - a.prog.percent)[0];
-      const cropName = live ? live.p.crop?.name || live.p.name || t('fields.crop') : null;
+      const cropName = live ? named(live.p.crop?.name) || live.p.name || t('fields.crop') : null;
       const summary = !live
         ? t('fields.nothing_planted')
         : live.prog.stage === 'planned'
-          ? `${cropName} · sowing ${format(parseISO(live.p.planting_date), 'd MMM')}`
-          : `${cropName} · day ${live.prog.day}`;
+          ? t('fields.sowing_on', { crop: cropName, date: format(parseISO(live.p.planting_date), 'd MMM') })
+          : t('fields.on_day', { crop: cropName, day: live.prog.day });
       const hectares = toHectares(Number(f.area) || 0, f.area_unit) ?? (Number(f.area) || 0);
       return { ...f, stage: fieldStage(plantings, now), summary, live, hectares, mapped: outerRings(f.boundaries).length > 0 };
     });
   }, [rows]);
 
   const selected = fields.find((f) => f.id === selectedId) ?? fields[0] ?? null;
-  const showArea = (hectares: number) => `${(fromHectares(hectares, unit) ?? hectares).toFixed(1)} ${UNIT_SHORT[unit]}`;
+  const showArea = (hectares: number) => t(`units.with.${unit}`, { n: (fromHectares(hectares, unit) ?? hectares).toFixed(1) });
   const totalHa = fields.reduce((s, f) => s + f.hectares, 0);
   const mappedCount = fields.filter((f) => f.mapped).length;
   const underCrop = fields.filter((f) => f.stage === 'growing' || f.stage === 'ready').length;

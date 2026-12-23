@@ -1,5 +1,6 @@
 import { named } from '@/lib/names';
 import { t } from 'i18next';
+import { format } from 'date-fns';
 import React, { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -78,7 +79,7 @@ const ListingInquiries: React.FC<{ listingId: string }> = ({ listingId }) => {
             {inquiries.map((q) => (
                 <li key={q.id} className="space-y-2 rounded-md border p-3 text-sm">
                     <div className="flex items-center justify-between gap-2">
-                        <span className="text-xs text-muted-foreground">{q.created_at ? new Date(q.created_at).toLocaleString() : ''}</span>
+                        <span className="text-xs text-muted-foreground">{q.created_at ? format(new Date(q.created_at), 'd MMM yyyy, HH:mm') : ''}</span>
                         <span className="text-xs font-medium capitalize">{named(q.status)}</span>
                     </div>
                     <p className="whitespace-pre-line">{q.message}</p>
@@ -208,9 +209,9 @@ const InquiryDialog: React.FC<InquiryDialogProps> = ({ listing, open, onOpenChan
                                 <FormItem>
                                     <FormLabel>{t('market.your_offer_price_optional')}</FormLabel>
                                     <div className="relative">
-                                        <span className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground">₹</span>
+                                        <span className="absolute start-3 top-1/2 -translate-y-1/2 text-muted-foreground">₹</span>
                                         <FormControl>
-                                            <Input type="number" step="0.01" className="pl-7" placeholder={t('market.if_different_from_listed_price')} {...field} />
+                                            <Input type="number" step="0.01" className="ps-7" placeholder={t('market.if_different_from_listed_price')} {...field} />
                                         </FormControl>
                                     </div>
                                     <FormMessage />
@@ -241,7 +242,7 @@ const InquiryDialog: React.FC<InquiryDialogProps> = ({ listing, open, onOpenChan
                                 {t('market.cancel')}
                             </Button>
                             <Button type="submit" disabled={isSubmitting}>
-                                {isSubmitting && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+                                {isSubmitting && <Loader2 className="me-2 h-4 w-4 animate-spin" />}
                                 {t('market.send_inquiry')}
                             </Button>
                         </DialogFooter>

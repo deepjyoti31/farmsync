@@ -324,7 +324,7 @@ const Tasks = () => {
                               {initials(who)}
                             </span>
                           )}
-                          <span className={cn('w-[72px] shrink-0 text-end font-mono text-[13px]', late ? 'font-medium text-rust' : 'text-muted-foreground')}>
+                          <span className={cn('min-w-[72px] shrink-0 text-end font-mono text-[13px]', late ? 'font-medium text-rust' : 'text-muted-foreground')}>
                             {dueLabel(task)}
                           </span>
                           {!done && (
@@ -394,7 +394,7 @@ const Tasks = () => {
               <div className="flex flex-col gap-2">
                 {!isCompleted(selected) ? (
                   <Badge variant={PRIORITY_VARIANT[prio(selected)] ?? 'secondary'} className="self-start">
-                    {PRIORITY_LABELS[prio(selected)]} priority
+                    {t('tasks.priority_value', { priority: PRIORITY_LABELS[prio(selected)] })}
                   </Badge>
                 ) : (
                   <Badge variant="info" className="self-start">{t('tasks.done')}</Badge>

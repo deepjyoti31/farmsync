@@ -155,7 +155,7 @@ const ProductionCard: React.FC<ProductionCardProps> = ({ farmId, animals }) => {
                   <CartesianGrid {...GRID_PROPS} />
                   <XAxis {...AXIS_PROPS} dataKey="label" interval={6} />
                   <YAxis {...AXIS_PROPS} width={40} />
-                  <Tooltip {...TOOLTIP_PROPS} formatter={(v) => [`${v} ${unit}`, activeType]} />
+                  <Tooltip {...TOOLTIP_PROPS} formatter={(v) => [`${v} ${unit}`, named(activeType)]} />
                   <Bar dataKey="quantity" fill={CHART.single} radius={[3, 3, 0, 0]} />
                 </BarChart>
               </ResponsiveContainer>
@@ -225,7 +225,7 @@ const ProductionCard: React.FC<ProductionCardProps> = ({ farmId, animals }) => {
             <DialogFooter>
               <Button type="button" variant="outline" onClick={() => setOpen(false)}>{t('livestock.cancel')}</Button>
               <Button type="submit" disabled={saving}>
-                {saving && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+                {saving && <Loader2 className="me-2 h-4 w-4 animate-spin" />}
                 {t('livestock.save')}
               </Button>
             </DialogFooter>

@@ -126,7 +126,7 @@ const Settings = () => {
         />
 
         <Tabs defaultValue="account" className="w-full">
-          <TabsList className="grid w-full grid-cols-3 mb-6">
+          <TabsList className="mb-6 grid h-auto w-full grid-cols-3 [&>button]:h-full [&>button]:min-h-10 [&>button]:whitespace-normal [&>button]:px-2 [&>button]:leading-tight">
             <TabsTrigger value="account">{t('settings.account_security')}</TabsTrigger>
             <TabsTrigger value="notifications">{t('settings.notifications')}</TabsTrigger>
             <TabsTrigger value="preferences">{t('settings.preferences')}</TabsTrigger>
@@ -136,7 +136,7 @@ const Settings = () => {
             <Card>
               <CardHeader>
                 <CardTitle className="flex items-center">
-                  <Lock className="mr-2 h-5 w-5" />
+                  <Lock className="me-2 h-5 w-5" />
                   {t('settings.security_settings')}
                 </CardTitle>
                 <CardDescription>
@@ -197,12 +197,12 @@ const Settings = () => {
                     >
                       {isUpdatingPassword ? (
                         <>
-                          <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                          <Loader2 className="me-2 h-4 w-4 animate-spin" />
                           {t('settings.updating')}
                         </>
                       ) : (
                         <>
-                          <Key className="mr-2 h-4 w-4" />
+                          <Key className="me-2 h-4 w-4" />
                           {t('settings.update_password')}
                         </>
                       )}
@@ -221,7 +221,7 @@ const Settings = () => {
             <Card>
               <CardHeader>
                 <CardTitle className="flex items-center">
-                  <Globe className="mr-2 h-5 w-5" />
+                  <Globe className="me-2 h-5 w-5" />
                   {t('settings.system_preferences')}
                 </CardTitle>
                 <CardDescription>
@@ -260,12 +260,12 @@ const Settings = () => {
                 >
                   {isUpdatingLanguage ? (
                     <>
-                      <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                      <Loader2 className="me-2 h-4 w-4 animate-spin" />
                       {t('settings.saving')}
                     </>
                   ) : (
                     <>
-                      <Save className="mr-2 h-4 w-4" />
+                      <Save className="me-2 h-4 w-4" />
                       {t('settings.save_preferences')}
                     </>
                   )}

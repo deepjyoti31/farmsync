@@ -273,7 +273,7 @@ const Sustainability = () => {
                                         </p>
                                     </div>
                                     <Button size="sm" onClick={handleExportPdf} disabled={isGeneratingPdf}>
-                                        {isGeneratingPdf ? <Loader2 className="h-4 w-4 mr-2 animate-spin" /> : <Download className="h-4 w-4 mr-2" />}
+                                        {isGeneratingPdf ? <Loader2 className="h-4 w-4 me-2 animate-spin" /> : <Download className="h-4 w-4 me-2" />}
                                         {t('sustainability.download_pdf')}
                                     </Button>
                                 </div>
@@ -284,7 +284,7 @@ const Sustainability = () => {
                                             <p className="text-sm text-muted-foreground">{t('sustainability.complete_input_seed_history')}</p>
                                         </div>
                                         <Button variant="outline" size="sm" onClick={handleExportInputs}>
-                                            <Download className="h-4 w-4 mr-2" /> {t('sustainability.export_csv')}
+                                            <Download className="h-4 w-4 me-2" /> {t('sustainability.export_csv')}
                                         </Button>
                                     </div>
                                     <div className="p-4 border rounded-lg flex justify-between items-center">
@@ -293,7 +293,7 @@ const Sustainability = () => {
                                             <p className="text-sm text-muted-foreground">{t('sustainability.aggregated_consumption_data')}</p>
                                         </div>
                                         <Button variant="outline" size="sm" onClick={handleExportWater}>
-                                            <Download className="h-4 w-4 mr-2" /> {t('sustainability.export_csv')}
+                                            <Download className="h-4 w-4 me-2" /> {t('sustainability.export_csv')}
                                         </Button>
                                     </div>
                                 </div>

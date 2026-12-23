@@ -156,7 +156,7 @@ const FinanceHub = () => {
                                         <div>
                                             <p className="font-medium capitalize">{named(p.transaction_type ?? 'payment')}</p>
                                             <p className="text-muted-foreground">
-                                                {p.created_at ? format(new Date(p.created_at), 'dd MMM yyyy') : ''} · {p.provider}
+                                                {p.created_at ? format(new Date(p.created_at), 'dd MMM yyyy') : ''} · {named(p.provider)}
                                             </p>
                                         </div>
                                         <span className={p.status === 'failed' ? 'text-destructive' : 'font-semibold'}>

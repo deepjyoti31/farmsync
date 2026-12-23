@@ -48,7 +48,7 @@ const SeasonTimeline = ({ plantings, onSelect }: { plantings: TimelinePlanting[]
     [
       t('crops.sown', { plantingdate: format(parseISO(p.planting_date), 'd MMM yyyy') }),
       p.expected_harvest_date ? t('crops.harvest_expected', { expectedharvestdate: format(parseISO(p.expected_harvest_date), 'd MMM yyyy') }) : t('crops.no_harvest_date_yet'),
-      p.actual_harvest_date ? `harvested ${format(parseISO(p.actual_harvest_date), 'd MMM yyyy')}` : null,
+      p.actual_harvest_date ? t('crops.harvested_on', { date: format(parseISO(p.actual_harvest_date), 'd MMM yyyy') }) : null,
     ]
       .filter(Boolean)
       .join(', ');

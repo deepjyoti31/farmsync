@@ -1,3 +1,4 @@
+import { named } from './names';
 import type { Tables } from '@/integrations/supabase/types';
 
 /** A wholesale (mandi) price observation as displayed in the Market page. */
@@ -52,7 +53,7 @@ export function filterMarketPrices(prices: MarketPrice[], filters: MarketFilters
   const state = filters.state && filters.state !== ALL_STATES ? filters.state : null;
 
   return prices.filter((p) => {
-    if (search && !p.commodity.toLowerCase().includes(search) && !p.market.toLowerCase().includes(search)) {
+    if (search && !`${p.commodity} ${named(p.commodity)}`.toLowerCase().includes(search) && !p.market.toLowerCase().includes(search)) {
       return false;
     }
     if (commodity && p.commodity !== commodity) return false;

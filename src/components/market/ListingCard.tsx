@@ -29,8 +29,8 @@ const ListingCard: React.FC<ListingCardProps> = ({ listing, onContact, isOwner }
                         {t('market.no_image')}
                     </div>
                 )}
-                <Badge className="absolute top-2 right-2 bg-white/90 text-black hover:bg-white">
-                    {listing.category}
+                <Badge className="absolute top-2 end-2 bg-white/90 text-black hover:bg-white">
+                    {named(listing.category)}
                 </Badge>
             </div>
 

@@ -1,3 +1,4 @@
+import { named } from '@/lib/names';
 import { t } from 'i18next';
 import React, { useState, useEffect } from 'react';
 import {
@@ -219,9 +220,9 @@ const Market = () => {
         <TabsContent value="prices" className="space-y-6">
           <div className="flex flex-col md:flex-row gap-4">
             <div className="relative flex-grow">
-              <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-muted-foreground h-4 w-4" />
+              <Search className="absolute start-3 top-1/2 transform -translate-y-1/2 text-muted-foreground h-4 w-4" />
               <Input
-                className="pl-10"
+                className="ps-10"
                 placeholder={t('market.search_by_crop_or_market')}
                 value={marketSearchQuery}
                 onChange={(e) => setMarketSearchQuery(e.target.value)}
@@ -235,7 +236,7 @@ const Market = () => {
                 <SelectContent>
                   <SelectItem value="all_commodities">{t('market.all_commodities')}</SelectItem>
                   {marketCommodities.map((c) => (
-                    <SelectItem key={c} value={c}>{c}</SelectItem>
+                    <SelectItem key={c} value={c}>{named(c)}</SelectItem>
                   ))}
                 </SelectContent>
               </Select>
@@ -298,7 +299,7 @@ const Market = () => {
                   {latestPerMarket.map((item, idx) => (
                     <TableRow key={idx}>
                       <TableCell className="font-medium">
-                        {item.commodity}
+                        {named(item.commodity)}
                         {item.variety && <span className="text-xs text-muted-foreground"> ({item.variety})</span>}
                       </TableCell>
                       <TableCell>{item.market}</TableCell>
@@ -325,9 +326,9 @@ const Market = () => {
         <TabsContent value="buy" className="space-y-6">
           <div className="flex flex-col md:flex-row gap-4">
             <div className="relative flex-grow">
-              <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-muted-foreground h-4 w-4" />
+              <Search className="absolute start-3 top-1/2 transform -translate-y-1/2 text-muted-foreground h-4 w-4" />
               <Input
-                className="pl-10"
+                className="ps-10"
                 placeholder={t('market.search_listings')}
                 value={listingSearch}
                 onChange={(e) => setListingSearch(e.target.value)}
@@ -339,7 +340,7 @@ const Market = () => {
               </SelectTrigger>
               <SelectContent>
                 <SelectItem value="all">{t('market.all_categories')}</SelectItem>
-                {MARKET_CATEGORIES.map(c => <SelectItem key={c} value={c}>{c}</SelectItem>)}
+                {MARKET_CATEGORIES.map(c => <SelectItem key={c} value={c}>{named(c)}</SelectItem>)}
               </SelectContent>
             </Select>
           </div>

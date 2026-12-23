@@ -81,16 +81,16 @@ const BatchList = () => {
                             <CardHeader className="flex flex-row items-center justify-between pb-2">
                                 <div className="space-y-1">
                                     <CardTitle className="text-xl">{batch.batch_number}</CardTitle>
-                                    <p className="text-sm font-medium">{batch.crop_name}</p>
+                                    <p className="text-sm font-medium">{named(batch.crop_name)}</p>
                                     <p className="text-xs text-muted-foreground">
                                         {t('coop.created', { format: format(new Date(batch.created_at), 'PPP') })}
                                     </p>
                                 </div>
-                                <div className="text-right">
+                                <div className="text-end">
                                     <Badge variant={batch.status === 'collecting' ? 'default' : 'secondary'} className="mb-2">
                                         {named(batch.status)}
                                     </Badge>
-                                    <p className="text-sm font-bold">{batch.total_quantity} kg</p>
+                                    <p className="text-sm font-bold">{batch.total_quantity} {named('kg')}</p>
                                 </div>
                             </CardHeader>
                         </Card>

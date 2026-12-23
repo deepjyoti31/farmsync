@@ -253,7 +253,7 @@ const Profile = () => {
                     </Avatar>
                     <Button
                       size="icon"
-                      className="absolute -bottom-2 -right-2 h-8 w-8 rounded-full"
+                      className="absolute -bottom-2 -end-2 h-8 w-8 rounded-full"
                       onClick={() => fileInputRef.current?.click()}
                       disabled={isUploadingAvatar}
                       aria-label={t('profile.change_profile_picture')}
@@ -268,7 +268,7 @@ const Profile = () => {
                       onChange={handleAvatarSelected}
                     />
                   </div>
-                  <div className="text-center sm:text-left">
+                  <div className="text-center sm:text-start">
                     <h2 className="text-lg font-medium">
                       {form.watch('firstName')} {form.watch('lastName')}
                     </h2>
@@ -327,12 +327,12 @@ const Profile = () => {
                       <Button type="submit" disabled={isLoading}>
                         {isLoading ? (
                           <>
-                            <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                            <Loader2 className="me-2 h-4 w-4 animate-spin" />
                             {t('profile.saving')}
                           </>
                         ) : (
                           <>
-                            <Save className="mr-2 h-4 w-4" />
+                            <Save className="me-2 h-4 w-4" />
                             {t('profile.save_changes')}
                           </>
                         )}

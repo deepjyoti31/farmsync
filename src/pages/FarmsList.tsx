@@ -1,3 +1,4 @@
+import { named } from '@/lib/names';
 import { t } from 'i18next';
 import React, { useMemo, useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
@@ -100,7 +101,7 @@ const FarmsList = () => {
       toast({ title: t('farms.could_not_delete_the_farm'), description: problem, variant: 'destructive' });
     } else {
       queryClient.invalidateQueries({ queryKey: ['farms'] });
-      toast({ title: `${deleting.name} deleted` });
+      toast({ title: t('common.deleted_name', { name: deleting.name }) });
     }
     setDeleting(null);
   };
@@ -172,13 +173,13 @@ const FarmsList = () => {
                 <dl className="grid grid-cols-2 gap-2">
                   <div className="rounded-xl bg-background p-3">
                     <dt className="text-xs text-muted-foreground">{t('farms.total_area_2')}</dt>
-                    <dd className="mt-0.5 font-mono text-[15px] font-medium">{farm.total_area ? `${farm.total_area} ${farm.area_unit || 'acres'}` : '·'}</dd>
+                    <dd className="mt-0.5 font-mono text-[15px] font-medium">{farm.total_area ? `${farm.total_area} ${named(farm.area_unit || 'acres')}` : '·'}</dd>
                   </div>
                   <div className="rounded-xl bg-background p-3">
                     <dt className="text-xs text-muted-foreground">{t('farms.fields')}</dt>
                     <dd className="mt-0.5 font-mono text-[15px] font-medium">
                       {farmFields.length}
-                      {fieldHa > 0 && <span className="text-muted-foreground"> · {Math.round(fieldHa * 10) / 10} ha</span>}
+                      {fieldHa > 0 && <span className="text-muted-foreground"> · {t('units.with.hectares', { n: Math.round(fieldHa * 10) / 10 })}</span>}
                     </dd>
                   </div>
                 </dl>

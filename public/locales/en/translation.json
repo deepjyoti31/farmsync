@@ -45,17 +45,9 @@
     "common": {
         "loading": "Loading...",
         "error": "An error occurred",
-        "save": "Save",
         "cancel": "Cancel",
         "delete": "Delete",
-        "edit": "Edit",
-        "view": "View",
-        "add": "Add",
-        "search": "Search",
-        "filter": "Filter",
-        "actions": "Actions",
         "success": "Success",
-        "saved_successfully": "Saved successfully",
         "farmsync": "FarmSync",
         "are_you_sure_you_want_to": "\"{{itemName}}\" will be deleted. This cannot be undone.",
         "deleting": "Deleting...",
@@ -63,7 +55,10 @@
         "of": "{{shown}} of {{total}}",
         "show_more": "Show more",
         "delete_title": "Delete this?",
-        "delete_question": "This cannot be undone."
+        "delete_question": "This cannot be undone.",
+        "close": "Close",
+        "deleted_name": "{{name}} deleted",
+        "overdue_count": "{{n}} overdue"
     },
     "auth": {
         "login": "Log in",
@@ -188,7 +183,8 @@
         "skip": "Skip to content",
         "farmsync_go_to_today": "FarmSync, go to Today",
         "breadcrumb": "Breadcrumb",
-        "farmsync": "FarmSync"
+        "farmsync": "FarmSync",
+        "language": "Language: {{name}}"
     },
     "site": {
         "beta": "Beta",
@@ -285,7 +281,9 @@
         "selfhost": {
             "body": "FarmSync runs on a free Supabase project and any static host. Fork it, translate it, add the crops your region grows. Pull requests are welcome.",
             "guide": "Getting started guide",
-            "title": "Your data, on your server if you like"
+            "title": "Your data, on your server if you like",
+            "step_code": "get the code",
+            "step_connect": "point it at your Supabase project"
         },
         "stable": "Stable",
         "start": "Start free",
@@ -293,7 +291,13 @@
             "body": "Give each person the access they need, enforced in the database. Co-ops see member farms, the crop mix, bulk input orders and produce batches for traceability.",
             "title": "Built for families, teams and cooperatives"
         },
-        "why": "Why FarmSync"
+        "why": "Why FarmSync",
+        "preview": {
+            "due_today": "Due today",
+            "task_a": "Top-dress mustard",
+            "task_b": "Irrigate potato beds",
+            "task_done": "Check drip lines"
+        }
     },
     "today": {
         "attention": {
@@ -418,6 +422,7 @@
     },
     "sync": {
         "offline_body": "Pages and records you opened before are still here. What you add now is kept on this device and sent when the signal returns.",
+        "offline_short": "Offline. What you add now is sent when the signal returns.",
         "waiting_one": "{{count}} waiting to send",
         "waiting_other": "{{count}} waiting to send",
         "kept_title": "Kept on this device",
@@ -775,7 +780,10 @@
         "actions": "Actions",
         "open": "Open",
         "open_2": "Open {{label}}",
-        "planting_added": "Planting added"
+        "planting_added": "Planting added",
+        "more_count": "+{{n}} more",
+        "growing_days": "{{n}} days",
+        "harvested_on": "harvested {{date}}"
     },
     "equipment": {
         "equipment_name_is_required": "Equipment name is required",
@@ -895,7 +903,8 @@
         "service_overdue_by_other": "Service overdue by {{count}} days ({{when}})",
         "next_service_in_one": "Next service {{when}}, in {{count}} day",
         "next_service_in_other": "Next service {{when}}, in {{count}} days",
-        "next_service_on": "Next service {{when}}"
+        "next_service_on": "Next service {{when}}",
+        "bought_for": "{{value}} at purchase"
     },
     "farms": {
         "farm_name_must_be_at_least": "Farm name must be at least 2 characters",
@@ -1011,7 +1020,9 @@
         "you_can_draw_its_boundary_afterwards": "You can draw its boundary afterwards on the Fields page.",
         "field_added": "Field added",
         "in_this_workspace_one": "{{count}} farm in this workspace",
-        "in_this_workspace_other": "{{count}} farms in this workspace"
+        "in_this_workspace_other": "{{count}} farms in this workspace",
+        "field_count_one": "{{count}} field",
+        "field_count_other": "{{count}} fields"
     },
     "fields": {
         "field_name_must_be_at_least": "Field name must be at least 2 characters",
@@ -1089,7 +1100,9 @@
         "add_a_field": "Add a field",
         "edit_field": "Edit field",
         "harvest_expected_from": "Harvest expected from {{when}}.",
-        "area_now": "(now {{area}} {{unit}})"
+        "area_now": "(now {{area}} {{unit}})",
+        "sowing_on": "{{crop}} · sowing {{date}}",
+        "on_day": "{{crop}} · day {{day}}"
     },
     "money": {
         "category_is_required": "Category is required",
@@ -1234,7 +1247,11 @@
         "nothing_matches": "Nothing matches.",
         "of_items_the_mark_on_each": "{{visible}} of {{items}} items · the mark on each bar is the reorder level",
         "export_csv": "Export CSV",
-        "item_added": "Item added"
+        "item_added": "Item added",
+        "category_count_one": "{{count}} category",
+        "category_count_other": "{{count}} categories",
+        "minimum": "min {{n}}",
+        "stock_of": "{{name}} stock"
     },
     "livestock": {
         "please_select_a_livestock_type": "Please select a livestock type",
@@ -1339,7 +1356,15 @@
         "all_types": "All types",
         "no_animals_match": "No animals match.",
         "of_animals": "{{visible}} of {{animals}} animals",
-        "animal_added": "Animal added"
+        "animal_added": "Animal added",
+        "animals_note": "animals",
+        "types_note": "types",
+        "age_short": {
+            "days": "{{d}} d",
+            "months": "{{m}} m",
+            "years": "{{y}} y",
+            "years_months": "{{y}} y {{m}} m"
+        }
     },
     "maps": {
         "clear": "Clear",
@@ -1458,7 +1483,9 @@
         "start_selling_your_produce_directly_to": "Start selling your produce directly to buyers by creating your first listing.",
         "create_first_listing": "Create First Listing",
         "verified_suppliers_directory": "Verified Suppliers Directory",
-        "find_trusted_partners_for_seeds_fertilizers": "Find trusted partners for seeds, fertilizers, machinery, and services."
+        "find_trusted_partners_for_seeds_fertilizers": "Find trusted partners for seeds, fertilizers, machinery, and services.",
+        "market_count_one": "{{count}} market",
+        "market_count_other": "{{count}} markets"
     },
     "team": {
         "organization_created_successfully": "Organization created successfully",
@@ -1503,7 +1530,9 @@
         "send_invitation": "Send Invitation",
         "no_members_found": "No members found",
         "member": "Member {{substring}}",
-        "joined": "Joined {{value}}"
+        "joined": "Joined {{value}}",
+        "you": "(you)",
+        "unnamed": "Unnamed member"
     },
     "sustainability": {
         "choose_a_field": "Choose a field",
@@ -1639,7 +1668,8 @@
         "no_notes": "No notes.",
         "mark_not_done": "Mark not done",
         "mark_done": "Mark done",
-        "edit": "Edit"
+        "edit": "Edit",
+        "priority_value": "{{priority}} priority"
     },
     "profile": {
         "please_choose_a_jpg_png_or": "Please choose a JPG, PNG or WebP image.",
@@ -1753,12 +1783,20 @@
         "wait_or_take_care": "Wait or take care",
         "highs_and_lows": "Highs and lows",
         "chance_of_rain": "Chance of rain",
-        "where_is": "Where is {{farm}}?"
+        "where_is": "Where is {{farm}}?",
+        "low": "Low"
     },
     "units": {
         "acres": "Acres",
         "hectares": "Hectares",
-        "bigha": "Bigha"
+        "bigha": "Bigha",
+        "with": {
+            "kmh": "{{n}} km/h",
+            "mm": "{{n}} mm",
+            "hectares": "{{n}} ha",
+            "acres": "{{n}} ac",
+            "bigha": "{{n}} bigha"
+        }
     },
     "analytics": {
         "unknown_crop": "Unknown crop",
@@ -1847,7 +1885,9 @@
         "field_analysis": "Field Analysis",
         "soil_and_productivity_data": "Soil and productivity data",
         "inventory_status": "Inventory Status",
-        "stock_levels_and_usage": "Stock levels and usage"
+        "stock_levels_and_usage": "Stock levels and usage",
+        "profit_loss": "Profit/Loss",
+        "area_acres": "Area (acres)"
     },
     "sensors": {
         "name_the_device": "Name the device",
@@ -1963,7 +2003,9 @@
         "amount": "Amount",
         "interest": "Interest",
         "term": "Term",
-        "monthly_payment": "Monthly payment"
+        "monthly_payment": "Monthly payment",
+        "months": "{{n}} months",
+        "yearly_rate": "{{rate}}% a year"
     },
     "names": {
         "animal_feed": "Animal Feed",
@@ -2128,6 +2170,58 @@
         "grains": "Grains",
         "vegetables": "Vegetables",
         "fruits": "Fruit",
-        "dairy": "Dairy"
+        "dairy": "Dairy",
+        "loan_repayment": "Loan repayment",
+        "input_purchase": "Input purchase",
+        "premium": "Premium",
+        "pulses": "Pulses",
+        "spices": "Spices",
+        "flowers": "Flowers",
+        "cereals": "Cereals",
+        "machinery": "Machinery",
+        "services": "Services",
+        "personal_workspace": "Personal Workspace",
+        "temperature": "Temperature",
+        "humidity": "Humidity",
+        "soil_moisture": "Soil moisture",
+        "soil_temperature": "Soil temperature",
+        "battery": "Battery",
+        "rainfall": "Rainfall",
+        "wind_speed": "Wind speed",
+        "pressure": "Pressure",
+        "water_level": "Water level",
+        "flow_rate": "Flow rate",
+        "ph": "pH",
+        "sunny": "Sunny",
+        "clear": "Clear",
+        "partly_cloudy": "Partly cloudy",
+        "cloudy": "Cloudy",
+        "overcast": "Overcast",
+        "mist": "Mist",
+        "fog": "Fog",
+        "freezing_fog": "Freezing fog",
+        "patchy_rain_possible": "Patchy rain possible",
+        "patchy_rain_nearby": "Patchy rain nearby",
+        "patchy_light_drizzle": "Patchy light drizzle",
+        "light_drizzle": "Light drizzle",
+        "patchy_light_rain": "Patchy light rain",
+        "light_rain": "Light rain",
+        "moderate_rain_at_times": "Moderate rain at times",
+        "moderate_rain": "Moderate rain",
+        "heavy_rain_at_times": "Heavy rain at times",
+        "heavy_rain": "Heavy rain",
+        "light_rain_shower": "Light rain shower",
+        "moderate_or_heavy_rain_shower": "Moderate or heavy rain shower",
+        "torrential_rain_shower": "Torrential rain shower",
+        "thundery_outbreaks_possible": "Thundery outbreaks possible",
+        "thundery_outbreaks_in_nearby": "Thundery outbreaks in nearby",
+        "patchy_light_rain_with_thunder": "Patchy light rain with thunder",
+        "moderate_or_heavy_rain_with_thunder": "Moderate or heavy rain with thunder",
+        "patchy_snow_possible": "Patchy snow possible",
+        "light_snow": "Light snow",
+        "moderate_snow": "Moderate snow",
+        "heavy_snow": "Heavy snow",
+        "light_sleet": "Light sleet",
+        "ice_pellets": "Ice pellets"
     }
 }

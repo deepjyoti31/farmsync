@@ -29,7 +29,7 @@ const NotificationsDropdown = () => {
         <Button variant="outline" size="icon" className="relative" aria-label={unread > 0 ? t('alerts.unread_label', { count: unread }) : t('alerts.title')}>
           <Bell className="h-5 w-5" strokeWidth={1.8} />
           {unread > 0 && (
-            <span aria-hidden="true" className="absolute -right-1.5 -top-1.5 flex h-5 min-w-5 items-center justify-center rounded-full bg-harvest px-1 font-mono text-[11px] font-medium text-harvest-foreground ring-2 ring-card">
+            <span aria-hidden="true" className="absolute -end-1.5 -top-1.5 flex h-5 min-w-5 items-center justify-center rounded-full bg-harvest px-1 font-mono text-[11px] font-medium text-harvest-foreground ring-2 ring-card">
               {unread > 9 ? '9+' : unread}
             </span>
           )}

@@ -1,3 +1,6 @@
+import i18next, { exists } from 'i18next';
+import { named, nameKey } from './names';
+
 /**
  * Helpers for charting device telemetry. Devices post arbitrary JSON payloads
  * (see supabase/functions/ingest-telemetry), so the chart series are derived
@@ -57,13 +60,13 @@ export function toTelemetrySeries(rows: TelemetryRow[], maxMetrics = 4): Telemet
 function formatTime(timestamp: string): string {
   const d = new Date(timestamp);
   if (Number.isNaN(d.getTime())) return timestamp;
-  return d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+  return d.toLocaleTimeString(i18next.resolvedLanguage, { hour: '2-digit', minute: '2-digit' });
 }
 
 /** Human label for a payload key, e.g. "soil_moisture" -> "Soil moisture". */
 export function metricLabel(key: string): string {
   const spaced = key.replace(/[_-]+/g, ' ').trim();
-  return spaced.charAt(0).toUpperCase() + spaced.slice(1);
+  return exists(`names.${nameKey(key)}`) ? named(key) : spaced.charAt(0).toUpperCase() + spaced.slice(1);
 }
 
 /** Generate a device API key using the browser's cryptographically secure RNG. */

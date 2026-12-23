@@ -87,7 +87,7 @@ const HealthRecordsCard: React.FC<HealthRecordsCardProps> = ({ farmId, animals }
       table: 'livestock_health_records',
       op: 'insert',
       rowId: newRowId(),
-      label: `${form.medicine.trim() || form.record_type}: ${animalLabel(animalsById.get(form.livestock_id))}`,
+      label: `${form.medicine.trim() || named(form.record_type)}: ${animalLabel(animalsById.get(form.livestock_id))}`,
       values: {
         livestock_id: form.livestock_id,
         record_type: form.record_type,
@@ -132,7 +132,7 @@ const HealthRecordsCard: React.FC<HealthRecordsCardProps> = ({ farmId, animals }
               {reminders.map(({ record, daysUntilDue }) => (
                 <li key={record.id} className="flex justify-between gap-2">
                   <span className="capitalize">
-                    {record.record_type}: {animalLabel(animalsById.get(record.livestock_id))}
+                    {named(record.record_type)}: {animalLabel(animalsById.get(record.livestock_id))}
                   </span>
                   <span className={daysUntilDue < 0 ? 'font-medium text-destructive' : 'text-muted-foreground'}>
                     {daysUntilDue < 0
@@ -237,7 +237,7 @@ const HealthRecordsCard: React.FC<HealthRecordsCardProps> = ({ farmId, animals }
             <DialogFooter>
               <Button type="button" variant="outline" onClick={() => setOpen(false)}>{t('livestock.cancel')}</Button>
               <Button type="submit" disabled={saving}>
-                {saving && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+                {saving && <Loader2 className="me-2 h-4 w-4 animate-spin" />}
                 {t('livestock.save_record')}
               </Button>
             </DialogFooter>

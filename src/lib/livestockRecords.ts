@@ -145,8 +145,8 @@ export function ageLabel(birthDate: string | null | undefined, today: Date = new
   const days = differenceInCalendarDays(today, born);
   if (days < 0) return null;
   const months = differenceInCalendarMonths(today, born) - (today.getDate() < born.getDate() ? 1 : 0);
-  if (months < 1) return `${days} d`;
+  if (months < 1) return t('livestock.age_short.days', { d: days });
   const y = Math.floor(months / 12);
   const m = months % 12;
-  return y > 0 ? (m > 0 ? `${y} y ${m} m` : `${y} y`) : `${m} m`;
+  return y > 0 ? (m > 0 ? t('livestock.age_short.years_months', { y, m }) : t('livestock.age_short.years', { y })) : t('livestock.age_short.months', { m });
 }

@@ -48,10 +48,3 @@ export interface Payment {
     reference_id?: string;
     created_at: string;
 }
-
-export interface FarmFinancialHealth {
-    creditScore: number;
-    maxLoanEligibility: number;
-    totalDebt: number;
-    activePolicies: number;
-}

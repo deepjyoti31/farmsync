@@ -1,3 +1,4 @@
+import { workspaceName } from '@/lib/names';
 import { t } from 'i18next';
 import React, { useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
@@ -90,7 +91,7 @@ const TopBar = ({ onMenuClick }: { onMenuClick?: () => void }) => {
       <nav aria-label={t('shell.breadcrumb')} className="flex min-w-0 flex-1 items-center gap-2 text-sm text-muted-foreground">
         {currentOrganization?.name && (
           <>
-            <span className="hidden truncate sm:inline">{currentOrganization.name}</span>
+            <span className="hidden truncate sm:inline">{workspaceName(currentOrganization)}</span>
             <span aria-hidden="true" className="hidden sm:inline">/</span>
           </>
         )}
@@ -105,7 +106,7 @@ const TopBar = ({ onMenuClick }: { onMenuClick?: () => void }) => {
 
       <DropdownMenu>
         <DropdownMenuTrigger asChild>
-          <Button className="pl-3" aria-label={t('shell.record.label', 'Record')}>
+          <Button className="ps-3" aria-label={t('shell.record.label', 'Record')}>
             <Plus className="h-[18px] w-[18px]" strokeWidth={2.4} />
             <span className="hidden sm:inline">{t('shell.record.label', 'Record')}</span>
           </Button>

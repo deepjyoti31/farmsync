@@ -26,7 +26,7 @@ const DashboardCard = ({ title, meta, link, children, className, flush }: Dashbo
         {meta && <span className="text-sm text-muted-foreground">{meta}</span>}
         {link && (
           <Link to={link.to} className="ms-auto py-1 text-sm font-semibold text-primary hover:text-foreground">
-            {link.label} <span aria-hidden="true">→</span>
+            {link.label} <span aria-hidden="true" className="inline-block rtl:-scale-x-100">→</span>
           </Link>
         )}
       </div>

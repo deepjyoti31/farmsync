@@ -72,16 +72,16 @@ const FarmSelector: React.FC<FarmSelectorProps> = ({
   }, [error, nothingToShow]);
 
   return (
-    <div className="flex items-center space-x-2">
+    <div className="flex items-center gap-2">
       {isLoading ? (
         <Button variant="outline" disabled>
-          <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+          <Loader2 className="me-2 h-4 w-4 animate-spin" />
           {t('farms.loading_farms')}
         </Button>
       ) : farms.length === 0 ? (
         showAddButtonWhenEmpty ? (
           <Button onClick={handleAddFarm}>
-            <Plus className="mr-2 h-4 w-4" />
+            <Plus className="me-2 h-4 w-4" />
             {t('farms.add_your_first_farm')}
           </Button>
         ) : null
@@ -91,7 +91,7 @@ const FarmSelector: React.FC<FarmSelectorProps> = ({
             <DropdownMenuTrigger asChild>
               <Button variant="outline" className="min-w-[200px] justify-between">
                 {selectedFarm ? selectedFarm.name : t('farms.select_a_farm')}
-                <ChevronDown className="ml-2 h-4 w-4" />
+                <ChevronDown className="ms-2 h-4 w-4" />
               </Button>
             </DropdownMenuTrigger>
             <DropdownMenuContent>

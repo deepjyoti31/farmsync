@@ -1,3 +1,4 @@
+import { named } from '@/lib/names';
 import { t } from 'i18next';
 import { toDateValue } from '@/lib/dateRanges';
 import { planCropStatusChange } from '@/lib/cropStatus';
@@ -92,7 +93,7 @@ const UpdateCropStatusForm: React.FC<UpdateCropStatusFormProps> = ({
           op: 'insert',
           rowId: newRowId(),
           values: { field_crop_id: cropId, ...plan.harvest },
-          label: `${cropName}: ${plan.harvest.quantity} ${plan.harvest.unit}`,
+          label: `${cropName}: ${plan.harvest.quantity} ${named(plan.harvest.unit)}`,
         });
         if (harvest.status === 'failed') throw new Error(harvest.message);
         queryClient.invalidateQueries({ queryKey: ['analytics_yield'] });
@@ -136,7 +137,7 @@ const UpdateCropStatusForm: React.FC<UpdateCropStatusFormProps> = ({
         >
           {isUpdating ? (
             <>
-              <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+              <Loader2 className="me-2 h-4 w-4 animate-spin" />
               {t('crops.updating')}
             </>
           ) : (
@@ -163,7 +164,7 @@ const UpdateCropStatusForm: React.FC<UpdateCropStatusFormProps> = ({
             </SelectTrigger>
             <SelectContent>
               {HARVEST_UNITS.map((unit) => (
-                <SelectItem key={unit} value={unit}>{unit}</SelectItem>
+                <SelectItem key={unit} value={unit}>{named(unit)}</SelectItem>
               ))}
             </SelectContent>
           </Select>

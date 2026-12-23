@@ -186,7 +186,7 @@ describe('Livestock', () => {
       { id: 'old', livestock_id: 'c7', record_type: 'vaccination', record_date: daysAgo(360), next_due_date: daysAgo(-5) },
     ];
     open(<Livestock />);
-    expect(await screen.findByText(/^vaccination: .*T7/)).toBeTruthy();
+    expect(await screen.findByText(/^Vaccination: .*T7/)).toBeTruthy();
   });
 
   it('adds up every milking of the month', async () => {

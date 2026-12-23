@@ -45,11 +45,11 @@ const CropCalendar: React.FC<CropCalendarProps> = ({ plantings, fieldNames, onSe
         </div>
         <div className="flex items-center gap-2">
           <Button variant="outline" size="icon" onClick={() => setMonth((m) => addMonths(m, -1))} aria-label={t('crops.previous_month')}>
-            <ChevronLeft className="h-4 w-4" />
+            <ChevronLeft className="rtl:rotate-180 h-4 w-4" />
           </Button>
           <span className="w-32 text-center font-medium">{format(month, 'MMMM yyyy')}</span>
           <Button variant="outline" size="icon" onClick={() => setMonth((m) => addMonths(m, 1))} aria-label={t('crops.next_month')}>
-            <ChevronRight className="h-4 w-4" />
+            <ChevronRight className="rtl:rotate-180 h-4 w-4" />
           </Button>
           <Button
             variant="ghost"
@@ -82,7 +82,7 @@ const CropCalendar: React.FC<CropCalendarProps> = ({ plantings, fieldNames, onSe
                   <div
                     key={day.date}
                     className={cn(
-                      'min-h-14 border-l p-1 first:border-l-0 sm:min-h-24',
+                      'min-h-14 border-s p-1 first:border-s-0 sm:min-h-24',
                       !day.inMonth && 'bg-muted/30 text-muted-foreground',
                     )}
                   >
@@ -107,13 +107,13 @@ const CropCalendar: React.FC<CropCalendarProps> = ({ plantings, fieldNames, onSe
                           key={`${e.plantingId}-${e.kind}`}
                           onClick={() => onSelectPlanting?.(e.plantingId)}
                           title={`${KIND_STYLES[e.kind].label}: ${e.cropName} (${e.fieldName})`}
-                          className={cn('block w-full truncate rounded px-1 text-left text-[11px] leading-4', KIND_STYLES[e.kind].chip)}
+                          className={cn('block w-full truncate rounded px-1 text-start text-[11px] leading-4', KIND_STYLES[e.kind].chip)}
                         >
                           {e.cropName}
                         </button>
                       ))}
                       {dayEvents.length > 3 && (
-                        <span className="block px-1 text-[11px] text-muted-foreground">+{dayEvents.length - 3} more</span>
+                        <span className="block px-1 text-[11px] text-muted-foreground">{t('crops.more_count', { n: dayEvents.length - 3 })}</span>
                       )}
                     </div>
                   </div>
@@ -135,7 +135,7 @@ const CropCalendar: React.FC<CropCalendarProps> = ({ plantings, fieldNames, onSe
                 <button
                   type="button"
                   onClick={() => onSelectPlanting?.(e.plantingId)}
-                  className="flex w-full items-center gap-3 py-2 text-left hover:bg-muted/50"
+                  className="flex w-full items-center gap-3 py-2 text-start hover:bg-muted/50"
                 >
                   <span className="w-14 shrink-0 text-muted-foreground">{format(parseISO(e.date), 'dd MMM')}</span>
                   <span className={cn('h-2 w-2 shrink-0 rounded-full', KIND_STYLES[e.kind].dot)} />

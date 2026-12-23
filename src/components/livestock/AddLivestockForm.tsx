@@ -1,3 +1,4 @@
+import { named } from '@/lib/names';
 import { t } from 'i18next';
 
 import { toDateValue } from '@/lib/dateRanges';
@@ -144,7 +145,7 @@ const AddLivestockForm: React.FC<AddLivestockFormProps> = ({ farmId, onSuccess, 
                 <SelectContent>
                   {livestockTypes.map((type: any) => (
                     <SelectItem key={type.id} value={type.id}>
-                      {type.name} {type.category ? `(${type.category})` : ''}
+                      {named(type.name)} {type.category ? `(${named(type.category)})` : ''}
                     </SelectItem>
                   ))}
                 </SelectContent>
@@ -248,14 +249,14 @@ const AddLivestockForm: React.FC<AddLivestockFormProps> = ({ farmId, onSuccess, 
                     <FormControl>
                       <Button
                         variant={"outline"}
-                        className="pl-3 text-left font-normal"
+                        className="ps-3 text-start font-normal"
                       >
                         {field.value ? (
                           format(field.value, "PPP")
                         ) : (
                           <span>{t('livestock.pick_a_date')}</span>
                         )}
-                        <CalendarIcon className="ml-auto h-4 w-4 opacity-50" />
+                        <CalendarIcon className="ms-auto h-4 w-4 opacity-50" />
                       </Button>
                     </FormControl>
                   </PopoverTrigger>
@@ -285,14 +286,14 @@ const AddLivestockForm: React.FC<AddLivestockFormProps> = ({ farmId, onSuccess, 
                     <FormControl>
                       <Button
                         variant={"outline"}
-                        className="pl-3 text-left font-normal"
+                        className="ps-3 text-start font-normal"
                       >
                         {field.value ? (
                           format(field.value, "PPP")
                         ) : (
                           <span>{t('livestock.pick_a_date')}</span>
                         )}
-                        <CalendarIcon className="ml-auto h-4 w-4 opacity-50" />
+                        <CalendarIcon className="ms-auto h-4 w-4 opacity-50" />
                       </Button>
                     </FormControl>
                   </PopoverTrigger>

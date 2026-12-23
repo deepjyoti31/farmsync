@@ -164,7 +164,7 @@ const TaskFormDialog: React.FC<TaskFormDialogProps> = ({ farmId, open, onOpenCha
           <DialogFooter>
             <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>{t('tasks.cancel')}</Button>
             <Button type="submit" disabled={saving}>
-              {saving && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+              {saving && <Loader2 className="me-2 h-4 w-4 animate-spin" />}
               {task ? t('tasks.save_changes') : t('tasks.add_task')}
             </Button>
           </DialogFooter>

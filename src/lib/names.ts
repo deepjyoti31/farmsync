@@ -13,3 +13,7 @@ export const nameKey = (value: string) =>
  */
 export const named = (value: string | null | undefined): string =>
   value ? t(`names.${nameKey(value)}`, { defaultValue: /^[a-z_]+$/.test(value) ? value.replace(/_/g, ' ') : value }) : '';
+
+/** A workspace by name. The personal one is named by the database, so it is translated. */
+export const workspaceName = (workspace: { name: string; is_personal?: boolean | null } | null | undefined): string =>
+  workspace?.is_personal ? named(workspace.name) : (workspace?.name ?? '');

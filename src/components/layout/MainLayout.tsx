@@ -14,14 +14,14 @@ const MainLayout = () => {
   const [open, setOpen] = useState(false);
   const online = useOnlineStatus();
   const { pathname } = useLocation();
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
 
   return (
     <div className="flex min-h-screen bg-background">
       <BackgroundWork />
       <a
         href="#main"
-        className="sr-only z-50 rounded-lg bg-primary px-4 py-2 text-primary-foreground focus:not-sr-only focus:fixed focus:left-4 focus:top-4"
+        className="sr-only z-50 rounded-lg bg-primary px-4 py-2 text-primary-foreground focus:not-sr-only focus:fixed focus:start-4 focus:top-4"
       >
         {t('shell.skip', 'Skip to content')}
       </a>
@@ -33,7 +33,7 @@ const MainLayout = () => {
 
       {/* Phone and tablet sidebar */}
       <Sheet open={open} onOpenChange={setOpen}>
-        <SheetContent side="left" className="w-64 border-0 bg-sidebar p-0 [&>button]:text-sidebar-foreground">
+        <SheetContent side={i18n.dir() === 'rtl' ? 'right' : 'left'} className="w-64 border-0 bg-sidebar p-0 [&>button]:text-sidebar-foreground">
           <SheetTitle className="sr-only">{t('shell.main_menu', 'Main menu')}</SheetTitle>
           <AppSidebar onClose={() => setOpen(false)} />
         </SheetContent>

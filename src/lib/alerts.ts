@@ -44,6 +44,7 @@ export const describeAlert = (row: Pick<NotificationRow, 'kind' | 'params' | 'ti
     values.date = new Date(`${params.date}T00:00:00`).toLocaleDateString(language, { weekday: 'short', day: 'numeric', month: 'short' });
   }
   if (params.record_type) values.record = named(String(params.record_type));
+  if (params.unit) values.unit = named(String(params.unit));
   return { ...kind, title: t(`alerts.${row.kind}.title`, values), body: t(`alerts.${row.kind}.body`, values) };
 };
 

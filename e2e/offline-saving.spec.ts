@@ -3,7 +3,7 @@ import { day, expect, test } from './fixtures';
 test('records made without a signal show at once and are sent when it returns', async ({ farmer, page }) => {
   const feeding = { id: '7d0f7d5e-0000-4000-8000-000000000001', farm_id: farmer.farmId, title: 'Feed the cattle', status: 'pending', due_date: day(), priority: 'medium', recurrence: 'daily', assigned_to: null, description: null };
   await farmer.start('/dashboard/tasks', { tasks: [feeding] });
-  await expect(page.getByRole('button', { name: /Feed the cattle/ })).toBeVisible();
+  await expect(page.getByRole('button', { name: /^Feed the cattle/ })).toBeVisible();
   for (const name of ['Finances', 'Livestock', 'Sustainability', 'Tasks']) {
     await page.getByRole('link', { name }).first().click();
     await expect(page.getByRole('heading', { level: 1, name })).toBeVisible();
@@ -17,7 +17,7 @@ test('records made without a signal show at once and are sent when it returns', 
   await page.getByLabel('Title').fill('Repair the pump');
   await page.getByRole('button', { name: 'Add task' }).click();
   await expect(page.getByText('Kept on this device').first()).toBeVisible();
-  await expect(page.getByRole('button', { name: /Repair the pump/ })).toContainText('Not sent yet');
+  await expect(page.getByRole('button', { name: /^Repair the pump/ })).toContainText('Not sent yet');
   await page.getByRole('checkbox', { name: /Feed the cattle/ }).click();
   await expect(page.getByText('2 open')).toBeVisible();
 
@@ -86,7 +86,7 @@ test('a harvest recorded in the field reaches the server with its quantity', asy
 test('a change the server refuses is listed with the reason and can be discarded', async ({ farmer, page }) => {
   const task = { id: '7d0f7d5e-0000-4000-8000-000000000003', farm_id: farmer.farmId, title: 'Mend the fence', status: 'pending', due_date: day(), priority: 'medium', recurrence: 'none' };
   await farmer.start('/dashboard/tasks', { tasks: [task] });
-  await expect(page.getByRole('button', { name: /Mend the fence/ })).toBeVisible();
+  await expect(page.getByRole('button', { name: /^Mend the fence/ })).toBeVisible();
   await farmer.readyForOffline();
   await farmer.goOffline();
   await page.getByRole('checkbox', { name: /Mend the fence/ }).click();

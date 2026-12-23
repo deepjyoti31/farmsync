@@ -1,3 +1,4 @@
+import { named } from '@/lib/names';
 import { t } from 'i18next';
 import React from 'react';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
@@ -82,7 +83,7 @@ const CropDetailsDialog: React.FC<CropDetailsDialogProps> = ({
           <>
             <DialogHeader>
               <DialogTitle className="text-2xl flex items-center gap-2">
-                {cropDetails.crop?.name || t('crops.crop_details')}
+                {named(cropDetails.crop?.name) || t('crops.crop_details')}
                 {cropDetails.crop?.variety && <span className="text-lg text-muted-foreground">({cropDetails.crop.variety})</span>}
               </DialogTitle>
             </DialogHeader>
@@ -101,7 +102,7 @@ const CropDetailsDialog: React.FC<CropDetailsDialogProps> = ({
                     <UpdateCropStatusForm 
                       cropId={cropId} 
                       currentStatus={cropDetails.status} 
-                      cropName={cropDetails.crop?.name || cropDetails.name || t('crops.crop')}
+                      cropName={named(cropDetails.crop?.name) || cropDetails.name || t('crops.crop')}
                     />
                   </div>
                 </CardContent>
@@ -116,8 +117,8 @@ const CropDetailsDialog: React.FC<CropDetailsDialogProps> = ({
                       <div>
                         <dt className="font-medium text-muted-foreground mb-1">{t('crops.crop_type')}</dt>
                         <dd className="flex items-center">
-                          <Sprout className="h-4 w-4 mr-1 text-muted-foreground" />
-                          {cropDetails.crop?.name || t('crops.unknown')}
+                          <Sprout className="h-4 w-4 me-1 text-muted-foreground" />
+                          {named(cropDetails.crop?.name) || t('crops.unknown')}
                         </dd>
                       </div>
                       
@@ -131,7 +132,7 @@ const CropDetailsDialog: React.FC<CropDetailsDialogProps> = ({
                       {cropDetails.crop?.growing_duration && (
                         <div>
                           <dt className="font-medium text-muted-foreground mb-1">{t('crops.growing_duration')}</dt>
-                          <dd>{cropDetails.crop.growing_duration} days</dd>
+                          <dd>{t('crops.growing_days', { n: cropDetails.crop.growing_duration })}</dd>
                         </div>
                       )}
                       
@@ -152,10 +153,10 @@ const CropDetailsDialog: React.FC<CropDetailsDialogProps> = ({
                       <div>
                         <dt className="font-medium text-muted-foreground mb-1">{t('crops.field')}</dt>
                         <dd className="flex items-center">
-                          <MapPin className="h-4 w-4 mr-1 text-muted-foreground" />
+                          <MapPin className="h-4 w-4 me-1 text-muted-foreground" />
                           {cropDetails.field?.name || t('crops.unknown_field')}
                           {cropDetails.field?.farm?.name && (
-                            <span className="text-muted-foreground ml-1">
+                            <span className="text-muted-foreground ms-1">
                               ({cropDetails.field.farm.name})
                             </span>
                           )}
@@ -165,7 +166,7 @@ const CropDetailsDialog: React.FC<CropDetailsDialogProps> = ({
                       <div>
                         <dt className="font-medium text-muted-foreground mb-1">{t('crops.planting_date')}</dt>
                         <dd className="flex items-center">
-                          <Calendar className="h-4 w-4 mr-1 text-muted-foreground" />
+                          <Calendar className="h-4 w-4 me-1 text-muted-foreground" />
                           {cropDetails.planting_date ? format(parseISO(cropDetails.planting_date), 'PPP') : t('crops.not_set')}
                         </dd>
                       </div>
@@ -173,7 +174,7 @@ const CropDetailsDialog: React.FC<CropDetailsDialogProps> = ({
                       <div>
                         <dt className="font-medium text-muted-foreground mb-1">{t('crops.expected_harvest_date')}</dt>
                         <dd className="flex items-center">
-                          <Calendar className="h-4 w-4 mr-1 text-muted-foreground" />
+                          <Calendar className="h-4 w-4 me-1 text-muted-foreground" />
                           {cropDetails.expected_harvest_date 
                             ? format(parseISO(cropDetails.expected_harvest_date), 'PPP') 
                             : t('crops.not_set')}
@@ -189,7 +190,7 @@ const CropDetailsDialog: React.FC<CropDetailsDialogProps> = ({
                 <Card>
                   <CardContent className="pt-6">
                     <h3 className="text-lg font-medium mb-2 flex items-center">
-                      <FileText className="h-4 w-4 mr-1" />
+                      <FileText className="h-4 w-4 me-1" />
                       {t('crops.notes')}
                     </h3>
                     <Separator className="my-2" />

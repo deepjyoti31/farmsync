@@ -1,3 +1,4 @@
+import { t } from 'i18next';
 /**
  * Chart colours for the Field Ledger theme.
  *
@@ -41,7 +42,7 @@ export function foldCategories<T extends Record<string, unknown>>(rows: T[], val
   if (sorted.length <= max) return sorted;
   const kept = sorted.slice(0, max);
   const rest = sorted.slice(max).reduce((s, r) => s + (Number(r[valueKey]) || 0), 0);
-  return [...kept, { ...sorted[max], [nameKey]: 'Other', [valueKey]: rest }];
+  return [...kept, { ...sorted[max], [nameKey]: t('names.other'), [valueKey]: rest }];
 }
 
 /** Dark tooltip that matches the app's tooltip style. Spread onto recharts' <Tooltip>. */

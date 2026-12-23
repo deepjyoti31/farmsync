@@ -1,3 +1,4 @@
+import { named } from '@/lib/names';
 import React from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
@@ -106,7 +107,7 @@ const WeatherWidget: React.FC<WeatherWidgetProps> = ({ farmId }) => {
             <WeatherIcon condition={weather.current.condition} className="h-14 w-14 shrink-0" />
             <div className="flex flex-col">
               <span className="font-display text-[40px] font-bold leading-none">{Math.round(weather.current.temperature)}°</span>
-              <span className="text-sm text-muted-foreground">{weather.current.condition}</span>
+              <span className="text-sm text-muted-foreground">{named(weather.current.condition)}</span>
               {place && <span className="text-xs text-muted-foreground">{place}</span>}
             </div>
           </div>
@@ -115,9 +116,9 @@ const WeatherWidget: React.FC<WeatherWidgetProps> = ({ farmId }) => {
             <dt className="text-muted-foreground">{t('today.weather.humidity', 'Humidity')}</dt>
             <dd className="font-mono">{weather.current.humidity}%</dd>
             <dt className="text-muted-foreground">{t('today.weather.wind', 'Wind')}</dt>
-            <dd className="font-mono">{weather.current.wind_speed} km/h</dd>
+            <dd className="font-mono">{t('units.with.kmh', { n: weather.current.wind_speed })}</dd>
             <dt className="text-muted-foreground">{t('today.weather.rain', 'Rain')}</dt>
-            <dd className="font-mono">{weather.current.precipitation} mm</dd>
+            <dd className="font-mono">{t('units.with.mm', { n: weather.current.precipitation })}</dd>
           </dl>
 
           <ol aria-label={t('today.weather.forecast', 'Forecast')} className="grid min-w-[280px] flex-[1_1_320px] grid-cols-5 gap-1.5">

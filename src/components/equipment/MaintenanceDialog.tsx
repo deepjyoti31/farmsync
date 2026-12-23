@@ -225,7 +225,7 @@ const MaintenanceDialog: React.FC<MaintenanceDialogProps> = ({ farmId, equipment
           <DialogFooter>
             <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>{t('equipment.cancel')}</Button>
             <Button type="submit" disabled={saving}>
-              {saving && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+              {saving && <Loader2 className="me-2 h-4 w-4 animate-spin" />}
               {mode === 'log' ? t('equipment.save_service') : t('equipment.save_date')}
             </Button>
           </DialogFooter>

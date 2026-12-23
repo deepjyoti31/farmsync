@@ -1,4 +1,5 @@
-import React, { Fragment, useEffect, useState, type ReactNode } from 'react';
+import React, { useEffect, useState, type ReactNode } from 'react';
+import { DirectionProvider } from '@radix-ui/react-direction';
 import { useTranslation } from 'react-i18next';
 import PageLoader from '@/components/common/PageLoader';
 import { setDateLanguage } from '@/lib/dateLocale';
@@ -7,7 +8,7 @@ import { setDateLanguage } from '@/lib/dateLocale';
  * Puts the app in the chosen language, dates included, and starts it afresh
  * when that changes. Texts come from `t` of i18next directly in most places,
  * helpers in src/lib among them, so nothing on screen may outlive a change of
- * language.
+ * language. Menus, tabs and lists set their own direction, so they are told too.
  */
 const LanguageScope = ({ children }: { children: ReactNode }) => {
   const { i18n } = useTranslation();
@@ -22,7 +23,12 @@ const LanguageScope = ({ children }: { children: ReactNode }) => {
     };
   }, [language]);
 
-  return ready ? <Fragment key={ready}>{children}</Fragment> : <PageLoader fullScreen />;
+  if (!ready) return <PageLoader fullScreen />;
+  return (
+    <DirectionProvider key={ready} dir={i18n.dir(ready)}>
+      {children}
+    </DirectionProvider>
+  );
 };
 
 export default LanguageScope;

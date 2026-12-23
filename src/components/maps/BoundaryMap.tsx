@@ -148,14 +148,14 @@ const BoundaryMap: React.FC<BoundaryMapProps> = ({
           <div ref={mapContainer} className="w-full h-[350px]" />
 
           {!readOnly && (
-            <div className="absolute bottom-4 right-4 flex gap-2">
+            <div className="absolute bottom-4 end-4 flex gap-2">
               <Button
                 variant="destructive"
                 size="sm"
                 onClick={clearBoundaries}
                 disabled={!boundaries}
               >
-                <Trash2 className="h-4 w-4 mr-1" />
+                <Trash2 className="h-4 w-4 me-1" />
                 {t('maps.clear')}
               </Button>
             </div>

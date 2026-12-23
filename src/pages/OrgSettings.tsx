@@ -1,6 +1,7 @@
-import { named } from '@/lib/names';
+import { named, workspaceName } from '@/lib/names';
 import { t } from 'i18next';
 
+import { format } from 'date-fns';
 import React, { useEffect, useState, useRef } from 'react';
 import { useAuth } from '@/contexts/AuthContext';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
@@ -141,7 +142,7 @@ const OrgSettings = () => {
         <div className="mx-auto w-full max-w-4xl space-y-6">
             <PageHeader
               title={t('team.organization_settings')}
-              description={<>{currentOrganization.name}</>}
+              description={<>{workspaceName(currentOrganization)}</>}
             />
 
             <Card>
@@ -175,7 +176,7 @@ const OrgSettings = () => {
                         <Dialog open={isInviteOpen} onOpenChange={setIsInviteOpen}>
                             <DialogTrigger asChild>
                                 <Button>
-                                    <UserPlus className="h-4 w-4 mr-2" />
+                                    <UserPlus className="h-4 w-4 me-2" />
                                     {t('team.invite_member')}
                                 </Button>
                             </DialogTrigger>
@@ -183,7 +184,7 @@ const OrgSettings = () => {
                                 <DialogHeader>
                                     <DialogTitle>{t('team.invite_member')}</DialogTitle>
                                     <DialogDescription>
-                                        {t('team.send_an_invitation_to_join', { name: currentOrganization.name })}
+                                        {t('team.send_an_invitation_to_join', { name: workspaceName(currentOrganization) })}
                                     </DialogDescription>
                                 </DialogHeader>
                                 <form onSubmit={handleInvite} className="space-y-4 py-4">
@@ -235,8 +236,8 @@ const OrgSettings = () => {
                                             <AvatarFallback>{(member.name || '?').charAt(0).toUpperCase()}</AvatarFallback>
                                         </Avatar>
                                         <div>
-                                            <p className="text-sm font-medium">{member.name || t('team.member', { substring: member.user_id.substring(0, 8) })}{member.user_id === user?.id ? ' (you)' : ''}</p>
-                                            <p className="text-xs text-muted-foreground">{t('team.joined', { value: new Date(member.joined_at).toLocaleDateString() })}</p>
+                                            <p className="text-sm font-medium">{member.name || t('team.member', { substring: member.user_id.substring(0, 8) })}{member.user_id === user?.id ? ` ${t('team.you')}` : ''}</p>
+                                            <p className="text-xs text-muted-foreground">{t('team.joined', { value: format(new Date(member.joined_at), 'd MMM yyyy') })}</p>
                                         </div>
                                     </div>
                                     <Badge variant={member.role === 'owner' ? 'default' : 'secondary'}>

@@ -114,7 +114,7 @@ const EquipmentPage = () => {
       return;
     }
     refresh();
-    toast({ title: `${m.name} deleted` });
+    toast({ title: t('common.deleted_name', { name: m.name }) });
   };
 
   const logService = (id: string | null) => {
@@ -160,12 +160,12 @@ const EquipmentPage = () => {
       ) : (
         <div className="flex flex-col gap-6">
           <div className="grid grid-cols-[repeat(auto-fit,minmax(200px,1fr))] gap-3">
-            <KpiTile label={t('equipment.machines')} value={String(machines.length)} note={value > 0 ? `${formatMoney(value)} bought` : undefined} />
+            <KpiTile label={t('equipment.machines')} value={String(machines.length)} note={value > 0 ? t('equipment.bought_for', { value: formatMoney(value) }) : undefined} />
             <KpiTile label={t('equipment.working')} value={String(working)} note={t('equipment.of_machines', { machines: machines.length })} />
             <KpiTile
               label={t('equipment.service_due')}
               value={String(overdue + dueSoon)}
-              note={overdue > 0 ? `${overdue} overdue` : dueSoon > 0 ? t('equipment.in_the_next_14_days') : t('equipment.nothing_in_the_next_14_days')}
+              note={overdue > 0 ? t('common.overdue_count', { n: overdue }) : dueSoon > 0 ? t('equipment.in_the_next_14_days') : t('equipment.nothing_in_the_next_14_days')}
             />
             <KpiTile label={t('equipment.upkeep_this_year')} value={formatMoney(spendThisYear)} note={t('equipment.services_logged', { filter: records.filter((r) => r.maintenance_date >= yearStart).length })} />
           </div>
@@ -185,7 +185,7 @@ const EquipmentPage = () => {
             <ul className="grid grid-cols-[repeat(auto-fill,minmax(300px,1fr))] gap-4">
               {sorted.map((m) => {
                 const state = serviceState(m.next_maintenance_date);
-                const status = STATUS[m.status] ?? { variant: 'secondary' as const, label: m.status };
+                const status = STATUS[m.status] ?? { variant: 'secondary' as const, label: named(m.status) };
                 const last = lastService.get(m.id) ?? m.last_maintenance_date;
                 return (
                   <li key={m.id} className="surface flex flex-col gap-3.5 p-5">
@@ -196,7 +196,7 @@ const EquipmentPage = () => {
                       <div className="flex min-w-0 flex-1 flex-col gap-0.5">
                         <h3 className="truncate text-lg font-bold">{m.name}</h3>
                         <span className="truncate text-[13px] text-muted-foreground">
-                          {[m.equipment_type, [m.manufacturer, m.model].filter(Boolean).join(' ')].filter(Boolean).join(' · ')}
+                          {[named(m.equipment_type), [m.manufacturer, m.model].filter(Boolean).join(' ')].filter(Boolean).join(' · ')}
                         </span>
                       </div>
                       <Badge variant={status.variant}>{status.label}</Badge>

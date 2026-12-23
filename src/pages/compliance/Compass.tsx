@@ -48,7 +48,6 @@ const Compass = () => {
     return (
         <div className="space-y-6">
             <PageHeader
-              eyebrow="Compass"
               title={t('compliance.compliance')}
               description={t('compliance.compliance_engine_audit_readiness')}
             />

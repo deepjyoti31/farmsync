@@ -116,11 +116,11 @@ const CreateOrgDialog: React.FC<CreateOrgDialogProps> = ({ children, open: contr
                     <div className="space-y-2">
                         <Label htmlFor="org-name">{t('team.organization_name')}</Label>
                         <div className="relative">
-                            <Building2 className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
+                            <Building2 className="absolute start-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
                             <Input
                                 id="org-name"
                                 placeholder={t('team.e_g_sunny_valley_co_op')}
-                                className="pl-9"
+                                className="ps-9"
                                 value={name}
                                 onChange={(e) => setName(e.target.value)}
                                 required

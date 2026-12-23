@@ -1,3 +1,4 @@
+import { named } from '@/lib/names';
 import { t } from 'i18next';
 import React, { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
@@ -61,7 +62,7 @@ const Analytics = () => {
             );
 
             const records: HarvestRecord[] = data.map((h) => ({
-                cropName: h.field_crops.crops?.name ?? h.field_crops.name ?? t('analytics.unknown_crop'),
+                cropName: (named(h.field_crops.crops?.name) || h.field_crops.name) ?? t('analytics.unknown_crop'),
                 quantity: Number(h.quantity),
                 unit: h.unit,
                 revenue: h.revenue,
@@ -147,7 +148,7 @@ const Analytics = () => {
                                 <CardHeader>
                                     <CardTitle>{t('analytics.income_vs_expenses')}</CardTitle>
                                 </CardHeader>
-                                <CardContent className="pl-2">
+                                <CardContent className="ps-2">
                                     <ResponsiveContainer width="100%" height={350}>
                                         <BarChart data={[
                                             { name: t('analytics.income'), amount: financialData?.income || 0 },

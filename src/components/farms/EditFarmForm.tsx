@@ -194,7 +194,7 @@ const EditFarmForm: React.FC<EditFarmFormProps> = ({ farm, onClose, onSuccess })
       </div>
 
       <Tabs value={activeTab} className="w-full">
-        <TabsList className="grid w-full grid-cols-3 mb-6">
+        <TabsList className="mb-6 grid h-auto w-full grid-cols-3 [&>button]:h-full [&>button]:whitespace-normal [&>button]:px-2 [&>button]:text-[13px] [&>button]:leading-tight sm:[&>button]:text-sm">
           <TabsTrigger
             value="details"
             onClick={() => setActiveTab("details")}
@@ -325,7 +325,7 @@ const EditFarmForm: React.FC<EditFarmFormProps> = ({ farm, onClose, onSuccess })
                   disabled={isSubmitting}
                 >
                   {t('farms.next_step')}
-                  <ChevronRight className="ml-2 h-4 w-4" />
+                  <ChevronRight className="rtl:rotate-180 ms-2 h-4 w-4" />
                 </Button>
               </div>
             </div>
@@ -362,7 +362,7 @@ const EditFarmForm: React.FC<EditFarmFormProps> = ({ farm, onClose, onSuccess })
               disabled={isSubmitting}
               size="sm"
             >
-              <ChevronLeft className="mr-1 h-4 w-4" />
+              <ChevronLeft className="rtl:rotate-180 me-1 h-4 w-4" />
               {t('farms.previous')}
             </Button>
             <Button
@@ -372,7 +372,7 @@ const EditFarmForm: React.FC<EditFarmFormProps> = ({ farm, onClose, onSuccess })
               size="sm"
             >
               {t('farms.next')}
-              <ChevronRight className="ml-1 h-4 w-4" />
+              <ChevronRight className="rtl:rotate-180 ms-1 h-4 w-4" />
             </Button>
           </div>
         </TabsContent>
@@ -420,7 +420,7 @@ const EditFarmForm: React.FC<EditFarmFormProps> = ({ farm, onClose, onSuccess })
                   <p className="text-muted-foreground text-sm mb-2">
                     {t('farms.these_boundaries_will_be_used_for')}
                   </p>
-                  <ul className="list-disc pl-5 space-y-1 text-sm">
+                  <ul className="list-disc ps-5 space-y-1 text-sm">
                     <li>{t('farms.weather_forecasts_for_your_location')}</li>
                     <li>{t('farms.precision_farming_features')}</li>
                     <li>{t('farms.field_planning_and_management')}</li>
@@ -451,13 +451,13 @@ const EditFarmForm: React.FC<EditFarmFormProps> = ({ farm, onClose, onSuccess })
                   disabled={isSubmitting}
                   size="sm"
                 >
-                  <ChevronLeft className="mr-1 h-4 w-4" />
+                  <ChevronLeft className="rtl:rotate-180 me-1 h-4 w-4" />
                   {t('farms.previous')}
                 </Button>
                 <Button type="submit" disabled={isSubmitting} size="sm">
                   {isSubmitting ? (
                     <>
-                      <Loader2 className="mr-1 h-4 w-4 animate-spin" />
+                      <Loader2 className="me-1 h-4 w-4 animate-spin" />
                       {t('farms.saving')}
                     </>
                   ) : (

@@ -1,3 +1,4 @@
+import { named } from '@/lib/names';
 import { t } from 'i18next';
 import { toDateValue } from '@/lib/dateRanges';
 import React, { useEffect, useState } from 'react';
@@ -209,7 +210,7 @@ const CreateListingDialog: React.FC<CreateListingDialogProps> = ({ farms, onSucc
                                             <SelectContent>
                                                 {MARKET_CATEGORIES.map((cat) => (
                                                     <SelectItem key={cat} value={cat}>
-                                                        {cat}
+                                                        {named(cat)}
                                                     </SelectItem>
                                                 ))}
                                             </SelectContent>
@@ -264,7 +265,7 @@ const CreateListingDialog: React.FC<CreateListingDialogProps> = ({ farms, onSucc
                                             <SelectContent>
                                                 {UNIT_TYPES.map((unit) => (
                                                     <SelectItem key={unit} value={unit}>
-                                                        {unit}
+                                                        {named(unit)}
                                                     </SelectItem>
                                                 ))}
                                             </SelectContent>
@@ -328,7 +329,7 @@ const CreateListingDialog: React.FC<CreateListingDialogProps> = ({ farms, onSucc
                                 {t('market.cancel')}
                             </Button>
                             <Button type="submit" disabled={isSubmitting}>
-                                {isSubmitting && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+                                {isSubmitting && <Loader2 className="me-2 h-4 w-4 animate-spin" />}
                                 {t('market.create_listing')}
                             </Button>
                         </DialogFooter>

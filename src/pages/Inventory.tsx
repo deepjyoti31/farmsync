@@ -31,7 +31,7 @@ import { cn } from '@/lib/utils';
 type Show = 'all' | 'attention';
 const ALL = 'all';
 
-const qtyText = (q: number, unit: string | null) => `${Number(q).toLocaleString('en-IN')} ${unit || 'units'}`;
+const qtyText = (q: number, unit: string | null) => `${Number(q).toLocaleString('en-IN')} ${named(unit || 'units')}`;
 
 const StateBadge = ({ state }: { state: StockState }) => (
   <span className="flex flex-wrap gap-1.5">
@@ -134,7 +134,7 @@ const Inventory = () => {
       ) : (
         <div className="flex flex-col gap-6">
           <div className="grid grid-cols-[repeat(auto-fit,minmax(200px,1fr))] gap-3">
-            <KpiTile label={t('inventory.items')} value={String(items.length)} note={`${categories.length > 0 ? new Set(items.map((i) => i.category_id).filter(Boolean)).size : 0} categories`} />
+            <KpiTile label={t('inventory.items')} value={String(items.length)} note={t('inventory.category_count', { count: new Set(items.map((i) => i.category_id).filter(Boolean)).size })} />
             <KpiTile label={t('inventory.low_or_out')} value={String(lowCount)} note={lowCount > 0 ? t('inventory.at_or_below_reorder_level') : t('inventory.all_above_reorder_level')} />
             <KpiTile label={t('inventory.expiring')} value={String(expiringCount)} note={t('inventory.expired_or_within_days', { expirywarningdays: EXPIRY_WARNING_DAYS })} />
             <KpiTile label={t('inventory.stock_value')} value={value > 0 ? formatMoney(value) : '·'} note={value > 0 ? t('inventory.at_purchase_price') : t('inventory.add_purchase_prices_to_see_this')} />
@@ -236,11 +236,11 @@ const Inventory = () => {
                       <span className="flex flex-col gap-1.5">
                         <span className="flex justify-between gap-2 font-mono text-[13px]">
                           <span>{qtyText(r.quantity, r.unit)}</span>
-                          {r.minimum_stock !== null && <span className="text-muted-foreground">min {r.minimum_stock}</span>}
+                          {r.minimum_stock !== null && <span className="text-muted-foreground">{t('inventory.minimum', { n: r.minimum_stock })}</span>}
                         </span>
                         <span
                           role="meter"
-                          aria-label={`${r.name} stock`}
+                          aria-label={t('inventory.stock_of', { name: r.name })}
                           aria-valuemin={0}
                           aria-valuemax={100}
                           aria-valuenow={Math.round(r.state.fill)}
