@@ -5,7 +5,7 @@ import { toast } from '@/hooks/use-toast';
 import { supabase } from '@/integrations/supabase/client';
 import type { TablesUpdate } from '@/integrations/supabase/types';
 import type { NotificationRow } from '@/lib/alerts';
-import { errorMessage } from '@/utils/deleteUtils';
+import { errorMessage } from '@/lib/errorMessage';
 
 /** The user's notifications, newest first, and what can be done with them. */
 export function useNotifications(limit: number) {

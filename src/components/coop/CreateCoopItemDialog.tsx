@@ -1,3 +1,4 @@
+import { errorMessage } from '@/lib/errorMessage';
 import { t } from 'i18next';
 import React, { useState } from 'react';
 import { addDays, format } from 'date-fns';
@@ -52,7 +53,7 @@ const CreateCoopItemDialog: React.FC<CreateCoopItemDialogProps> = ({ kind, organ
           });
     setSaving(false);
     if (error) {
-      toast({ title: t('coop.could_not_save'), description: error.message, variant: 'destructive' });
+      toast({ title: t('coop.could_not_save'), description: errorMessage(error), variant: 'destructive' });
       return;
     }
     toast({ title: kind === 'order' ? t('coop.bulk_order_created') : t('coop.batch_created') });

@@ -1722,7 +1722,18 @@
         "was_not_deleted_it_may_already": "{{what}} 未删除。它可能已不存在，或您的角色无权删除。",
         "was_not_saved_it_may_have_2": "{{what}} 未保存。它可能已被删除，或您的角色无权更改。",
         "deleted_successfully": "已删除",
-        "failed_to_delete": "无法删除"
+        "failed_to_delete": "无法删除",
+        "code": {
+            "invalid_credentials": "邮箱或密码不正确。",
+            "email_not_confirmed": "请先通过我们发送的链接确认您的邮箱。",
+            "user_already_exists": "此邮箱已注册，请直接登录。",
+            "weak_password": "此密码太容易被猜到，请选择更长或更不常见的密码。",
+            "same_password": "请选择与旧密码不同的密码。",
+            "over_request_rate_limit": "尝试次数过多，请等待几分钟后再试。",
+            "over_email_send_rate_limit": "发送的邮件过多，请一小时后再试。",
+            "42501": "您的角色无权执行此操作。",
+            "email_exists": "此邮箱已注册，请直接登录。"
+        }
     },
     "weather": {
         "too_windy_to_spray": "风太大，不宜喷药",

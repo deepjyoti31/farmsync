@@ -2,6 +2,7 @@ import { t } from 'i18next';
 
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from '@/hooks/use-toast';
+import { errorMessage } from '@/lib/errorMessage';
 import { discardNewRow, type OutboxTable } from '@/lib/outbox';
 import type { Database, TablesUpdate } from '@/integrations/supabase/types';
 
@@ -34,24 +35,6 @@ type TableName =
 // Type-safe mapping of entity types to table names
 type TableNameMapping = {
   [key in EntityType]: TableName;
-};
-
-/**
- * The message of anything thrown or returned as an error. Supabase returns
- * errors as plain objects (not Error instances), so check for a message field.
- */
-export const errorMessage = (error: unknown, fallback = t('errors.an_unknown_error_occurred')): string => {
-  // What browsers say when a request cannot be sent; none of it means anything to a farmer.
-  if (/failed to fetch|networkerror|load failed|aborterror|signal timed out/i.test(String((error as { message?: unknown } | null)?.message ?? ''))) {
-    return t('errors.no_connection_try_again_when_the');
-  }
-  if (error instanceof Error && error.message) return error.message;
-  if (error && typeof error === 'object' && 'message' in error) {
-    const message = (error as { message?: unknown }).message;
-    if (typeof message === 'string' && message) return message;
-  }
-  if (typeof error === 'string' && error) return error;
-  return fallback;
 };
 
 type DeletableTable = TableName | 'tasks';

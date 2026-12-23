@@ -4,7 +4,7 @@ import { toDateValue } from '@/lib/dateRanges';
 import { planCropStatusChange } from '@/lib/cropStatus';
 import { newRowId, saveRow } from '@/lib/outbox';
 import { toastSaved } from '@/lib/saveToast';
-import { errorMessage } from '@/utils/deleteUtils';
+import { errorMessage } from '@/lib/errorMessage';
 import React, { useState } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';

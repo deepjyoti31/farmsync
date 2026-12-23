@@ -1,3 +1,4 @@
+import { errorMessage } from '@/lib/errorMessage';
 import { named } from '@/lib/names';
 import { t } from 'i18next';
 import { format } from 'date-fns';
@@ -153,7 +154,7 @@ const InquiryDialog: React.FC<InquiryDialogProps> = ({ listing, open, onOpenChan
         } catch (error: any) {
             toast({
                 title: t('market.error'),
-                description: error.message || t('market.failed_to_send_inquiry'),
+                description: errorMessage(error, t('market.failed_to_send_inquiry')),
                 variant: "destructive",
             });
         } finally {

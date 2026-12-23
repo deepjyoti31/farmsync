@@ -29,6 +29,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ### Fixed
 
+- A wrong password, an unconfirmed email, too many attempts and similar problems were always explained in English, in Supabase's words. They now appear in the language of the app.
 - In Arabic, everything inside tabs, and menus and lists, was still laid out from left to right, spacing and icons were on the wrong side in many places, and chart labels covered the chart.
 - Reports drew every field's area as acres, also when it was measured in hectares or bigha.
 - Opening the app without a signal showed "Could not load your farms" after an 11 second wait, although the records were saved on the device. Saved records now appear at once, stay for 14 days instead of 24 hours, and are no longer dropped or replaced by zeros when a refresh fails.

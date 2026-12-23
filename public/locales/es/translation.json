@@ -1756,7 +1756,18 @@
         "was_not_deleted_it_may_already": "{{what}} no se eliminó. Quizá ya no existe o tu rol no permite eliminarlo.",
         "was_not_saved_it_may_have_2": "{{what}} no se guardó. Quizá se eliminó o tu rol no permite cambiarlo.",
         "deleted_successfully": "Eliminado",
-        "failed_to_delete": "No se pudo eliminar"
+        "failed_to_delete": "No se pudo eliminar",
+        "code": {
+            "invalid_credentials": "Correo o contraseña incorrectos.",
+            "email_not_confirmed": "Confirma primero tu correo con el enlace que te enviamos.",
+            "user_already_exists": "Ya existe una cuenta con este correo. Inicia sesión.",
+            "weak_password": "Esta contraseña es fácil de adivinar. Elige una más larga o menos común.",
+            "same_password": "Elige una contraseña distinta de la anterior.",
+            "over_request_rate_limit": "Demasiados intentos. Espera unos minutos e inténtalo de nuevo.",
+            "over_email_send_rate_limit": "Se enviaron demasiados correos. Espera una hora e inténtalo de nuevo.",
+            "42501": "Tu rol no permite hacer esto.",
+            "email_exists": "Ya existe una cuenta con este correo. Inicia sesión."
+        }
     },
     "weather": {
         "too_windy_to_spray": "Demasiado viento para fumigar",

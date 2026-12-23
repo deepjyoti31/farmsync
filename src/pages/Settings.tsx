@@ -1,3 +1,4 @@
+import { errorMessage } from '@/lib/errorMessage';
 import { t } from 'i18next';
 import React, { useState } from 'react';
 import AlertSettings from '@/components/settings/AlertSettings';
@@ -83,7 +84,7 @@ const Settings = () => {
     } catch (error: any) {
       toast({
         title: t('settings.error'),
-        description: error.message || t('settings.failed_to_update_password'),
+        description: errorMessage(error, t('settings.failed_to_update_password')),
         variant: "destructive",
       });
     } finally {
@@ -109,7 +110,7 @@ const Settings = () => {
     } catch (error: any) {
       toast({
         title: t('settings.error'),
-        description: error.message || t('settings.failed_to_update_language_preference'),
+        description: errorMessage(error, t('settings.failed_to_update_language_preference')),
         variant: "destructive",
       });
     } finally {

@@ -1,3 +1,4 @@
+import { errorMessage } from '@/lib/errorMessage';
 import { named } from '@/lib/names';
 import { t } from 'i18next';
 
@@ -118,7 +119,7 @@ const AddLivestockForm: React.FC<AddLivestockFormProps> = ({ farmId, onSuccess, 
       console.error('Error adding livestock:', error);
       toast({
         title: t('livestock.failed_to_add_livestock'),
-        description: error.message || t('livestock.an_error_occurred'),
+        description: errorMessage(error, t('livestock.an_error_occurred')),
         variant: "destructive",
       });
     }

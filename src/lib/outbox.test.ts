@@ -120,7 +120,7 @@ describe('saving', () => {
 
   it('reports a refusal to the form, and does not keep it', async () => {
     server.refuse = { code: '42501', message: 'new row violates row-level security policy' };
-    await expect(saveRow(add('a'))).resolves.toEqual({ status: 'failed', message: 'new row violates row-level security policy', code: '42501' });
+    await expect(saveRow(add('a'))).resolves.toEqual({ status: 'failed', message: 'Your role does not allow this.', code: '42501' });
     server.refuse = null;
     await expect(saveRow(change('missing', {}))).resolves.toMatchObject({ status: 'failed', message: expect.stringContaining('was not saved') });
     expect(getOutbox().items).toEqual([]);

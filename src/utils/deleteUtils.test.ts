@@ -15,28 +15,12 @@ vi.mock('@/hooks/use-toast', () => ({ toast }));
 
 mock.current = createSupabaseMock();
 
-import { deleteById, deleteEntity, errorMessage, NotSavedError, updateById, updateByIdOrThrow } from './deleteUtils';
+import { deleteById, deleteEntity, NotSavedError, updateById, updateByIdOrThrow } from './deleteUtils';
 
 beforeEach(() => {
   mock.current.reset();
   toast.mockReset();
   vi.spyOn(console, 'error').mockImplementation(() => {});
-});
-
-describe('errorMessage', () => {
-  it('reads Error instances, Supabase error objects and strings', () => {
-    expect(errorMessage(new Error('boom'))).toBe('boom');
-    // supabase-js returns errors as plain objects, not Error instances.
-    expect(errorMessage({ message: 'violates foreign key constraint', code: '23503' })).toBe('violates foreign key constraint');
-    expect(errorMessage('plain text')).toBe('plain text');
-  });
-
-  it('falls back when there is no usable message', () => {
-    expect(errorMessage(null)).toBe('An unknown error occurred');
-    expect(errorMessage({ message: 42 })).toBe('An unknown error occurred');
-    expect(errorMessage(new Error(''), 'Nope')).toBe('Nope');
-    expect(errorMessage('', 'Nope')).toBe('Nope');
-  });
 });
 
 describe('deleteById', () => {

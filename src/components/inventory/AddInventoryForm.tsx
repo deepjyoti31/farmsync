@@ -1,3 +1,4 @@
+import { errorMessage } from '@/lib/errorMessage';
 import { named } from '@/lib/names';
 import { t } from 'i18next';
 
@@ -121,7 +122,7 @@ const AddInventoryForm: React.FC<AddInventoryFormProps> = ({
       console.error('Error adding inventory item:', error);
       toast({
         title: t('inventory.failed_to_add_item'),
-        description: error.message || t('inventory.an_error_occurred'),
+        description: errorMessage(error, t('inventory.an_error_occurred')),
         variant: "destructive",
       });
     }

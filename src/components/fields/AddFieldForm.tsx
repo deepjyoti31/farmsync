@@ -1,3 +1,4 @@
+import { errorMessage } from '@/lib/errorMessage';
 import { t } from 'i18next';
 import React, { useState, useEffect } from 'react';
 import { Button } from '@/components/ui/button';
@@ -135,7 +136,7 @@ const AddFieldForm: React.FC<AddFieldFormProps> = ({ farmId: initialFarmId, onCl
     } catch (error: any) {
       toast({
         title: t('fields.error'),
-        description: error.message || t('fields.failed_to_add_the_field'),
+        description: errorMessage(error, t('fields.failed_to_add_the_field')),
         variant: 'destructive',
       });
     } finally {

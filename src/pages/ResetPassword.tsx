@@ -1,3 +1,4 @@
+import { errorMessage } from '@/lib/errorMessage';
 import React, { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useForm } from 'react-hook-form';
@@ -47,7 +48,7 @@ const ResetPassword = () => {
   const onSubmit = async ({ password }: z.infer<typeof schema>) => {
     const { error } = await supabase.auth.updateUser({ password });
     if (error) {
-      toast({ title: t('auth.reset.save_failed'), description: error.message, variant: 'destructive' });
+      toast({ title: t('auth.reset.save_failed'), description: errorMessage(error), variant: 'destructive' });
       return;
     }
     endPasswordRecovery();

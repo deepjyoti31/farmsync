@@ -1,3 +1,4 @@
+import { errorMessage } from './errorMessage';
 import { t } from 'i18next';
 import { supabase } from '@/integrations/supabase/client';
 import { sessionOutOfReach } from './storedSession';
@@ -153,7 +154,7 @@ const send = async (change: Change): Promise<Outcome> => {
     if (status !== undefined && [0, 401, 408, 429, 502, 503, 504].includes(status)) return { kind: 'unreachable' };
     // The row is already there: an earlier attempt arrived after all.
     if (change.op === 'insert' && error.code === '23505' && error.message.includes('_pkey')) return { kind: 'done' };
-    return { kind: 'refused', message: error.message, code: error.code };
+    return { kind: 'refused', message: errorMessage(error), code: error.code };
   }
   // Row level security skips rows the user may not change without an error.
   if (change.op === 'update' && !data?.length) {

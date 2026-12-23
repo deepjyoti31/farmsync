@@ -1,3 +1,4 @@
+import { errorMessage } from '@/lib/errorMessage';
 import { t } from 'i18next';
 
 import React, { useState } from 'react';
@@ -66,7 +67,7 @@ const FarmSelector: React.FC<FarmSelectorProps> = ({
     if (!error || !nothingToShow) return;
     toast({
       title: t('farms.error'),
-      description: (error as Error).message || t('farms.failed_to_load_farms'),
+      description: errorMessage(error, t('farms.failed_to_load_farms')),
       variant: 'destructive',
     });
   }, [error, nothingToShow]);

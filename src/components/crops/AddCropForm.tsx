@@ -1,3 +1,4 @@
+import { errorMessage } from '@/lib/errorMessage';
 import { named } from '@/lib/names';
 import { t } from 'i18next';
 
@@ -205,7 +206,7 @@ const AddCropForm: React.FC<AddCropFormProps> = ({ farmId, onSuccess, onCancel }
       console.error('Error adding crop:', error);
       toast({
         title: t('crops.failed_to_add_crop'),
-        description: error.message || t('crops.an_error_occurred'),
+        description: errorMessage(error, t('crops.an_error_occurred')),
         variant: "destructive",
       });
     }

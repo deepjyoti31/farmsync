@@ -1,3 +1,4 @@
+import { errorMessage } from '@/lib/errorMessage';
 import { t } from 'i18next';
 
 import React, { useState } from 'react';
@@ -83,7 +84,7 @@ const CreateOrgDialog: React.FC<CreateOrgDialogProps> = ({ children, open: contr
             console.error('Error creating organization:', error);
             toast({
                 title: t('common.error'),
-                description: error.message || t('team.failed_to_create_organization'),
+                description: errorMessage(error, t('team.failed_to_create_organization')),
                 variant: "destructive",
             });
         } finally {

@@ -1,3 +1,4 @@
+import { errorMessage } from '@/lib/errorMessage';
 import { t } from 'i18next';
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { isAuthRetryableFetchError, Session, User } from '@supabase/supabase-js';
@@ -285,7 +286,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     } catch (error: unknown) {
       toast({
         title: t('auth.error'),
-        description: (error as Error).message || t('auth.an_error_occurred_during_sign_up'),
+        description: errorMessage(error, t('auth.an_error_occurred_during_sign_up')),
         variant: 'destructive',
       });
       throw error;
@@ -310,7 +311,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     } catch (error: unknown) {
       toast({
         title: t('auth.error'),
-        description: (error as Error).message || t('auth.invalid_login_credentials'),
+        description: errorMessage(error, t('auth.invalid_login_credentials')),
         variant: 'destructive',
       });
       throw error;
@@ -341,7 +342,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     } catch (error: unknown) {
       toast({
         title: t('auth.error'),
-        description: (error as Error).message || t('auth.an_error_occurred_during_sign_out'),
+        description: errorMessage(error, t('auth.an_error_occurred_during_sign_out')),
         variant: 'destructive',
       });
     }

@@ -1756,7 +1756,18 @@
         "was_not_deleted_it_may_already": "{{what}} n'a pas été supprimé. L'élément n'existe peut-être plus, ou votre rôle ne le permet pas.",
         "was_not_saved_it_may_have_2": "{{what}} n'a pas été enregistré. L'élément a peut-être été supprimé, ou votre rôle ne permet pas de le modifier.",
         "deleted_successfully": "Supprimé",
-        "failed_to_delete": "Impossible de supprimer"
+        "failed_to_delete": "Impossible de supprimer",
+        "code": {
+            "invalid_credentials": "E-mail ou mot de passe incorrect.",
+            "email_not_confirmed": "Confirmez d'abord votre adresse avec le lien que nous vous avons envoyé.",
+            "user_already_exists": "Un compte existe déjà avec cet e-mail. Connectez-vous.",
+            "weak_password": "Ce mot de passe est trop facile à deviner. Choisissez-en un plus long ou moins courant.",
+            "same_password": "Choisissez un mot de passe différent de l'ancien.",
+            "over_request_rate_limit": "Trop de tentatives. Attendez quelques minutes et réessayez.",
+            "over_email_send_rate_limit": "Trop d'e-mails ont été envoyés. Attendez une heure et réessayez.",
+            "42501": "Votre rôle ne le permet pas.",
+            "email_exists": "Un compte existe déjà avec cet e-mail. Connectez-vous."
+        }
     },
     "weather": {
         "too_windy_to_spray": "Trop de vent pour traiter",

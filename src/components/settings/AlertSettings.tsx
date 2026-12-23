@@ -10,7 +10,7 @@ import { useAuth } from '@/contexts/AuthContext';
 import { toast } from '@/hooks/use-toast';
 import { supabase } from '@/integrations/supabase/client';
 import { ALERT_GROUPS, mutedAlerts, type AlertGroup } from '@/lib/alerts';
-import { errorMessage } from '@/utils/deleteUtils';
+import { errorMessage } from '@/lib/errorMessage';
 
 /** Which alerts the user wants. Kept in the account, so it applies on every device. */
 const AlertSettings = () => {

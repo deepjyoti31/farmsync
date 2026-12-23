@@ -1,3 +1,4 @@
+import { errorMessage } from '@/lib/errorMessage';
 import { named } from '@/lib/names';
 import { t } from 'i18next';
 import React, { useState } from 'react';
@@ -94,7 +95,7 @@ const Sensors = () => {
         } catch (error: any) {
             toast({
                 title: t('sensors.error'),
-                description: error.message,
+                description: errorMessage(error),
                 variant: "destructive"
             });
         }

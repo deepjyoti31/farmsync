@@ -134,7 +134,7 @@
         "an_error_occurred_during_sign_up": "An error occurred during sign up.",
         "success": "Success",
         "you_have_successfully_signed_in": "You have successfully signed in.",
-        "invalid_login_credentials": "Invalid login credentials.",
+        "invalid_login_credentials": "Incorrect email or password.",
         "signed_out": "Signed out",
         "you_have_been_signed_out": "You have been signed out.",
         "an_error_occurred_during_sign_out": "An error occurred during sign out."
@@ -1739,7 +1739,18 @@
         "was_not_deleted_it_may_already": "{{what}} was not deleted. It may already be gone, or your role does not allow deleting it.",
         "was_not_saved_it_may_have_2": "{{what}} was not saved. It may have been deleted, or your role does not allow changing it.",
         "deleted_successfully": "Deleted",
-        "failed_to_delete": "Could not delete"
+        "failed_to_delete": "Could not delete",
+        "code": {
+            "invalid_credentials": "Incorrect email or password.",
+            "email_not_confirmed": "Confirm your email address first, using the link we sent you.",
+            "user_already_exists": "There is already an account with this email. Log in instead.",
+            "weak_password": "This password is too easy to guess. Choose a longer or less common one.",
+            "same_password": "Choose a password different from the old one.",
+            "over_request_rate_limit": "Too many attempts. Wait a few minutes and try again.",
+            "over_email_send_rate_limit": "Too many emails were sent. Wait an hour and try again.",
+            "42501": "Your role does not allow this.",
+            "email_exists": "There is already an account with this email. Log in instead."
+        }
     },
     "weather": {
         "too_windy_to_spray": "Too windy to spray",

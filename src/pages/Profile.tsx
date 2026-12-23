@@ -1,3 +1,4 @@
+import { errorMessage } from '@/lib/errorMessage';
 import { t } from 'i18next';
 
 import React, { useState, useEffect, useRef } from 'react';
@@ -159,7 +160,7 @@ const Profile = () => {
     } catch (error: any) {
       toast({
         title: t('profile.error'),
-        description: error.message || t('profile.failed_to_update_profile'),
+        description: errorMessage(error, t('profile.failed_to_update_profile')),
         variant: "destructive",
       });
     } finally {
@@ -215,7 +216,7 @@ const Profile = () => {
     } catch (error) {
       toast({
         title: t('profile.upload_failed'),
-        description: (error as Error).message || t('profile.could_not_upload_the_image'),
+        description: errorMessage(error, t('profile.could_not_upload_the_image')),
         variant: "destructive",
       });
     } finally {

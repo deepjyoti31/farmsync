@@ -1,3 +1,4 @@
+import { errorMessage } from '@/lib/errorMessage';
 import { t } from 'i18next';
 import React, { useState } from 'react';
 import { Button } from '@/components/ui/button';
@@ -92,7 +93,7 @@ const EditFieldForm: React.FC<EditFieldFormProps> = ({ field, onClose, onSuccess
     } catch (error: any) {
       toast({
         title: t('fields.error'),
-        description: error.message || t('fields.failed_to_update_the_field'),
+        description: errorMessage(error, t('fields.failed_to_update_the_field')),
         variant: 'destructive',
       });
     } finally {

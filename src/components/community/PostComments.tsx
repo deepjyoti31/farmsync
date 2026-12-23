@@ -1,3 +1,4 @@
+import { errorMessage } from '@/lib/errorMessage';
 import { t } from 'i18next';
 import { format } from 'date-fns';
 import React, { useState } from 'react';
@@ -47,7 +48,7 @@ const PostComments: React.FC<PostCommentsProps> = ({ postId, userId, onChanged }
     const { error } = await supabase.from('post_comments').insert({ post_id: postId, user_id: userId, content });
     setSaving(false);
     if (error) {
-      toast({ title: t('community.could_not_post_your_reply'), description: error.message, variant: 'destructive' });
+      toast({ title: t('community.could_not_post_your_reply'), description: errorMessage(error), variant: 'destructive' });
       return;
     }
     setText('');

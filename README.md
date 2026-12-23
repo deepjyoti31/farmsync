@@ -88,9 +88,9 @@ Open <http://localhost:8080> and create an account. The full walkthrough, includ
 | Data fetching | TanStack Query with local persistence for offline reads |
 | Maps | Mapbox GL JS, Mapbox GL Draw, `@mapbox/geojson-area` |
 | Backend | Supabase: PostgreSQL with Row Level Security, Auth, Edge Functions (Deno) |
-| Internationalisation | i18next with lazy-loaded translation files |
+| Internationalisation | i18next, six languages, right-to-left layout for Arabic |
 | Offline | `vite-plugin-pwa` (Workbox) |
-| Quality | ESLint, TypeScript, Vitest, SQL RLS tests, GitHub Actions |
+| Quality | ESLint, TypeScript, Vitest, Playwright, SQL RLS tests, GitHub Actions |
 
 ## Scripts
 
@@ -102,6 +102,7 @@ Open <http://localhost:8080> and create an account. The full walkthrough, includ
 | `npm run lint` | ESLint |
 | `npm run typecheck` | TypeScript type check |
 | `npm test` | Unit tests (Vitest) |
+| `npm run e2e` | Browser tests (Playwright) on the production build; see [Testing](docs/testing.md) |
 | `npm run check` | Lint, typecheck, test and build in one go; run before opening a PR |
 | `npm run db:types` | Regenerate `src/integrations/supabase/types.ts` from a local Supabase database |
 | `scripts/test-db.sh` | Apply all migrations to a throwaway Postgres and run the RLS tests |
@@ -123,6 +124,7 @@ farmsync/
 │   ├── functions/          Edge functions: get-weather, ingest-telemetry
 │   ├── migrations/         SQL migrations, applied in filename order
 │   └── tests/              RLS regression tests
+├── e2e/                    Browser tests and the stand-in backend they use
 ├── scripts/                Developer scripts
 └── docs/                   Project documentation
 ```
@@ -133,6 +135,7 @@ farmsync/
 - [Architecture](docs/architecture.md): how the app is put together
 - [Database and security](docs/database.md): schema, access model, migrations
 - [IoT integration](docs/iot-integration.md): sending sensor data to FarmSync
+- [Testing](docs/testing.md): unit, browser and database tests
 - [Deployment](docs/deployment.md): hosting the app and edge functions
 - [Roadmap](docs/roadmap.md): what is planned next
 

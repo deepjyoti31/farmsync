@@ -42,6 +42,8 @@ npm run dev
    npm run check
    ```
 
+   If you changed how pages load, save, work offline or look in another language, also run the browser tests with `npm run e2e` (see [docs/testing.md](docs/testing.md)).
+
    If you changed anything in `supabase/`, also run the database tests (see [docs/database.md](docs/database.md#testing-policies)).
 
 4. Commit using [Conventional Commits](https://www.conventionalcommits.org/):

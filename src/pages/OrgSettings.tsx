@@ -1,3 +1,4 @@
+import { errorMessage } from '@/lib/errorMessage';
 import { named, workspaceName } from '@/lib/names';
 import { t } from 'i18next';
 
@@ -128,7 +129,7 @@ const OrgSettings = () => {
             console.error('Error sending invite:', error);
             toast({
                 title: t('team.error'),
-                description: error.message || t('team.failed_to_send_invite'),
+                description: errorMessage(error, t('team.failed_to_send_invite')),
                 variant: "destructive",
             });
         }

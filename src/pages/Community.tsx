@@ -1,3 +1,4 @@
+import { errorMessage } from '@/lib/errorMessage';
 import { t } from 'i18next';
 
 import { format } from 'date-fns';
@@ -152,7 +153,7 @@ const Community = () => {
       ? await supabase.from('post_likes').delete().eq('post_id', post.id).eq('user_id', userData.id)
       : await supabase.from('post_likes').insert({ post_id: post.id, user_id: userData.id });
     if (error) {
-      toast({ title: t('community.could_not_update_your_like'), description: error.message, variant: 'destructive' });
+      toast({ title: t('community.could_not_update_your_like'), description: errorMessage(error), variant: 'destructive' });
       return;
     }
     refetchPosts();

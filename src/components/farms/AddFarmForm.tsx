@@ -1,3 +1,4 @@
+import { errorMessage } from '@/lib/errorMessage';
 import { t } from 'i18next';
 
 import React, { useState, useEffect } from 'react';
@@ -174,7 +175,7 @@ const AddFarmForm: React.FC<AddFarmFormProps> = ({ onClose, onSuccess }) => {
     } catch (error: any) {
       toast({
         title: t('farms.error'),
-        description: error.message || t('farms.failed_to_add_the_farm'),
+        description: errorMessage(error, t('farms.failed_to_add_the_farm')),
         variant: 'destructive',
       });
     } finally {

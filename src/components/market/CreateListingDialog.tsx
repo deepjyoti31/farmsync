@@ -1,3 +1,4 @@
+import { errorMessage } from '@/lib/errorMessage';
 import { named } from '@/lib/names';
 import { t } from 'i18next';
 import { toDateValue } from '@/lib/dateRanges';
@@ -132,7 +133,7 @@ const CreateListingDialog: React.FC<CreateListingDialogProps> = ({ farms, onSucc
         } catch (error: any) {
             toast({
                 title: t('market.error'),
-                description: error.message || t('market.failed_to_create_listing'),
+                description: errorMessage(error, t('market.failed_to_create_listing')),
                 variant: "destructive",
             });
         } finally {
