@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { fieldWorkAdvice, type ForecastDayLike } from './weatherAdvice';
+import { fieldWorkAdvice, isCurrentForecast, type ForecastDayLike } from './weatherAdvice';
 
 const day = (date: string, rain: number, min = 15, max = 28): ForecastDayLike => ({
   date, temperature_min: min, temperature_max: max, condition: 'Sunny', precipitation_chance: rain,
@@ -24,5 +24,16 @@ describe('fieldWorkAdvice', () => {
     expect(a.find((x) => x.kind === 'spray')?.title).toBe('Too windy to spray');
     expect(a.find((x) => x.kind === 'heat')?.title).toBe('Hot on Thursday');
     expect(a.find((x) => x.kind === 'frost')?.title).toBe('Frost risk on Wednesday');
+  });
+});
+
+describe('isCurrentForecast', () => {
+  it('shows a saved forecast for a day, not for as long as records are kept', () => {
+    const now = Date.parse('2026-11-04T12:00:00Z');
+    const hoursAgo = (h: number) => now - h * 60 * 60 * 1000;
+    expect(isCurrentForecast(hoursAgo(1), now)).toBe(true);
+    expect(isCurrentForecast(hoursAgo(23), now)).toBe(true);
+    expect(isCurrentForecast(hoursAgo(25), now)).toBe(false);
+    expect(isCurrentForecast(0, now)).toBe(false);
   });
 });

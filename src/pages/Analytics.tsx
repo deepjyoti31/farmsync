@@ -4,6 +4,7 @@ import { supabase } from '@/integrations/supabase/client';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, PieChart, Pie, Cell, Legend } from 'recharts';
+import { fetchAllRows } from '@/lib/fetchAllRows';
 import { categoryTotals, compactRupees, totalOfType } from '@/lib/financeSummary';
 import { AXIS_PROPS, CHART, GRID_PROPS, categoryColor, foldCategories, TOOLTIP_PROPS } from '@/lib/chartPalette';
 import { Loader2, TrendingUp, TrendingDown, DollarSign, Sprout } from 'lucide-react';
@@ -21,12 +22,14 @@ const Analytics = () => {
         queryFn: async () => {
             if (!selectedFarmId) return null;
 
-            const { data, error } = await supabase
-                .from('financial_transactions')
-                .select('*, category:financial_categories(*)')
-                .eq('farm_id', selectedFarmId);
-
-            if (error) throw error;
+            const data = await fetchAllRows((from, to) =>
+                supabase
+                    .from('financial_transactions')
+                    .select('*, category:financial_categories(*)', { count: 'exact' })
+                    .eq('farm_id', selectedFarmId)
+                    .order('id')
+                    .range(from, to),
+            );
 
             // Same rules as the Finances page: a transaction's own type wins, then its category's.
             const income = totalOfType(data, 'income');
@@ -44,14 +47,16 @@ const Analytics = () => {
         queryFn: async () => {
             if (!selectedFarmId) return [];
 
-            const { data, error } = await supabase
-                .from('harvests')
-                .select('quantity, unit, revenue, field_crop_id, field_crops!inner(name, crops(name), fields!inner(farm_id, area, area_unit))')
-                .eq('field_crops.fields.farm_id', selectedFarmId);
+            const data = await fetchAllRows((from, to) =>
+                supabase
+                    .from('harvests')
+                    .select('quantity, unit, revenue, field_crop_id, field_crops!inner(name, crops(name), fields!inner(farm_id, area, area_unit))', { count: 'exact' })
+                    .eq('field_crops.fields.farm_id', selectedFarmId)
+                    .order('id')
+                    .range(from, to),
+            );
 
-            if (error) throw error;
-
-            const records: HarvestRecord[] = (data || []).map((h) => ({
+            const records: HarvestRecord[] = data.map((h) => ({
                 cropName: h.field_crops.crops?.name ?? h.field_crops.name ?? 'Unknown crop',
                 quantity: Number(h.quantity),
                 unit: h.unit,

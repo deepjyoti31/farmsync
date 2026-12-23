@@ -14,11 +14,16 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 - **Equipment maintenance**: log services (optionally recording the cost as a farm expense), schedule the next service, see overdue and due-soon machines, and browse the service history.
 - **Audit report PDF** on the Sustainability page: input and water summaries, full logs and a declaration block for inspectors. jsPDF loads only when a report is downloaded.
 - **Profile pictures**: upload a JPG, PNG or WebP (up to 2 MB) to a per-user folder in the new `avatars` storage bucket.
+- **Password reset**: "Forgot password?" on the login page emails a link for choosing a new password. Add `<your site>/reset-password` to the redirect URLs in Supabase (see `docs/deployment.md`).
+- An error screen with a reload button when a page fails or cannot be downloaded, instead of a blank app; the menu keeps working.
 - Migration `20261102120000_tasks_livestock_records_avatars.sql`.
 - Migration `20261104000000_access_fixes_invites_and_crop_catalog.sql`: crop catalogue, invitation acceptance and access fixes.
 
 ### Fixed
 
+- Opening the app without a signal showed "Could not load your farms" after an 11 second wait, although the records were saved on the device. Saved records now appear at once, stay for 14 days instead of 24 hours, and are no longer dropped or replaced by zeros when a refresh fails.
+- Opening the app without a signal more than an hour after last using it led to the login page. It now opens with the saved session and renews it when the signal returns. Signing out also works without a signal.
+- Income, expenses, profit, yields and the indicative credit score left out everything past the first 1,000 records, without saying so.
 - **Security:** a team admin could make themselves owner of the workspace and then delete it, with all its members, bulk orders and batches. A buyer could mark their own marketplace inquiry "accepted", and either side could rewrite the other's words. Migration `20261113000000_ownership_inquiry_and_coop_order_rules.sql` fixes both, with new RLS tests.
 - Co-op members could commit to, change or withdraw from a bulk order after its deadline, and mark their own commitment paid; owners and admins could not record payments at all.
 - A bulk order past its deadline still showed as "open" and was counted on the co-op dashboard; it now shows as closed.

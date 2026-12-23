@@ -12,7 +12,7 @@ import { useWorkspaceFarms } from '@/hooks/useWorkspaceFarms';
 const NoFarmState = () => {
   const { farms, isPending, error } = useWorkspaceFarms();
 
-  if (!error && (isPending || farms.length > 0)) {
+  if (farms.length > 0 || (!error && isPending)) {
     return (
       <div className="flex justify-center p-12" role="status" aria-label="Loading">
         <Loader2 className="h-8 w-8 animate-spin text-primary" />

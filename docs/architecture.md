@@ -34,7 +34,7 @@ flowchart LR
 | Concern | Where | Notes |
 | --- | --- | --- |
 | Entry point | `src/main.tsx` | Shows a setup screen if Supabase env vars are missing, otherwise loads `App` |
-| Routing | `src/App.tsx` | Public routes (`/landing`, `/login`, `/signup`) and protected routes under `/dashboard`. Every page is `React.lazy` loaded |
+| Routing | `src/App.tsx` | Public routes (`/landing`, `/login`, `/signup`, `/forgot-password`, `/reset-password`) and protected routes under `/dashboard`. Every page is `React.lazy` loaded |
 | Layout | `src/components/layout` | Sidebar, top bar, organization switcher, notifications, language switcher |
 | Auth and tenancy | `src/contexts/AuthContext.tsx` | Session, the user's organizations, the selected organization and the user's role in it |
 | Data access | `@tanstack/react-query` + `src/integrations/supabase/client.ts` | Queries call Supabase directly; query keys include the selected farm so switching farms refetches |
@@ -45,6 +45,7 @@ flowchart LR
 
 - **Pages own their queries.** A page fetches what it shows with `useQuery`, keyed by the inputs that change the result (for example `['analytics_yield', selectedFarmId]`). Mutations invalidate the matching keys.
 - **Business rules go in `src/lib`.** If logic can be expressed as a function of plain data, put it in `src/lib` with a test, and keep the component thin. This is how yield per hectare, loan EMIs and market trends are implemented.
+- **Read everything a total is computed from.** Supabase returns at most 1,000 rows per request and does not say when it cut a list off. Use `fetchAllRows` (`src/lib/fetchAllRows.ts`) for lists that grow without limit and feed a sum or a chart.
 - **Generated types.** `src/integrations/supabase/types.ts` mirrors the database schema. Regenerate it after a migration rather than editing it by hand.
 - **No fake data in the UI.** When a table is empty, show an empty state that explains how to add data. Where sample data is unavoidable (the mandi price board before prices are loaded) it is visibly labelled.
 
@@ -64,7 +65,9 @@ A farm belongs to the user who created it and optionally to one organization. Me
 ## Offline behaviour
 
 - The service worker precaches the app shell and all route chunks, so the app opens without a connection once installed.
-- TanStack Query persists its cache to `localStorage` for 24 hours, so previously viewed lists and dashboards render offline.
+- TanStack Query persists its cache to `localStorage` for 14 days after the app was last used, so previously viewed lists and dashboards render offline (`src/lib/offlineCache.ts`). Forecasts are shown for 24 hours only.
+- A session whose access token ran out stays usable without a signal: the app opens with the copy saved on the device and renews it when the connection returns (`src/lib/storedSession.ts`). A session that was signed out or revoked is removed from the device and does not come back.
+- A query must throw when a request fails, never return an empty result: an empty result would replace the records saved for offline use.
 - Writes currently require a connection. Queued offline writes are on the [roadmap](roadmap.md).
 
 ## Internationalisation

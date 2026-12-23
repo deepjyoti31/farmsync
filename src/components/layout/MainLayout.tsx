@@ -1,9 +1,10 @@
 import React, { Suspense, useState } from 'react';
-import { Outlet } from 'react-router-dom';
+import { Outlet, useLocation } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { WifiOff } from 'lucide-react';
 import AppSidebar from './AppSidebar';
 import TopBar from './TopBar';
+import ErrorBoundary from '@/components/common/ErrorBoundary';
 import PageLoader from '@/components/common/PageLoader';
 import { Sheet, SheetContent, SheetTitle } from '@/components/ui/sheet';
 import { useOnlineStatus } from '@/hooks/useOnlineStatus';
@@ -11,6 +12,7 @@ import { useOnlineStatus } from '@/hooks/useOnlineStatus';
 const MainLayout = () => {
   const [open, setOpen] = useState(false);
   const online = useOnlineStatus();
+  const { pathname } = useLocation();
   const { t } = useTranslation();
 
   return (
@@ -50,9 +52,12 @@ const MainLayout = () => {
 
         <main id="main" className="flex-grow overflow-x-hidden px-4 pb-12 pt-6 md:px-8 md:pt-8">
           <div className="mx-auto w-full max-w-[1180px]">
-            <Suspense fallback={<PageLoader />}>
-              <Outlet />
-            </Suspense>
+            {/* A page that fails leaves the menu working, and the next page starts afresh. */}
+            <ErrorBoundary resetKey={pathname}>
+              <Suspense fallback={<PageLoader />}>
+                <Outlet />
+              </Suspense>
+            </ErrorBoundary>
           </div>
         </main>
       </div>

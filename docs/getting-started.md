@@ -26,6 +26,7 @@ npm install
 1. Create a new project at <https://supabase.com/dashboard>.
 2. Open **Project Settings > API** and copy the **Project URL** and the **anon public** key.
 3. Note the **project ref**: the subdomain in your project URL (`https://<project-ref>.supabase.co`).
+4. Open **Authentication > URL Configuration**, set the **Site URL** to `http://localhost:8080` and add `http://localhost:8080/reset-password` to the **Redirect URLs**, so the links in confirmation and password emails open your local app.
 
 > Never put the `service_role` key in the frontend or in `.env`. The browser only ever needs the anon key; data access is controlled by Row Level Security.
 

@@ -2,6 +2,7 @@
 import React from 'react';
 import { cleanup, render, waitFor } from '@testing-library/react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { MemoryRouter } from 'react-router-dom';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { createSupabaseMock } from '@/test/supabaseMock';
 
@@ -23,13 +24,24 @@ vi.mock('./AddFarmForm', () => ({ default: () => null }));
 mock.current = createSupabaseMock();
 
 import FarmSelector from './FarmSelector';
+import NoFarmState from './NoFarmState';
 
-const show = (selectedFarmId: string | null, onFarmChange: (id: string | null) => void) =>
+const newClient = () => new QueryClient({ defaultOptions: { queries: { retry: false } } });
+const show = (selectedFarmId: string | null, onFarmChange: (id: string | null) => void, client = newClient()) =>
   render(
-    <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>
-      <FarmSelector selectedFarmId={selectedFarmId} onFarmChange={onFarmChange} />
+    <QueryClientProvider client={client}>
+      <MemoryRouter>
+        <FarmSelector selectedFarmId={selectedFarmId} onFarmChange={onFarmChange} />
+        <NoFarmState />
+      </MemoryRouter>
     </QueryClientProvider>,
   );
+/** A client that already holds the farms saved on the device. */
+const withSavedFarms = (farms: { id: string; name: string }[]) => {
+  const client = newClient();
+  client.setQueryData(['farms', 'selector', 'team-1'], farms, { updatedAt: 1 });
+  return client;
+};
 
 describe('FarmSelector', () => {
   beforeEach(() => {
@@ -84,6 +96,31 @@ describe('FarmSelector', () => {
     const { findByText } = show('f2', onChange);
     await findByText('Loading farms...');
     expect(mock.current.queries).toHaveLength(0);
+    expect(onChange).not.toHaveBeenCalled();
+  });
+
+  it('picks a farm from the saved list when it cannot be refreshed', async () => {
+    mock.current.respond({ error: { message: 'offline' } });
+    const onChange = vi.fn();
+    const { queryByText } = show(null, onChange, withSavedFarms([{ id: 'f1', name: 'North' }]));
+    await waitFor(() => expect(onChange).toHaveBeenCalledWith('f1'));
+    await waitFor(() => expect(mock.current.queries).toHaveLength(1));
+    expect(queryByText('Could not load your farms')).toBeNull();
+  });
+
+  it('waits for the refresh before replacing a farm missing from the saved list', async () => {
+    mock.current.respond({ data: [{ id: 'f1', name: 'North' }, { id: 'new', name: 'Added today' }] });
+    const onChange = vi.fn();
+    const { findByText } = show('new', onChange, withSavedFarms([{ id: 'f1', name: 'North' }]));
+    await findByText('Added today');
+    expect(onChange).not.toHaveBeenCalled();
+  });
+
+  it('says so when there is no saved list and the farms do not load', async () => {
+    mock.current.respond({ error: { message: 'offline' } });
+    const onChange = vi.fn();
+    const { findByText } = show('f1', onChange);
+    await findByText('Could not load your farms');
     expect(onChange).not.toHaveBeenCalled();
   });
 });

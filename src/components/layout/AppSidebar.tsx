@@ -27,7 +27,7 @@ const useDueTaskCount = () => {
         .select('id', { count: 'exact', head: true })
         .not('status', 'in', '(completed,cancelled)')
         .lte('due_date', today);
-      if (error) return 0;
+      if (error) throw error;
       return count ?? 0;
     },
   });

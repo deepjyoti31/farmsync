@@ -20,6 +20,7 @@ import SetupChecklist from '@/components/dashboard/SetupChecklist';
 import { KpiTile, MandiToday, MoneyThisMonth, NeedsAttention } from '@/components/dashboard/SideCards';
 import { setTaskCompleted, type TaskRow } from '@/components/tasks/taskApi';
 import { attentionItems, cropProgress, fieldStage, greetingKey, monthTotals } from '@/lib/dashboard';
+import { fetchAllRows } from '@/lib/fetchAllRows';
 import { animalLabel, upcomingHealthDue } from '@/lib/livestockRecords';
 import { summarizeCommodities, toMarketPrice } from '@/lib/marketPrices';
 import { dueState } from '@/lib/tasks';
@@ -123,11 +124,13 @@ const Dashboard = () => {
     enabled,
     queryFn: async () => {
       // Animals on the farm now, not ones sold or dead.
-      const { count } = await supabase
+      const { count, error } = await supabase
         .from('livestock')
         .select('id', { count: 'exact', head: true })
         .eq('farm_id', farmId!)
         .or('status.is.null,status.eq.active');
+      // Report failures: an empty answer would replace the figures saved for offline use.
+      if (error) throw error;
       return count ?? 0;
     },
   });
@@ -136,15 +139,18 @@ const Dashboard = () => {
     queryKey: ['financial_transactions', farmId, 'month', format(now, 'yyyy-MM')],
     enabled,
     queryFn: async () => {
-      const { data, error } = await supabase
-        .from('financial_transactions')
-        .select('amount, type, category:financial_categories(name, type)')
-        .eq('farm_id', farmId!)
-        .gte('transaction_date', format(startOfMonth(new Date()), 'yyyy-MM-dd'))
-        // Entries dated later this year are not "this month so far".
-        .lte('transaction_date', format(endOfMonth(new Date()), 'yyyy-MM-dd'));
-      if (error) return monthTotals([]);
-      return monthTotals(data ?? []);
+      const rows = await fetchAllRows((from, to) =>
+        supabase
+          .from('financial_transactions')
+          .select('amount, type, category:financial_categories(name, type)', { count: 'exact' })
+          .eq('farm_id', farmId!)
+          .gte('transaction_date', format(startOfMonth(new Date()), 'yyyy-MM-dd'))
+          // Entries dated later this year are not "this month so far".
+          .lte('transaction_date', format(endOfMonth(new Date()), 'yyyy-MM-dd'))
+          .order('id')
+          .range(from, to),
+      );
+      return monthTotals(rows);
     },
   });
 
@@ -162,6 +168,8 @@ const Dashboard = () => {
           .order('record_date', { ascending: false })
           .limit(200),
       ]);
+      const failed = stock.error ?? equipment.error ?? health.error;
+      if (failed) throw failed;
       const live = (health.data ?? []).filter((r) => {
         const status = (r.livestock as { status?: string | null } | null)?.status;
         return !status || status === 'active';
@@ -180,7 +188,7 @@ const Dashboard = () => {
     staleTime: 1000 * 60 * 30,
     queryFn: async () => {
       const { data, error } = await supabase.from('market_data').select('*').order('price_date', { ascending: false }).limit(300);
-      if (error) return [];
+      if (error) throw error;
       return summarizeCommodities((data ?? []).map(toMarketPrice), 4);
     },
   });
@@ -189,10 +197,11 @@ const Dashboard = () => {
     queryKey: ['organization_members', currentOrganization?.id, 'count'],
     enabled: !!currentOrganization?.id,
     queryFn: async () => {
-      const { count } = await supabase
+      const { count, error } = await supabase
         .from('organization_members')
         .select('user_id', { count: 'exact', head: true })
         .eq('organization_id', currentOrganization!.id);
+      if (error) throw error;
       return count ?? 1;
     },
   });

@@ -147,6 +147,28 @@
             "offline": "Look up your records in the field, even on a weak signal",
             "title": "Your farm's records, in your pocket.",
             "units": "Hectares, acres or bigha; quintals or tonnes"
+        },
+        "reset": {
+            "title": "Forgot your password?",
+            "subtitle": "Enter your email and we will send you a link to choose a new one",
+            "send": "Send the link",
+            "sending": "Sending...",
+            "send_failed": "Could not send the link",
+            "sent_title": "Check your email",
+            "sent_subtitle": "The link works once and expires after a while",
+            "sent_body": "If {{email}} has an account, a link to choose a new password is on its way. Look in the spam folder if it does not arrive in a few minutes.",
+            "back_to_login": "Back to log in",
+            "new_title": "Choose a new password",
+            "new_subtitle": "For {{email}}",
+            "new_password": "New password",
+            "save": "Save new password",
+            "saving": "Saving...",
+            "save_failed": "Could not save the new password",
+            "saved_title": "Password changed",
+            "saved_body": "You are logged in. Use the new password next time.",
+            "invalid_title": "This link no longer works",
+            "invalid_body": "It may have expired or been used already. Ask for a new one to carry on.",
+            "request_new": "Send a new link"
         }
     },
     "landing": {
@@ -502,5 +524,12 @@
             "low": "low"
         },
         "welcome": "Welcome to FarmSync, {{name}}"
+    },
+    "error": {
+        "title": "Something went wrong",
+        "body": "Records you have saved are safe. Reload the page to carry on.",
+        "load_title": "This page did not load",
+        "load_body": "The connection may have dropped, or FarmSync was just updated. Reload to try again.",
+        "reload": "Reload"
     }
 }

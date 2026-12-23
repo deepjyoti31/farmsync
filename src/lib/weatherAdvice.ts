@@ -75,3 +75,9 @@ export function fieldWorkAdvice(current: CurrentLike, forecast: ForecastDayLike[
 
   return out;
 }
+
+/**
+ * Whether a saved forecast is recent enough to show. Records stay on the device
+ * for two weeks, but last week's weather must not pass for today's.
+ */
+export const isCurrentForecast = (updatedAt: number, now = Date.now()): boolean => now - updatedAt < 24 * 60 * 60 * 1000;
