@@ -1,4 +1,5 @@
 import { t } from 'i18next';
+import { bighaSquareMetres } from './bigha';
 
 /**
  * Helpers for turning harvest records into per-crop yield figures.
@@ -18,9 +19,8 @@ const TONNES_PER_UNIT: Record<string, number> = {
 };
 
 /**
- * Conversion of supported area units to hectares.
- * Bigha varies by region; 0.25 ha is the common value in north India
- * (Punjab, Haryana, Uttar Pradesh). Adjust here if your region differs.
+ * Conversion of supported area units to hectares. The bigha, which differs by
+ * region, is in bigha.ts.
  * Square metres and feet are accepted because older versions of the field
  * edit form could save them.
  */
@@ -30,8 +30,6 @@ const HECTARES_PER_UNIT: Record<string, number> = {
   ha: 1,
   acres: 0.404686,
   acre: 0.404686,
-  bigha: 0.25,
-  bighas: 0.25,
   sq_meters: 0.0001,
   square_meters: 0.0001,
   sq_feet: 0.0000092903,
@@ -39,15 +37,19 @@ const HECTARES_PER_UNIT: Record<string, number> = {
 
 export const HARVEST_UNITS = ['kg', 'quintal', 'tonnes'] as const;
 
-/** Area units offered when adding or editing a farm or field. */
+/** Area units with one size everywhere. areaUnitOptions() adds the bighas. */
 export const AREA_UNITS = [
   { value: 'acres', get label() { return t('units.acres'); } },
   { value: 'hectares', get label() { return t('units.hectares'); } },
-  { value: 'bigha', get label() { return t('units.bigha'); } },
 ] as const;
 
 const factorOf = (table: Record<string, number>, unit: string | null | undefined): number | undefined =>
   unit ? table[unit.trim().toLowerCase()] : undefined;
+
+const hectaresPer = (unit: string | null | undefined): number | undefined => {
+  const bigha = bighaSquareMetres(unit);
+  return bigha === null ? factorOf(HECTARES_PER_UNIT, unit) : bigha / 10_000;
+};
 
 export function toTonnes(quantity: number, unit: string | null | undefined): number | null {
   const factor = factorOf(TONNES_PER_UNIT, unit);
@@ -55,13 +57,13 @@ export function toTonnes(quantity: number, unit: string | null | undefined): num
 }
 
 export function toHectares(area: number, unit: string | null | undefined): number | null {
-  const factor = factorOf(HECTARES_PER_UNIT, unit);
+  const factor = hectaresPer(unit);
   return factor === undefined ? null : area * factor;
 }
 
 /** Area in `unit` for a value in hectares, or null for an unknown unit. */
 export function fromHectares(hectares: number, unit: string | null | undefined): number | null {
-  const factor = factorOf(HECTARES_PER_UNIT, unit);
+  const factor = hectaresPer(unit);
   return factor === undefined ? null : hectares / factor;
 }
 
@@ -74,7 +76,7 @@ export function totalAreaIn(
   plots: { area: number | string | null; area_unit: string | null | undefined }[],
   unit: string | null | undefined,
 ): number | null {
-  if (factorOf(HECTARES_PER_UNIT, unit) === undefined) return null;
+  if (hectaresPer(unit) === undefined) return null;
   const hectares = plots.reduce((sum, p) => sum + (toHectares(Number(p.area) || 0, p.area_unit) ?? 0), 0);
   return fromHectares(hectares, unit);
 }

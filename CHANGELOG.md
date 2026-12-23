@@ -7,6 +7,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ### Added
 
+- **The bigha of your region.** Nine common sizes can be chosen, from 632 m² in western Uttar Pradesh to 6,773 m² in Nepal, or any other size. The usual one is suggested from the farm's state.
 - **Every screen in six languages**: English, Hindi, Spanish, French, Chinese and Arabic, including dates, units, categories, crop and animal names and weather. Before, most pages were in English whatever the language. The translations are machine-made and need a review by native speakers.
 - **Saving without a signal**: tasks, money, plantings and harvests, stock, animal health and production, and input and water logs are kept on the device and sent in order when the connection returns. The top bar shows how many are waiting, and lists any the server refused.
 - **Profit by crop** on Analytics: income, costs, cost per hectare and break-even price for each planting, crop or field. Link an entry to a planting when recording it or in the list on Finances. Migration `20261223130000_money_per_planting.sql`.
@@ -29,6 +30,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ### Fixed
 
+- Every bigha was counted as 2,500 m². In Assam and West Bengal, where it is 1,338 m², yields per hectare came out at about half of what they were, and so did costs per hectare. The Farms page now asks farms measured in bigha for their size, and shows what changes before saving.
 - The audit report PDF printed `?` for every letter of a name in Hindi, Bengali, Arabic, Chinese or any other script. Names, notes and places now print as they were typed. Its dates also came out unreadable when the app was in Hindi, Arabic or Chinese; they are always in English now, like the rest of the report.
 - A wrong password, an unconfirmed email, too many attempts and similar problems were always explained in English, in Supabase's words. They now appear in the language of the app.
 - In Arabic, everything inside tabs, and menus and lists, was still laid out from left to right, spacing and icons were on the wrong side in many places, and chart labels covered the chart.

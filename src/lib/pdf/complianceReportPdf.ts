@@ -2,6 +2,7 @@ import { jsPDF } from 'jspdf';
 import autoTable from 'jspdf-autotable';
 import { format, parseISO } from 'date-fns';
 import { enUS } from 'date-fns/locale/en-US';
+import { unitForFile } from '@/lib/bigha';
 import type { ComplianceReportData } from '@/lib/complianceReport';
 import { canvasDrawer, latinOnly, needsPicture, placePicture, type DrawText, type TextPicture } from './anyScript';
 
@@ -85,7 +86,7 @@ export function renderComplianceReportPdf(farm: ReportFarm, report: ComplianceRe
   const lines: [label: string, value: string][] = [
     ['Farm: ', farm.name],
     ['Location: ', location],
-    ['Area: ', farm.total_area ? `${num(farm.total_area)} ${farm.area_unit ?? ''}` : ''],
+    ['Area: ', farm.total_area ? `${num(farm.total_area)} ${unitForFile(farm.area_unit)}` : ''],
     ['Period covered: ', `${fmtDate(report.periodStart)} to ${fmtDate(report.periodEnd)}`],
     ['Generated: ', english(generatedAt, 'dd MMM yyyy, HH:mm')],
   ];

@@ -23,7 +23,7 @@ import {
   SelectValue,
 } from '@/components/ui/select';
 import { Field } from '@/types';
-import { AREA_UNITS, SOIL_TYPE_OPTIONS, withCurrent } from '@/lib/fieldOptions';
+import { SOIL_TYPE_OPTIONS, areaUnitOptions, withCurrent } from '@/lib/fieldOptions';
 import { updateByIdOrThrow } from '@/utils/deleteUtils';
 import { toast } from '@/hooks/use-toast';
 import { useQueryClient } from '@tanstack/react-query';
@@ -53,7 +53,7 @@ const EditFieldForm: React.FC<EditFieldFormProps> = ({ field, onClose, onSuccess
   const [isSubmitting, setIsSubmitting] = useState(false);
   const queryClient = useQueryClient();
   // Values saved by older versions of the app stay selectable.
-  const unitOptions = withCurrent(AREA_UNITS, field.areaUnit);
+  const unitOptions = areaUnitOptions(null, field.areaUnit);
   const soilOptions = withCurrent(SOIL_TYPE_OPTIONS, field.soilType);
 
   const form = useForm<z.input<typeof fieldFormSchema>, unknown, FieldFormData>({

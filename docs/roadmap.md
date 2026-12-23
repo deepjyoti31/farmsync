@@ -32,4 +32,3 @@ Recently completed: saving without a signal, alerts, profit by crop, all screens
 - Adding or editing farms, fields, machines and animals, and deleting anything, requires a network connection. Everyday records can be saved offline.
 - The mandi price board shows labelled sample data until `market_data` is populated.
 - Compliance checks automate banned-input rules only; other rule types are flagged for manual review.
-- The bigha conversion uses 0.25 ha, which is common in north India but varies by region (`src/lib/yieldAnalytics.ts`).

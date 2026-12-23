@@ -1807,6 +1807,19 @@
             "hectares": "{{n}} ha",
             "acres": "{{n}} ac",
             "bigha": "{{n}} bigha"
+        },
+        "bigha_in": "Bigha of {{size}} m² ({{places}})",
+        "bigha_of": "Bigha of {{size}} m²",
+        "bigha_places": {
+            "1338": "Assam, West Bengal, Bangladesh",
+            "2529": "Bihar, Jharkhand, eastern Uttar Pradesh, Rajasthan (pucca)",
+            "1619": "Rajasthan (kachcha), Uttarakhand plains",
+            "632": "Western Uttar Pradesh, Uttarakhand hills",
+            "843": "Some districts of western Uttar Pradesh",
+            "809": "Himachal Pradesh",
+            "2023": "Punjab, Haryana",
+            "1115": "Madhya Pradesh",
+            "6773": "Nepal"
         }
     },
     "analytics": {
@@ -2235,5 +2248,19 @@
         "heavy_snow": "Heavy snow",
         "light_sleet": "Light sleet",
         "ice_pellets": "Ice pellets"
+    },
+    "bigha": {
+        "notice": "Areas here are in bigha, counted as 2,500 m² each. A bigha is a different size in most places.",
+        "choose": "Choose your bigha",
+        "menu": "Size of a bigha",
+        "title": "How large is a bigha on {{farm}}?",
+        "description": "This decides yields, costs per hectare and totals. Your land records or the local land office know the size.",
+        "other": "Another size",
+        "size": "Square metres in one bigha",
+        "effect": "What changes",
+        "from_to": "{{before}} to {{after}}",
+        "save": "Use this bigha",
+        "saved": "Areas updated",
+        "failed": "Could not change every area"
     }
 }

@@ -19,6 +19,7 @@ import FarmMap, { STAGE_LABEL, StageLegend, stageSwatch, type FieldStage } from 
 import { supabase } from '@/integrations/supabase/client';
 import { cropProgress, fieldStage } from '@/lib/dashboard';
 import { outerRings } from '@/lib/fieldShapes';
+import { isBigha, usualBighaIn } from '@/lib/bigha';
 import { fromHectares, toHectares } from '@/lib/yieldAnalytics';
 import { deleteEntity } from '@/utils/deleteUtils';
 import type { Field } from '@/types';
@@ -65,7 +66,7 @@ const Fields = () => {
     queryKey: ['farm', farmId],
     enabled: !!farmId,
     queryFn: async () => {
-      const { data, error } = await supabase.from('farms').select('name, village, district, state, gps_latitude, gps_longitude').eq('id', farmId!).single();
+      const { data, error } = await supabase.from('farms').select('name, village, district, state, area_unit, gps_latitude, gps_longitude').eq('id', farmId!).single();
       if (error) throw error;
       return data;
     },
@@ -105,7 +106,9 @@ const Fields = () => {
   }, [rows]);
 
   const selected = fields.find((f) => f.id === selectedId) ?? fields[0] ?? null;
-  const showArea = (hectares: number) => t(`units.with.${unit}`, { n: (fromHectares(hectares, unit) ?? hectares).toFixed(1) });
+  // The bigha this farm is measured in, or else the one of its state.
+  const bigha = [farm?.area_unit, ...rows.map((f) => f.area_unit)].find(isBigha) ?? usualBighaIn(farm?.state) ?? 'bigha';
+  const showArea = (hectares: number) => t(`units.with.${unit}`, { n: (fromHectares(hectares, unit === 'bigha' ? bigha : unit) ?? hectares).toFixed(1) });
   const totalHa = fields.reduce((s, f) => s + f.hectares, 0);
   const mappedCount = fields.filter((f) => f.mapped).length;
   const underCrop = fields.filter((f) => f.stage === 'growing' || f.stage === 'ready').length;

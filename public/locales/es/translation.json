@@ -1824,6 +1824,19 @@
             "hectares": "{{n}} ha",
             "acres": "{{n}} ac",
             "bigha": "{{n}} bigha"
+        },
+        "bigha_in": "Bigha de {{size}} m² ({{places}})",
+        "bigha_of": "Bigha de {{size}} m²",
+        "bigha_places": {
+            "1338": "Assam, Bengala Occidental, Bangladés",
+            "2529": "Bihar, Jharkhand, este de Uttar Pradesh, Rajastán (pucca)",
+            "1619": "Rajastán (kachcha), llanuras de Uttarakhand",
+            "632": "Oeste de Uttar Pradesh, montañas de Uttarakhand",
+            "843": "Algunos distritos del oeste de Uttar Pradesh",
+            "809": "Himachal Pradesh",
+            "2023": "Punyab, Haryana",
+            "1115": "Madhya Pradesh",
+            "6773": "Nepal"
         }
     },
     "analytics": {
@@ -2252,5 +2265,19 @@
         "heavy_snow": "Nieve fuerte",
         "light_sleet": "Aguanieve ligera",
         "ice_pellets": "Granizo"
+    },
+    "bigha": {
+        "notice": "Las áreas están en bighas, contadas como 2.500 m² cada una. En la mayoría de los lugares la bigha tiene otro tamaño.",
+        "choose": "Elige tu bigha",
+        "menu": "Tamaño de la bigha",
+        "title": "¿Cuánto mide una bigha en {{farm}}?",
+        "description": "De esto dependen los rendimientos, los costos por hectárea y los totales. El tamaño figura en tus documentos o en la oficina de tierras.",
+        "other": "Otro tamaño",
+        "size": "Metros cuadrados por bigha",
+        "effect": "Qué cambia",
+        "from_to": "{{before}} a {{after}}",
+        "save": "Usar esta bigha",
+        "saved": "Áreas actualizadas",
+        "failed": "No se pudieron cambiar todas las áreas"
     }
 }

@@ -1,4 +1,5 @@
 import { t } from 'i18next';
+import { isBigha } from './bigha';
 
 export const nameKey = (value: string) =>
   value
@@ -12,7 +13,7 @@ export const nameKey = (value: string) =>
  * list and is shown as it is.
  */
 export const named = (value: string | null | undefined): string =>
-  value ? t(`names.${nameKey(value)}`, { defaultValue: /^[a-z_]+$/.test(value) ? value.replace(/_/g, ' ') : value }) : '';
+  isBigha(value) ? t('names.bigha') : value ? t(`names.${nameKey(value)}`, { defaultValue: /^[a-z_]+$/.test(value) ? value.replace(/_/g, ' ') : value }) : '';
 
 /** A workspace by name. The personal one is named by the database, so it is translated. */
 export const workspaceName = (workspace: { name: string; is_personal?: boolean | null } | null | undefined): string =>
