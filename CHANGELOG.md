@@ -29,6 +29,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ### Fixed
 
+- The audit report PDF printed `?` for every letter of a name in Hindi, Bengali, Arabic, Chinese or any other script. Names, notes and places now print as they were typed. Its dates also came out unreadable when the app was in Hindi, Arabic or Chinese; they are always in English now, like the rest of the report.
 - A wrong password, an unconfirmed email, too many attempts and similar problems were always explained in English, in Supabase's words. They now appear in the language of the app.
 - In Arabic, everything inside tabs, and menus and lists, was still laid out from left to right, spacing and icons were on the wrong side in many places, and chart labels covered the chart.
 - On phones, the two chart cards on Analytics were squeezed into part of the screen.

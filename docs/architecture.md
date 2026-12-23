@@ -85,7 +85,7 @@ Every text on screen comes from `public/locales/<lang>/translation.json`, in Eng
 - Values stored in the database (categories, crops, animals, units, statuses, weather conditions) stay in English there and are shown with `named(value)` from `src/lib/names.ts`. What people typed themselves is not in its list and is shown as it is.
 - `src/lib/dateLocale.ts` sets the language of dates for date-fns.
 - Arabic is laid out from right to left. Use the start and end classes (`ms-`, `pe-`, `start-`, `text-end`), not left and right ones. Charts and maps keep their direction (`src/index.css`).
-- CSV files and the audit PDF are in English in every language.
+- CSV files and the audit PDF are in English in every language. Names in other scripts are drawn by the browser and placed in the PDF as pictures (`src/lib/pdf/anyScript.ts`), because jsPDF cannot join or reorder letters.
 - `src/locales.test.ts` fails when a language lacks a text, a plural form or a filled-in value, or when the code asks for a text that does not exist. `e2e/languages.spec.ts` looks for English texts left on the everyday screens.
 
 ## Edge functions
