@@ -46,7 +46,7 @@ FarmSync is designed the other way round:
 | Market | Mandi price board, produce marketplace listings and buyer inquiries, supplier directory | Beta |
 | Community | Discussion forums and expert tips | Beta |
 | Cooperatives | Member farms, crop mix, bulk input orders, produce batches for traceability | Beta |
-| Financial services | Loan and insurance records, indicative credit score | Beta |
+| Financial services | Loan and insurance records, and which records a lender will ask for | Beta |
 | Sustainability and compliance | Input and water logs, audit-ready PDF and CSV exports, automated banned-input checks | Beta |
 
 "Beta" means the feature works end to end but has known gaps listed in the [roadmap](docs/roadmap.md).

@@ -690,5 +690,25 @@
         "belongs_to_label": "Crop for {{entry}}",
         "linked": "Entry updated",
         "link_failed": "Could not update the entry"
+    },
+    "lender": {
+        "title": "Records for a loan application",
+        "description": "What banks and cooperatives usually ask to see, from the farms in this workspace. Over the last 12 months:",
+        "income": "Income",
+        "expense": "Expenses",
+        "left": "Left over",
+        "report": "Open the financial report",
+        "checks": "{{done}} of {{total}} complete",
+        "complete": "complete",
+        "missing": "missing",
+        "money": "Income and expenses, month by month",
+        "money_body": "{{months}} of the last 12 months have entries. Aim for at least 9.",
+        "harvests": "Harvests with their quantity",
+        "harvests_body": "{{harvests}} in the last two years. Aim for at least 2.",
+        "land": "Land area and place of every farm",
+        "land_body": "Set on the Farms page",
+        "note": "FarmSync does not give a credit score or say how much you can borrow. That is for the lender to decide.",
+        "sales": "Income recorded",
+        "sales_body": "What you sold, and any other income, in the last 12 months"
     }
 }
