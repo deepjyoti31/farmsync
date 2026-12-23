@@ -1,8 +1,4 @@
 {
-    "app": {
-        "name": "FarmSync",
-        "tagline": "Gestion Agricole Moderne"
-    },
     "nav": {
         "dashboard": "Tableau de bord",
         "tasks": "Tâches",
@@ -41,7 +37,6 @@
     },
     "auth": {
         "login": "Connexion",
-        "signup": "S'inscrire",
-        "logout": "Déconnexion"
+        "signup": "S'inscrire"
     }
 }

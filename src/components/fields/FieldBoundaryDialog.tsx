@@ -1,3 +1,5 @@
+import { named } from '@/lib/names';
+import { t } from 'i18next';
 import React, { Suspense, lazy, useState, useEffect } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import { Loader2 } from 'lucide-react';
@@ -53,14 +55,14 @@ const FieldBoundaryDialog = ({ open, onOpenChange, field, fallbackCenter }: Fiel
     const patch: { boundaries: GeoJSON.Polygon; area?: number } = { boundaries: polygon };
     if (updateArea && inUnit !== null) patch.area = Math.round(inUnit * 100) / 100;
     // The generated types describe boundaries as Json; a GeoJSON polygon is valid JSON.
-    const problem = await updateById('fields', field.id, patch as never, 'This field');
+    const problem = await updateById('fields', field.id, patch as never, t('fields.this_field'));
     setSaving(false);
     if (problem) {
-      toast({ title: 'Could not save the boundary', description: problem, variant: 'destructive' });
+      toast({ title: t('fields.could_not_save_the_boundary'), description: problem, variant: 'destructive' });
       return;
     }
     queryClient.invalidateQueries({ queryKey: ['fields'] });
-    toast({ title: 'Boundary saved', description: `${field.name} is on the map.` });
+    toast({ title: t('fields.boundary_saved'), description: t('fields.is_on_the_map', { name: field.name }) });
     onOpenChange(false);
   };
 
@@ -74,13 +76,13 @@ const FieldBoundaryDialog = ({ open, onOpenChange, field, fallbackCenter }: Fiel
     >
       <DialogContent className="max-w-3xl">
         <DialogHeader>
-          <DialogTitle>{existingPolygon ? 'Redraw boundary' : 'Draw boundary'}: {field?.name}</DialogTitle>
-          <DialogDescription>Tap each corner of the field on the map, then tap the first corner again to close the shape.</DialogDescription>
+          <DialogTitle>{existingPolygon ? t('fields.redraw_boundary') : t('fields.draw_boundary')}: {field?.name}</DialogTitle>
+          <DialogDescription>{t('fields.tap_each_corner_of_the_field')}</DialogDescription>
         </DialogHeader>
         {open && field && (
           <Suspense
             fallback={
-              <div className="flex h-[360px] items-center justify-center rounded-xl bg-muted" role="status" aria-label="Loading map">
+              <div className="flex h-[360px] items-center justify-center rounded-xl bg-muted" role="status" aria-label={t('fields.loading_map')}>
                 <Loader2 className="h-6 w-6 animate-spin text-primary" />
               </div>
             }
@@ -98,18 +100,18 @@ const FieldBoundaryDialog = ({ open, onOpenChange, field, fallbackCenter }: Fiel
           <label className="flex items-center gap-3 rounded-xl bg-background px-4 py-3 text-sm">
             <Checkbox checked={updateArea} onCheckedChange={(c) => setUpdateArea(c === true)} disabled={inUnit === null} />
             <span>
-              Set the area to <strong className="font-mono">{inUnit !== null ? `${inUnit.toFixed(2)} ${field.area_unit}` : `${hectares.toFixed(2)} ha`}</strong>{' '}
-              <span className="text-muted-foreground">(now {field.area} {field.area_unit})</span>
+              {t('fields.set_the_area_to')} <strong className="font-mono">{inUnit !== null ? `${inUnit.toFixed(2)} ${named(field.area_unit)}` : `${hectares.toFixed(2)} ha`}</strong>{' '}
+              <span className="text-muted-foreground">{t('fields.area_now', { area: field.area, unit: named(field.area_unit) })}</span>
             </span>
           </label>
         )}
         <DialogFooter className="gap-2">
           <Button variant="outline" onClick={() => onOpenChange(false)}>
-            Cancel
+            {t('fields.cancel')}
           </Button>
           <Button onClick={save} disabled={!polygon || saving}>
             {saving && <Loader2 className="animate-spin" />}
-            Save boundary
+            {t('fields.save_boundary')}
           </Button>
         </DialogFooter>
       </DialogContent>

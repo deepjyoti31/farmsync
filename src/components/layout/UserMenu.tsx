@@ -1,4 +1,5 @@
 
+import { named } from '@/lib/names';
 import React from 'react';
 import { useNavigate } from 'react-router-dom';
 import { User, Settings, LogOut } from 'lucide-react';
@@ -83,7 +84,7 @@ const UserMenu = ({ variant = 'default', onNavigate }: UserMenuProps) => {
             </Avatar>
             <span className="flex min-w-0 flex-1 flex-col">
               <span className="truncate text-sm font-semibold">{userName}</span>
-              <span className="truncate text-xs capitalize text-sidebar-muted">{userRole || t('layout.user_menu.my_account')}</span>
+              <span className="truncate text-xs capitalize text-sidebar-muted">{named(userRole) || t('layout.user_menu.my_account')}</span>
             </span>
             <Settings className="h-[18px] w-[18px] shrink-0 text-sidebar-muted" aria-hidden="true" />
           </button>

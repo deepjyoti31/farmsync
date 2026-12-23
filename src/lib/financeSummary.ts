@@ -1,3 +1,5 @@
+import { named } from './names';
+import { t } from 'i18next';
 import { addMonths, format, parseISO, startOfMonth } from 'date-fns';
 
 export type MoneyType = 'income' | 'expense';
@@ -56,7 +58,7 @@ export function categoryTotals(rows: TransactionLike[], type: MoneyType): { name
   const map = new Map<string, number>();
   for (const r of rows) {
     if (transactionType(r) !== type) continue;
-    const name = r.category?.name || 'Uncategorised';
+    const name = named(r.category?.name) || t('money.uncategorised');
     map.set(name, (map.get(name) ?? 0) + (Number(r.amount) || 0));
   }
   return [...map.entries()].map(([name, total]) => ({ name, total })).sort((a, b) => b.total - a.total);

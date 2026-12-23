@@ -79,7 +79,7 @@ describe('deleteEntity', () => {
     expect(mock.current.queries[0].table).toBe('field_crops');
     expect(onSuccess).toHaveBeenCalledOnce();
     expect(onError).not.toHaveBeenCalled();
-    expect(toast).toHaveBeenCalledWith(expect.objectContaining({ title: 'Deleted successfully' }));
+    expect(toast).toHaveBeenCalledWith(expect.objectContaining({ title: 'Deleted' }));
   });
 
   it.each([
@@ -108,7 +108,7 @@ describe('deleteEntity', () => {
     expect(onError.mock.calls[0][0].message).toContain('violates foreign key constraint');
     expect(toast).toHaveBeenCalledWith(
       expect.objectContaining({
-        title: 'Failed to delete field',
+        title: 'Could not delete',
         description: expect.stringContaining('violates foreign key constraint'),
         variant: 'destructive',
       }),
@@ -124,7 +124,7 @@ describe('deleteEntity', () => {
 
     expect(onSuccess).not.toHaveBeenCalled();
     expect(onError).toHaveBeenCalledOnce();
-    expect(toast).toHaveBeenCalledWith(expect.objectContaining({ title: 'Failed to delete livestock', variant: 'destructive' }));
+    expect(toast).toHaveBeenCalledWith(expect.objectContaining({ title: 'Could not delete', variant: 'destructive' }));
   });
 
   it('rejects an unknown entity type without touching the database', async () => {

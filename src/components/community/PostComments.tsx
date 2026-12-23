@@ -1,3 +1,4 @@
+import { t } from 'i18next';
 import React, { useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { Loader2, SendHorizontal } from 'lucide-react';
@@ -33,7 +34,7 @@ const PostComments: React.FC<PostCommentsProps> = ({ postId, userId, onChanged }
         ? await supabase.from('profiles').select('id, first_name, last_name').in('id', ids)
         : { data: [] };
       const names = new Map((profiles ?? []).map((p) => [p.id, [p.first_name, p.last_name].filter(Boolean).join(' ')]));
-      return (data ?? []).map((c) => ({ ...c, author: names.get(c.user_id) || 'Farmer' }));
+      return (data ?? []).map((c) => ({ ...c, author: names.get(c.user_id) || t('community.farmer') }));
     },
   });
 
@@ -45,7 +46,7 @@ const PostComments: React.FC<PostCommentsProps> = ({ postId, userId, onChanged }
     const { error } = await supabase.from('post_comments').insert({ post_id: postId, user_id: userId, content });
     setSaving(false);
     if (error) {
-      toast({ title: 'Could not post your reply', description: error.message, variant: 'destructive' });
+      toast({ title: t('community.could_not_post_your_reply'), description: error.message, variant: 'destructive' });
       return;
     }
     setText('');
@@ -58,7 +59,7 @@ const PostComments: React.FC<PostCommentsProps> = ({ postId, userId, onChanged }
       {isLoading ? (
         <Loader2 className="h-4 w-4 animate-spin text-muted-foreground" />
       ) : comments.length === 0 ? (
-        <p className="text-sm text-muted-foreground">No replies yet.</p>
+        <p className="text-sm text-muted-foreground">{t('community.no_replies_yet')}</p>
       ) : (
         <ul className="space-y-2">
           {comments.map((c) => (
@@ -72,8 +73,8 @@ const PostComments: React.FC<PostCommentsProps> = ({ postId, userId, onChanged }
       )}
       {userId && (
         <form onSubmit={handleSubmit} className="flex gap-2">
-          <Input value={text} onChange={(e) => setText(e.target.value)} placeholder="Write a reply" aria-label="Write a reply" maxLength={2000} />
-          <Button type="submit" size="icon" disabled={saving || !text.trim()} aria-label="Send reply">
+          <Input value={text} onChange={(e) => setText(e.target.value)} placeholder={t('community.write_a_reply')} aria-label={t('community.write_a_reply')} maxLength={2000} />
+          <Button type="submit" size="icon" disabled={saving || !text.trim()} aria-label={t('community.send_reply')}>
             {saving ? <Loader2 className="h-4 w-4 animate-spin" /> : <SendHorizontal className="h-4 w-4" />}
           </Button>
         </form>

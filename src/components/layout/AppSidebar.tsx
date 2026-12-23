@@ -1,3 +1,4 @@
+import { t } from 'i18next';
 import { toDateValue } from '@/lib/dateRanges';
 import React, { useMemo, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
@@ -50,7 +51,7 @@ const AppSidebar = ({ onClose }: { onClose?: () => void }) => {
 
   return (
     <div className="flex min-h-screen w-64 flex-col gap-4 bg-sidebar px-3 pb-4 pt-5 text-sidebar-foreground md:sticky md:top-0 md:h-screen">
-      <Link to="/dashboard" onClick={onClose} className="px-2 text-sidebar-foreground" aria-label="FarmSync, go to Today">
+      <Link to="/dashboard" onClick={onClose} className="px-2 text-sidebar-foreground" aria-label={t('shell.farmsync_go_to_today')}>
         <BrandMark />
       </Link>
 

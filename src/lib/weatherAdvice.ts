@@ -1,3 +1,4 @@
+import { t } from 'i18next';
 import { format, parseISO } from 'date-fns';
 
 export interface ForecastDayLike {
@@ -47,32 +48,32 @@ export function fieldWorkAdvice(current: CurrentLike, forecast: ForecastDayLike[
   const wetWeek = forecast.find((d) => d.precipitation_chance >= r.wetChance);
 
   if (current.wind_speed > r.sprayMaxWind) {
-    out.push({ kind: 'spray', tone: 'wait', title: 'Too windy to spray', detail: `Wind is ${current.wind_speed} km/h. Spray drifts above about ${r.sprayMaxWind} km/h.` });
+    out.push({ kind: 'spray', tone: 'wait', title: t('weather.too_windy_to_spray'), detail: t('weather.wind_is_km_h_spray_drifts', { windspeed: current.wind_speed, sprayMaxWind: r.sprayMaxWind }) });
   } else if (wetSoon) {
-    out.push({ kind: 'spray', tone: 'wait', title: 'Hold off spraying', detail: `Rain is likely ${dayName(wetSoon.date)} (${wetSoon.precipitation_chance}%) and could wash it off.` });
+    out.push({ kind: 'spray', tone: 'wait', title: t('weather.hold_off_spraying'), detail: t('weather.rain_is_likely_and_could_wash', { date: dayName(wetSoon.date), precipitationchance: wetSoon.precipitation_chance }) });
   } else {
-    out.push({ kind: 'spray', tone: 'go', title: 'Good for spraying', detail: `Light wind (${current.wind_speed} km/h) and no rain expected in the next two days.` });
+    out.push({ kind: 'spray', tone: 'go', title: t('weather.good_for_spraying'), detail: t('weather.light_wind_km_h_and_no', { windspeed: current.wind_speed }) });
   }
 
   if (wetWeek) {
-    out.push({ kind: 'irrigate', tone: 'wait', title: 'Rain on the way', detail: `${dayName(wetWeek.date)} has a ${wetWeek.precipitation_chance}% chance of rain. You may be able to skip the irrigation before it.` });
+    out.push({ kind: 'irrigate', tone: 'wait', title: t('weather.rain_on_the_way'), detail: t('weather.has_a_chance_of_rain_you', { date: dayName(wetWeek.date), precipitationchance: wetWeek.precipitation_chance }) });
   } else {
-    out.push({ kind: 'irrigate', tone: 'go', title: 'Dry week ahead', detail: 'No day has a good chance of rain. Keep to your irrigation schedule.' });
+    out.push({ kind: 'irrigate', tone: 'go', title: t('weather.dry_week_ahead'), detail: t('weather.no_day_has_a_good_chance') });
   }
 
   const hot = forecast.find((d) => d.temperature_max >= r.heatMax);
   if (hot) {
-    out.push({ kind: 'heat', tone: 'wait', title: `Hot on ${dayName(hot.date)}`, detail: `Up to ${Math.round(hot.temperature_max)}°. Irrigate early or late in the day and give animals shade and water.` });
+    out.push({ kind: 'heat', tone: 'wait', title: t('weather.hot_on', { date: dayName(hot.date) }), detail: t('weather.up_to_irrigate_early_or_late', { temperaturemax: Math.round(hot.temperature_max) }) });
   }
 
   const cold = forecast.find((d) => d.temperature_min <= r.frostMin);
   if (cold) {
-    out.push({ kind: 'frost', tone: 'wait', title: `Frost risk on ${dayName(cold.date)}`, detail: `Down to ${Math.round(cold.temperature_min)}°. Cover seedlings and avoid irrigating late in the evening.` });
+    out.push({ kind: 'frost', tone: 'wait', title: t('weather.frost_risk_on', { date: dayName(cold.date) }), detail: t('weather.down_to_cover_seedlings_and_avoid', { temperaturemin: Math.round(cold.temperature_min) }) });
   }
 
   const dryRun = forecast.slice(0, 3).every((d) => d.precipitation_chance < 30);
   if (dryRun && forecast.length >= 3) {
-    out.push({ kind: 'harvest', tone: 'go', title: 'Three dry days', detail: 'A good window for harvesting, threshing or drying produce.' });
+    out.push({ kind: 'harvest', tone: 'go', title: t('weather.three_dry_days'), detail: t('weather.a_good_window_for_harvesting_threshing') });
   }
 
   return out;

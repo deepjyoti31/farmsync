@@ -1,3 +1,4 @@
+import { t } from 'i18next';
 
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from '@/hooks/use-toast';
@@ -39,10 +40,10 @@ type TableNameMapping = {
  * The message of anything thrown or returned as an error. Supabase returns
  * errors as plain objects (not Error instances), so check for a message field.
  */
-export const errorMessage = (error: unknown, fallback = 'An unknown error occurred'): string => {
+export const errorMessage = (error: unknown, fallback = t('errors.an_unknown_error_occurred')): string => {
   // What browsers say when a request cannot be sent; none of it means anything to a farmer.
   if (/failed to fetch|networkerror|load failed|aborterror|signal timed out/i.test(String((error as { message?: unknown } | null)?.message ?? ''))) {
-    return 'No connection. Try again when the signal returns.';
+    return t('errors.no_connection_try_again_when_the');
   }
   if (error instanceof Error && error.message) return error.message;
   if (error && typeof error === 'object' && 'message' in error) {
@@ -63,7 +64,7 @@ type DeletableTable = TableName | 'tasks';
  * rows the user may not delete: Supabase then reports no error and deletes
  * nothing, which must not be shown as a success.
  */
-export async function deleteById(table: DeletableTable, id: string, what = 'This item'): Promise<string | null> {
+export async function deleteById(table: DeletableTable, id: string, what = t('errors.this_item')): Promise<string | null> {
   // A row that was never sent only has to be dropped from this device.
   if (discardNewRow(table as OutboxTable, id)) return null;
 
@@ -73,7 +74,7 @@ export async function deleteById(table: DeletableTable, id: string, what = 'This
     return errorMessage(error);
   }
   if (!data || data.length === 0) {
-    return `${what} was not deleted. It may already be gone, or your role does not allow deleting it.`;
+    return t('errors.was_not_deleted_it_may_already', { what });
   }
   return null;
 }
@@ -95,7 +96,7 @@ export async function updateById<T extends PublicTable>(
   table: T,
   id: string,
   values: TablesUpdate<T>,
-  what = 'This item',
+  what = t('errors.this_item'),
 ): Promise<string | null> {
   // The generated table types are too deep to resolve through a generic table name.
   const query = supabase.from(table) as unknown as {
@@ -107,7 +108,7 @@ export async function updateById<T extends PublicTable>(
     return errorMessage(error);
   }
   if (!data || data.length === 0) {
-    return `${what} was not saved. It may have been deleted, or your role does not allow changing it.`;
+    return t('errors.was_not_saved_it_may_have_2', { what });
   }
   return null;
 }
@@ -146,13 +147,12 @@ export const deleteEntity = async ({
     }
 
     // Execute the delete operation with the properly typed table name
-    const problem = await deleteById(tableName, id, `This ${entityType}`);
+    const problem = await deleteById(tableName, id, t('errors.this_item'));
     if (problem) throw new Error(problem);
 
     // Show success toast
     toast({
-      title: "Deleted successfully",
-      description: `The ${entityType} has been deleted.`,
+      title: t('errors.deleted_successfully'),
     });
 
     // Call the success callback
@@ -165,7 +165,7 @@ export const deleteEntity = async ({
     
     // Show error toast
     toast({
-      title: `Failed to delete ${entityType}`,
+      title: t('errors.failed_to_delete'),
       description: errorMessage(error),
       variant: "destructive",
     });

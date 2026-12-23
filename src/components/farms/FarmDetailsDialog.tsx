@@ -1,3 +1,4 @@
+import { t } from 'i18next';
 import React, { useState, useEffect } from 'react';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -102,8 +103,8 @@ const FarmDetailsDialog: React.FC<FarmDetailsDialogProps> = ({
 
             <Tabs value={activeTab} onValueChange={setActiveTab} className="mt-4">
               <TabsList className="grid w-full grid-cols-2">
-                <TabsTrigger value="details">Overview</TabsTrigger>
-                <TabsTrigger value="fields">Fields</TabsTrigger>
+                <TabsTrigger value="details">{t('farms.overview')}</TabsTrigger>
+                <TabsTrigger value="fields">{t('farms.fields')}</TabsTrigger>
               </TabsList>
 
               <TabsContent value="details" className="mt-4">
@@ -111,40 +112,40 @@ const FarmDetailsDialog: React.FC<FarmDetailsDialogProps> = ({
                   {/* Left column - Farm Information */}
                   <Card className="h-fit">
                     <CardHeader>
-                      <CardTitle className="text-lg">Farm Information</CardTitle>
+                      <CardTitle className="text-lg">{t('farms.farm_information')}</CardTitle>
                     </CardHeader>
                     <CardContent>
                       <dl className="space-y-4 text-sm">
                         <div>
-                          <dt className="font-medium text-muted-foreground mb-1">Location</dt>
+                          <dt className="font-medium text-muted-foreground mb-1">{t('farms.location')}</dt>
                           <dd className="flex items-center">
                             <MapPin className="h-4 w-4 mr-1 text-muted-foreground" />
-                            {[farm.village, farm.district, farm.state].filter(Boolean).join(', ') || 'Not specified'}
+                            {[farm.village, farm.district, farm.state].filter(Boolean).join(', ') || t('farms.not_specified')}
                           </dd>
                         </div>
 
                         <div>
-                          <dt className="font-medium text-muted-foreground mb-1">GPS Coordinates</dt>
+                          <dt className="font-medium text-muted-foreground mb-1">{t('farms.gps_coordinates_2')}</dt>
                           <dd className="flex items-center">
                             <MapPin className="h-4 w-4 mr-1 text-muted-foreground" />
                             {farm.gps_latitude != null && farm.gps_longitude != null
                               ? formatCoordinates(farm.gps_latitude, farm.gps_longitude)
-                              : 'Not available'}
+                              : t('farms.not_available')}
                           </dd>
                         </div>
 
                         <div>
-                          <dt className="font-medium text-muted-foreground mb-1">Total Area</dt>
+                          <dt className="font-medium text-muted-foreground mb-1">{t('farms.total_area')}</dt>
                           <dd className="flex items-center">
                             <Ruler className="h-4 w-4 mr-1 text-muted-foreground" />
                             {farm.total_area
                               ? `${formatArea(farm.total_area)} ${farm.area_unit || 'acres'}`
-                              : 'Not specified'}
+                              : t('farms.not_specified')}
                           </dd>
                         </div>
 
                         <div>
-                          <dt className="font-medium text-muted-foreground mb-1">Fields</dt>
+                          <dt className="font-medium text-muted-foreground mb-1">{t('farms.fields')}</dt>
                           <dd className="flex items-center">
                             <MapIcon className="h-4 w-4 mr-1 text-muted-foreground" />
                             {fields.length} field{fields.length !== 1 ? 's' : ''}
@@ -152,18 +153,18 @@ const FarmDetailsDialog: React.FC<FarmDetailsDialogProps> = ({
                         </div>
 
                         <div>
-                          <dt className="font-medium text-muted-foreground mb-1">Created</dt>
+                          <dt className="font-medium text-muted-foreground mb-1">{t('farms.created')}</dt>
                           <dd className="flex items-center">
                             <Calendar className="h-4 w-4 mr-1 text-muted-foreground" />
-                            {farm.created_at ? format(new Date(farm.created_at), 'PPP') : 'Unknown'}
+                            {farm.created_at ? format(new Date(farm.created_at), 'PPP') : t('farms.unknown')}
                           </dd>
                         </div>
 
                         <div>
-                          <dt className="font-medium text-muted-foreground mb-1">Last Updated</dt>
+                          <dt className="font-medium text-muted-foreground mb-1">{t('farms.last_updated')}</dt>
                           <dd className="flex items-center">
                             <Calendar className="h-4 w-4 mr-1 text-muted-foreground" />
-                            {farm.updated_at ? format(new Date(farm.updated_at), 'PPP') : 'Unknown'}
+                            {farm.updated_at ? format(new Date(farm.updated_at), 'PPP') : t('farms.unknown')}
                           </dd>
                         </div>
                       </dl>
@@ -173,7 +174,7 @@ const FarmDetailsDialog: React.FC<FarmDetailsDialogProps> = ({
                   {/* Right column - Map */}
                   <Card className="h-fit">
                     <CardHeader>
-                      <CardTitle className="text-lg">Farm Boundaries</CardTitle>
+                      <CardTitle className="text-lg">{t('farms.farm_boundaries')}</CardTitle>
                     </CardHeader>
                     <CardContent>
                       {farm.boundaries ? (
@@ -191,7 +192,7 @@ const FarmDetailsDialog: React.FC<FarmDetailsDialogProps> = ({
                       ) : (
                         <div className="flex flex-col items-center justify-center p-8 text-center">
                           <MapIcon className="h-12 w-12 text-muted-foreground/40 mb-2" />
-                          <p>No boundaries have been defined for this farm.</p>
+                          <p>{t('farms.no_boundaries_have_been_defined_for')}</p>
                         </div>
                       )}
                     </CardContent>
@@ -202,17 +203,17 @@ const FarmDetailsDialog: React.FC<FarmDetailsDialogProps> = ({
               <TabsContent value="fields" className="mt-4">
                 <Card>
                   <CardHeader className="flex flex-row items-center justify-between">
-                    <CardTitle className="text-lg">Fields</CardTitle>
+                    <CardTitle className="text-lg">{t('farms.fields')}</CardTitle>
                     <Button size="sm" onClick={() => setIsAddFieldOpen(true)}>
-                      <Plus className="h-4 w-4 mr-1" /> Add Field
+                      <Plus className="h-4 w-4 mr-1" /> {t('farms.add_field')}
                     </Button>
                   </CardHeader>
                   <CardContent>
                     {fields.length === 0 ? (
                       <div className="text-center py-8">
-                        <p className="mb-4">No fields have been added to this farm yet.</p>
+                        <p className="mb-4">{t('farms.no_fields_have_been_added_to')}</p>
                         <Button onClick={() => setIsAddFieldOpen(true)}>
-                          <Plus className="h-4 w-4 mr-1" /> Add Your First Field
+                          <Plus className="h-4 w-4 mr-1" /> {t('farms.add_your_first_field')}
                         </Button>
                       </div>
                     ) : (
@@ -221,8 +222,8 @@ const FarmDetailsDialog: React.FC<FarmDetailsDialogProps> = ({
                           <table className="w-full border-collapse">
                             <thead>
                               <tr className="border-b">
-                                <th className="text-left py-2 px-4">Name</th>
-                                <th className="text-left py-2 px-4">Area</th>
+                                <th className="text-left py-2 px-4">{t('farms.name_2')}</th>
+                                <th className="text-left py-2 px-4">{t('farms.area')}</th>
                               </tr>
                             </thead>
                             <tbody>
@@ -235,7 +236,7 @@ const FarmDetailsDialog: React.FC<FarmDetailsDialogProps> = ({
                                 </tr>
                               ))}
                               <tr className="font-medium">
-                                <td className="py-2 px-4">Total</td>
+                                <td className="py-2 px-4">{t('farms.total')}</td>
                                 <td className="py-2 px-4">
                                   {formatArea(totalFieldsArea)} {totalUnit}
                                 </td>
@@ -258,7 +259,7 @@ const FarmDetailsDialog: React.FC<FarmDetailsDialogProps> = ({
         <Dialog open={isAddFieldOpen} onOpenChange={setIsAddFieldOpen}>
           <DialogContent className="p-0 max-w-md">
             <DialogHeader className="p-6 pb-2">
-              <DialogTitle>Add New Field</DialogTitle>
+              <DialogTitle>{t('farms.add_new_field')}</DialogTitle>
             </DialogHeader>
             <AddFieldForm
               farmId={farmId}

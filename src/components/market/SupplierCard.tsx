@@ -1,3 +1,4 @@
+import { t } from 'i18next';
 import React from 'react';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
@@ -60,7 +61,7 @@ const SupplierCard: React.FC<SupplierCardProps> = ({ supplier }) => {
                         <div className="flex items-center gap-2">
                             <Globe className="h-4 w-4 text-muted-foreground" />
                             <a href={supplier.contact_info.website} target="_blank" rel="noopener noreferrer" className="hover:text-info hover:underline">
-                                Visit Website
+                                {t('market.visit_website')}
                             </a>
                         </div>
                     )}

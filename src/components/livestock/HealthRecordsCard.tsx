@@ -1,3 +1,5 @@
+import { named } from '@/lib/names';
+import { t } from 'i18next';
 import React, { useMemo, useState } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import { format, parseISO } from 'date-fns';
@@ -68,16 +70,16 @@ const HealthRecordsCard: React.FC<HealthRecordsCardProps> = ({ farmId, animals }
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!form.livestock_id) {
-      toast({ title: 'Choose an animal', variant: 'destructive' });
+      toast({ title: t('livestock.choose_an_animal'), variant: 'destructive' });
       return;
     }
     if (form.next_due_date && form.next_due_date <= form.record_date) {
-      toast({ title: 'Next due date must be after the record date', variant: 'destructive' });
+      toast({ title: t('livestock.next_due_date_must_be_after'), variant: 'destructive' });
       return;
     }
     const cost = form.cost ? Number(form.cost) : null;
     if (cost !== null && (!Number.isFinite(cost) || cost < 0)) {
-      toast({ title: 'Cost must be zero or more', variant: 'destructive' });
+      toast({ title: t('livestock.cost_must_be_zero_or_more'), variant: 'destructive' });
       return;
     }
     setSaving(true);
@@ -101,11 +103,11 @@ const HealthRecordsCard: React.FC<HealthRecordsCardProps> = ({ farmId, animals }
     });
     setSaving(false);
     if (result.status === 'failed') {
-      toast({ title: 'Could not save record', description: result.message, variant: 'destructive' });
+      toast({ title: t('livestock.could_not_save_record'), description: result.message, variant: 'destructive' });
       return;
     }
     queryClient.invalidateQueries({ queryKey: ['livestock_health_records', farmId] });
-    toastSaved(result, 'Health record added');
+    toastSaved(result, t('livestock.health_record_added'));
     setOpen(false);
   };
 
@@ -113,18 +115,18 @@ const HealthRecordsCard: React.FC<HealthRecordsCardProps> = ({ farmId, animals }
     <Card>
       <CardHeader className="flex flex-row items-start justify-between gap-4 space-y-0">
         <div>
-          <CardTitle>Health Records</CardTitle>
-          <CardDescription>Vaccinations, treatments and check-ups</CardDescription>
+          <CardTitle>{t('livestock.health_records')}</CardTitle>
+          <CardDescription>{t('livestock.vaccinations_treatments_and_check_ups')}</CardDescription>
         </div>
         <Button size="sm" className="gap-2" onClick={openDialog} disabled={animals.length === 0}>
-          <Plus className="h-4 w-4" /> Add record
+          <Plus className="h-4 w-4" /> {t('livestock.add_record')}
         </Button>
       </CardHeader>
       <CardContent className="space-y-4">
         {reminders.length > 0 && (
           <div className="rounded-md border border-harvest/50 bg-warning-tint p-3">
             <p className="mb-2 flex items-center gap-2 text-sm font-medium">
-              <AlertTriangle className="h-4 w-4 text-warning" /> Due in the next two weeks
+              <AlertTriangle className="h-4 w-4 text-warning" /> {t('livestock.due_in_the_next_two_weeks')}
             </p>
             <ul className="max-h-60 space-y-1 overflow-y-auto text-sm">
               {reminders.map(({ record, daysUntilDue }) => (
@@ -134,9 +136,9 @@ const HealthRecordsCard: React.FC<HealthRecordsCardProps> = ({ farmId, animals }
                   </span>
                   <span className={daysUntilDue < 0 ? 'font-medium text-destructive' : 'text-muted-foreground'}>
                     {daysUntilDue < 0
-                      ? `${-daysUntilDue}d overdue`
+                      ? t('livestock.d_overdue', { value: -daysUntilDue })
                       : daysUntilDue === 0
-                        ? 'Today'
+                        ? t('livestock.today')
                         : format(parseISO(record.next_due_date!), 'dd MMM')}
                   </span>
                 </li>
@@ -150,7 +152,7 @@ const HealthRecordsCard: React.FC<HealthRecordsCardProps> = ({ farmId, animals }
         ) : records.length === 0 ? (
           <div className="flex flex-col items-center gap-2 py-6 text-center text-sm text-muted-foreground">
             <Heart className="h-8 w-8 opacity-50" />
-            <p>No health records yet. Log a vaccination or treatment to start a history and get reminders.</p>
+            <p>{t('livestock.no_health_records_yet_log_a')}</p>
           </div>
         ) : (
           <ul className="max-h-80 divide-y overflow-y-auto">
@@ -161,11 +163,11 @@ const HealthRecordsCard: React.FC<HealthRecordsCardProps> = ({ farmId, animals }
                   <span className="text-muted-foreground">{format(parseISO(r.record_date), 'dd MMM yyyy')}</span>
                 </div>
                 <div className="mt-1 flex flex-wrap items-center gap-2 text-muted-foreground">
-                  <Badge variant="outline" className="capitalize">{r.record_type}</Badge>
+                  <Badge variant="outline">{named(r.record_type)}</Badge>
                   {r.medicine && <span>{r.medicine}{r.dosage ? `, ${r.dosage}` : ''}</span>}
                   {r.description && <span>{r.description}</span>}
                   {waiting.has(r.id) && <NotSentYet />}
-                  {r.next_due_date && <span>Next: {format(parseISO(r.next_due_date), 'dd MMM yyyy')}</span>}
+                  {r.next_due_date && <span>{t('livestock.next', { nextduedate: format(parseISO(r.next_due_date), 'dd MMM yyyy') })}</span>}
                 </div>
               </li>
             ))}
@@ -176,14 +178,14 @@ const HealthRecordsCard: React.FC<HealthRecordsCardProps> = ({ farmId, animals }
       <Dialog open={open} onOpenChange={setOpen}>
         <DialogContent className="sm:max-w-[500px]">
           <DialogHeader>
-            <DialogTitle>Add health record</DialogTitle>
+            <DialogTitle>{t('livestock.add_health_record')}</DialogTitle>
           </DialogHeader>
           <form onSubmit={handleSubmit} className="space-y-4">
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <div className="space-y-2 sm:col-span-2">
-                <Label>Animal</Label>
+                <Label>{t('livestock.animal')}</Label>
                 <Select value={form.livestock_id} onValueChange={set('livestock_id')}>
-                  <SelectTrigger aria-label="Animal"><SelectValue placeholder="Choose an animal" /></SelectTrigger>
+                  <SelectTrigger aria-label={t('livestock.animal')}><SelectValue placeholder={t('livestock.choose_an_animal')} /></SelectTrigger>
                   <SelectContent>
                     {animals.map((a) => (
                       <SelectItem key={a.id} value={a.id}>{animalLabel(a)}</SelectItem>
@@ -192,9 +194,9 @@ const HealthRecordsCard: React.FC<HealthRecordsCardProps> = ({ farmId, animals }
                 </Select>
               </div>
               <div className="space-y-2">
-                <Label>Type</Label>
+                <Label>{t('livestock.type')}</Label>
                 <Select value={form.record_type} onValueChange={set('record_type')}>
-                  <SelectTrigger aria-label="Record type"><SelectValue /></SelectTrigger>
+                  <SelectTrigger aria-label={t('livestock.record_type')}><SelectValue /></SelectTrigger>
                   <SelectContent>
                     {HEALTH_RECORD_TYPES.map((t) => (
                       <SelectItem key={t} value={t} className="capitalize">{t}</SelectItem>
@@ -203,40 +205,40 @@ const HealthRecordsCard: React.FC<HealthRecordsCardProps> = ({ farmId, animals }
                 </Select>
               </div>
               <div className="space-y-2">
-                <Label htmlFor="hr-date">Date</Label>
+                <Label htmlFor="hr-date">{t('livestock.date')}</Label>
                 <Input id="hr-date" type="date" required value={form.record_date} onChange={(e) => set('record_date')(e.target.value)} />
               </div>
               <div className="space-y-2">
-                <Label htmlFor="hr-medicine">Medicine or vaccine</Label>
+                <Label htmlFor="hr-medicine">{t('livestock.medicine_or_vaccine')}</Label>
                 <Input id="hr-medicine" value={form.medicine} onChange={(e) => set('medicine')(e.target.value)} />
               </div>
               <div className="space-y-2">
-                <Label htmlFor="hr-dosage">Dosage</Label>
+                <Label htmlFor="hr-dosage">{t('livestock.dosage')}</Label>
                 <Input id="hr-dosage" value={form.dosage} onChange={(e) => set('dosage')(e.target.value)} />
               </div>
               <div className="space-y-2">
-                <Label htmlFor="hr-by">Given by</Label>
+                <Label htmlFor="hr-by">{t('livestock.given_by')}</Label>
                 <Input id="hr-by" value={form.administered_by} onChange={(e) => set('administered_by')(e.target.value)} />
               </div>
               <div className="space-y-2">
-                <Label htmlFor="hr-cost">Cost (₹)</Label>
+                <Label htmlFor="hr-cost">{t('livestock.cost')}</Label>
                 <Input id="hr-cost" type="number" min="0" step="any" inputMode="decimal" value={form.cost} onChange={(e) => set('cost')(e.target.value)} />
               </div>
               <div className="space-y-2 sm:col-span-2">
-                <Label htmlFor="hr-next">Next due (optional)</Label>
+                <Label htmlFor="hr-next">{t('livestock.next_due_optional')}</Label>
                 <Input id="hr-next" type="date" value={form.next_due_date} onChange={(e) => set('next_due_date')(e.target.value)} />
-                <p className="text-xs text-muted-foreground">Booster, follow-up treatment or next check-up. You will see a reminder two weeks before.</p>
+                <p className="text-xs text-muted-foreground">{t('livestock.booster_follow_up_treatment_or_next')}</p>
               </div>
               <div className="space-y-2 sm:col-span-2">
-                <Label htmlFor="hr-notes">Notes</Label>
+                <Label htmlFor="hr-notes">{t('livestock.notes')}</Label>
                 <Textarea id="hr-notes" rows={2} value={form.description} onChange={(e) => set('description')(e.target.value)} />
               </div>
             </div>
             <DialogFooter>
-              <Button type="button" variant="outline" onClick={() => setOpen(false)}>Cancel</Button>
+              <Button type="button" variant="outline" onClick={() => setOpen(false)}>{t('livestock.cancel')}</Button>
               <Button type="submit" disabled={saving}>
                 {saving && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-                Save record
+                {t('livestock.save_record')}
               </Button>
             </DialogFooter>
           </form>

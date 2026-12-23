@@ -1,3 +1,4 @@
+import { t } from 'i18next';
 import React from 'react';
 import { Loader2 } from 'lucide-react';
 import { cn } from '@/lib/utils';
@@ -18,7 +19,7 @@ const PageLoader: React.FC<PageLoaderProps> = ({ fullScreen = false }) => (
     )}
   >
     <Loader2 className="h-8 w-8 animate-spin text-primary" />
-    <span className="sr-only">Loading</span>
+    <span className="sr-only">{t('common.loading_2')}</span>
   </div>
 );
 

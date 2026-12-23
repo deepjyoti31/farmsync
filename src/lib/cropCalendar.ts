@@ -1,3 +1,4 @@
+import { t } from 'i18next';
 import { addDays, endOfMonth, endOfWeek, format, startOfMonth, startOfWeek } from 'date-fns';
 
 export type CropEventKind = 'planting' | 'harvest' | 'expected_harvest';
@@ -31,8 +32,8 @@ export function cropEvents(plantings: PlantingLike[], fieldNames: Map<string, st
   for (const p of plantings) {
     const base = {
       plantingId: p.id,
-      cropName: p.crop?.name ?? p.name ?? 'Crop',
-      fieldName: fieldNames.get(p.field_id) ?? 'Field',
+      cropName: p.crop?.name ?? p.name ?? t('crops.crop'),
+      fieldName: fieldNames.get(p.field_id) ?? t('crops.field'),
     };
     events.push({ ...base, date: p.planting_date, kind: 'planting' });
     if (p.actual_harvest_date) {

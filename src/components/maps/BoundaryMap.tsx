@@ -1,3 +1,4 @@
+import { t } from 'i18next';
 import React, { useEffect, useRef, useState } from 'react';
 import mapboxgl from 'mapbox-gl';
 import 'mapbox-gl/dist/mapbox-gl.css';
@@ -155,7 +156,7 @@ const BoundaryMap: React.FC<BoundaryMapProps> = ({
                 disabled={!boundaries}
               >
                 <Trash2 className="h-4 w-4 mr-1" />
-                Clear
+                {t('maps.clear')}
               </Button>
             </div>
           )}
@@ -164,9 +165,9 @@ const BoundaryMap: React.FC<BoundaryMapProps> = ({
         {!readOnly && !boundaries && (
           <Alert variant="destructive" className="mt-2">
             <AlertCircle className="h-4 w-4" />
-            <AlertTitle>Boundary Required</AlertTitle>
+            <AlertTitle>{t('maps.boundary_required')}</AlertTitle>
             <AlertDescription>
-              Please draw the farm boundaries on the map by using the polygon tool in the top left corner.
+              {t('maps.please_draw_the_farm_boundaries_on')}
             </AlertDescription>
           </Alert>
         )}
@@ -174,9 +175,9 @@ const BoundaryMap: React.FC<BoundaryMapProps> = ({
         {!readOnly && boundaries && (
           <Alert variant="success" className="mt-2 bg-leaf-tint border-leaf/30 text-[#1A4D2C]">
             <Check className="h-4 w-4 text-leaf" />
-            <AlertTitle>Boundaries Marked</AlertTitle>
+            <AlertTitle>{t('maps.boundaries_marked')}</AlertTitle>
             <AlertDescription>
-              Farm boundaries have been successfully marked. You can edit them by dragging the points or clear and redraw.
+              {t('maps.farm_boundaries_have_been_successfully_marked')}
             </AlertDescription>
           </Alert>
         )}

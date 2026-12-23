@@ -1,3 +1,4 @@
+import { t } from 'i18next';
 
 import React, { useEffect, useState, useRef } from 'react';
 import { useAuth } from '@/contexts/AuthContext';
@@ -52,8 +53,8 @@ const BulkOrdersList = () => {
     return (
         <div className="space-y-6">
             <PageHeader
-              title="Bulk Orders"
-              description={<>Manage group purchases for {currentOrganization?.name}</>}
+              title={t('coop.bulk_orders')}
+              description={<>{t('coop.manage_group_purchases_for', { name: currentOrganization?.name })}</>}
               actions={
                 <>
                   {(userRole === 'owner' || userRole === 'admin') && currentOrganization && (
@@ -65,13 +66,13 @@ const BulkOrdersList = () => {
 
             <div className="grid gap-4">
                 {loading ? (
-                    <div className="text-center py-8">Loading...</div>
+                    <div className="text-center py-8">{t('coop.loading')}</div>
                 ) : orders.length === 0 ? (
                     <Card>
                         <CardContent className="flex flex-col items-center justify-center py-12">
                             <ShoppingCart className="h-12 w-12 text-muted-foreground mb-4" />
-                            <p className="text-lg font-medium">No bulk orders yet</p>
-                            <p className="text-muted-foreground">Start a group buy to save on inputs.</p>
+                            <p className="text-lg font-medium">{t('coop.no_bulk_orders_yet')}</p>
+                            <p className="text-muted-foreground">{t('coop.start_a_group_buy_to_save')}</p>
                         </CardContent>
                     </Card>
                 ) : (
@@ -81,7 +82,7 @@ const BulkOrdersList = () => {
                                 <div className="space-y-1">
                                     <CardTitle className="text-xl">{order.title}</CardTitle>
                                     <p className="text-sm text-muted-foreground">
-                                        Deadline: {format(new Date(order.deadline), 'PPP')}
+                                        {t('coop.deadline_2', { format: format(new Date(order.deadline), 'PPP') })}
                                     </p>
                                 </div>
                                 {(() => {

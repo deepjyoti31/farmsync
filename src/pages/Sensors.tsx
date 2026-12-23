@@ -1,3 +1,5 @@
+import { named } from '@/lib/names';
+import { t } from 'i18next';
 import React, { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { Plus, Activity, Thermometer, Droplets, Wind, Signal, Database, Camera } from 'lucide-react';
@@ -70,7 +72,7 @@ const Sensors = () => {
         const name = newDeviceName.trim();
         if (!farmId) return;
         if (!name) {
-            toast({ title: "Name the device", description: "Give it a name you will recognise, e.g. North Field Station.", variant: "destructive" });
+            toast({ title: t('sensors.name_the_device'), description: t('sensors.give_it_a_name_you_will'), variant: "destructive" });
             return;
         }
         try {
@@ -91,7 +93,7 @@ const Sensors = () => {
             refetchDevices();
         } catch (error: any) {
             toast({
-                title: "Error",
+                title: t('sensors.error'),
                 description: error.message,
                 variant: "destructive"
             });
@@ -106,63 +108,63 @@ const Sensors = () => {
     return (
         <div className="space-y-6">
             <PageHeader
-              title="Sensors"
-              description="Manage your hardware devices and monitor real-time telemetry."
+              title={t('sensors.sensors')}
+              description={t('sensors.manage_your_hardware_devices_and_monitor')}
               actions={
                 <>
                   <FarmSelector selectedFarmId={farmId} onFarmChange={setFarmId} />
                   <Dialog open={isAddingDevice} onOpenChange={closeAddDialog}>
                       <DialogTrigger asChild>
                           <Button className="gap-2" disabled={!farmId}>
-                              <Plus className="h-4 w-4" /> Add Device
+                              <Plus className="h-4 w-4" /> {t('sensors.add_device')}
                           </Button>
                       </DialogTrigger>
                       <DialogContent>
                           <DialogHeader>
-                              <DialogTitle>Register New Device</DialogTitle>
+                              <DialogTitle>{t('sensors.register_new_device')}</DialogTitle>
                           </DialogHeader>
                           {createdKey ? (
                               <div className="space-y-3 py-4">
-                                  <p className="text-sm">Device registered. Copy its API key now and put it in the device's settings; it is sent in the <code className="font-mono">x-device-api-key</code> header.</p>
-                                  <Input readOnly value={createdKey} className="font-mono text-xs" onFocus={(e) => e.currentTarget.select()} aria-label="Device API key" />
+                                  <p className="text-sm">{t('sensors.device_registered_copy_its_api_key', { header: 'x-device-api-key' })}</p>
+                                  <Input readOnly value={createdKey} className="font-mono text-xs" onFocus={(e) => e.currentTarget.select()} aria-label={t('sensors.device_api_key')} />
                                   <DialogFooter>
-                                      <Button variant="outline" onClick={() => navigator.clipboard?.writeText(createdKey).then(() => toast({ title: 'API key copied' }))}>Copy key</Button>
-                                      <Button onClick={() => closeAddDialog(false)}>Done</Button>
+                                      <Button variant="outline" onClick={() => navigator.clipboard?.writeText(createdKey).then(() => toast({ title: t('sensors.api_key_copied') }))}>{t('sensors.copy_key')}</Button>
+                                      <Button onClick={() => closeAddDialog(false)}>{t('sensors.done')}</Button>
                                   </DialogFooter>
                               </div>
                           ) : (
                           <>
                           <div className="grid gap-4 py-4">
                               <div className="grid gap-2">
-                                  <Label>Device Name</Label>
+                                  <Label>{t('sensors.device_name')}</Label>
                                   <Input
                                       value={newDeviceName}
                                       onChange={(e) => setNewDeviceName(e.target.value)}
-                                      placeholder="e.g. North Field Station"
+                                      placeholder={t('sensors.e_g_north_field_station')}
                                   />
                               </div>
                               <div className="grid gap-2">
-                                  <Label>Device Type</Label>
+                                  <Label>{t('sensors.device_type')}</Label>
                                   <Select value={newDeviceType} onValueChange={setNewDeviceType}>
                                       <SelectTrigger>
                                           <SelectValue />
                                       </SelectTrigger>
                                       <SelectContent>
-                                          <SelectItem value="weather_station">Weather Station</SelectItem>
-                                          <SelectItem value="soil_sensor">Soil Sensor</SelectItem>
-                                          <SelectItem value="irrigation_system">Irrigation System</SelectItem>
-                                          <SelectItem value="livestock_tracker">Livestock Tracker</SelectItem>
-                                          <SelectItem value="equipment_tracker">Equipment Tracker</SelectItem>
-                                          <SelectItem value="storage_monitor">Silo/Storage Monitor</SelectItem>
-                                          <SelectItem value="drone">Drone</SelectItem>
-                                          <SelectItem value="camera">Camera/Vision</SelectItem>
-                                          <SelectItem value="generic">Generic/Other</SelectItem>
+                                          <SelectItem value="weather_station">{t('sensors.weather_station')}</SelectItem>
+                                          <SelectItem value="soil_sensor">{t('sensors.soil_sensor')}</SelectItem>
+                                          <SelectItem value="irrigation_system">{t('sensors.irrigation_system')}</SelectItem>
+                                          <SelectItem value="livestock_tracker">{t('sensors.livestock_tracker')}</SelectItem>
+                                          <SelectItem value="equipment_tracker">{t('sensors.equipment_tracker')}</SelectItem>
+                                          <SelectItem value="storage_monitor">{t('sensors.silo_storage_monitor')}</SelectItem>
+                                          <SelectItem value="drone">{t('sensors.drone')}</SelectItem>
+                                          <SelectItem value="camera">{t('sensors.camera_vision')}</SelectItem>
+                                          <SelectItem value="generic">{t('sensors.generic_other')}</SelectItem>
                                       </SelectContent>
                                   </Select>
                               </div>
                           </div>
                           <DialogFooter>
-                              <Button onClick={handleAddDevice}>Register Device</Button>
+                              <Button onClick={handleAddDevice}>{t('sensors.register_device')}</Button>
                           </DialogFooter>
                           </>
                           )}
@@ -176,43 +178,43 @@ const Sensors = () => {
                 {/* Summary Cards */}
                 <Card>
                     <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                        <CardTitle className="text-sm font-medium">Active Devices</CardTitle>
+                        <CardTitle className="text-sm font-medium">{t('sensors.active_devices')}</CardTitle>
                         <Signal className="h-4 w-4 text-muted-foreground" />
                     </CardHeader>
                     <CardContent>
                         <div className="text-2xl font-bold">{devices?.filter((d) => d.is_active).length || 0}</div>
-                        <p className="text-xs text-muted-foreground">of {devices?.length || 0} registered</p>
+                        <p className="text-xs text-muted-foreground">{t('sensors.of_registered', { devices: devices?.length || 0 })}</p>
                     </CardContent>
                 </Card>
                 <Card>
                     <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                        <CardTitle className="text-sm font-medium">Alerts</CardTitle>
+                        <CardTitle className="text-sm font-medium">{t('sensors.alerts')}</CardTitle>
                         <Activity className="h-4 w-4 text-muted-foreground" />
                     </CardHeader>
                     <CardContent>
                         <div className="text-2xl font-bold">0</div>
-                        <p className="text-xs text-muted-foreground">Active warnings</p>
+                        <p className="text-xs text-muted-foreground">{t('sensors.active_warnings')}</p>
                     </CardContent>
                 </Card>
             </div>
 
             {!farmId ? null : devices?.length === 0 ? (
                 <Card className="p-8 text-center text-muted-foreground">
-                    <p>No devices registered yet. Click "Add Device" to get started.</p>
+                    <p>{t('sensors.no_devices_registered_yet_click_add')}</p>
                 </Card>
             ) : (
                 <div className="space-y-6">
-                    <h2 className="text-xl font-semibold">Device Telemetry</h2>
+                    <h2 className="text-xl font-semibold">{t('sensors.device_telemetry')}</h2>
                     <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
                         <Card className="col-span-1">
                             <CardHeader className="flex flex-row items-start justify-between gap-4 space-y-0">
                                 <div>
-                                    <CardTitle>Live Readings</CardTitle>
-                                    <CardDescription>Last 50 readings from {activeDevice?.name ?? 'device'}</CardDescription>
+                                    <CardTitle>{t('sensors.live_readings')}</CardTitle>
+                                    <CardDescription>{t('sensors.last_readings', { count: 50, device: activeDevice?.name ?? '' })}</CardDescription>
                                 </div>
                                 <Select value={activeDeviceId ?? undefined} onValueChange={setSelectedDeviceId}>
-                                    <SelectTrigger className="w-[180px]" aria-label="Device">
-                                        <SelectValue placeholder="Select device" />
+                                    <SelectTrigger className="w-[180px]" aria-label={t('sensors.device')}>
+                                        <SelectValue placeholder={t('sensors.select_device')} />
                                     </SelectTrigger>
                                     <SelectContent>
                                         {devices?.map((d) => (
@@ -223,14 +225,13 @@ const Sensors = () => {
                             </CardHeader>
                             <CardContent className="h-[300px]">
                                 {isLoadingTelemetry ? (
-                                    <div className="flex h-full items-center justify-center text-muted-foreground">Loading readings...</div>
+                                    <div className="flex h-full items-center justify-center text-muted-foreground">{t('sensors.loading_readings')}</div>
                                 ) : !telemetry || telemetry.metrics.length === 0 ? (
                                     <div className="flex h-full flex-col items-center justify-center gap-2 text-center text-sm text-muted-foreground">
                                         <Signal className="h-8 w-8 opacity-50" />
-                                        <p className="font-medium text-foreground">No readings received yet</p>
+                                        <p className="font-medium text-foreground">{t('sensors.no_readings_received_yet')}</p>
                                         <p>
-                                            Send JSON to the <code className="font-mono">ingest-telemetry</code> function with
-                                            the device API key in the <code className="font-mono">x-device-api-key</code> header.
+                                            {t('sensors.send_json_to_the', { name: 'ingest-telemetry', header: 'x-device-api-key' })}
                                         </p>
                                     </div>
                                 ) : (
@@ -260,7 +261,7 @@ const Sensors = () => {
                         {/* Device List */}
                         <Card className="col-span-1">
                             <CardHeader>
-                                <CardTitle>Registered Devices</CardTitle>
+                                <CardTitle>{t('sensors.registered_devices')}</CardTitle>
                             </CardHeader>
                             <CardContent>
                                 <div className="space-y-4">
@@ -284,15 +285,15 @@ const Sensors = () => {
                                                 </div>
                                                 <div>
                                                     <p className="font-medium">{device.name}</p>
-                                                    <p className="text-sm text-muted-foreground capitalize">{device.type.replace(/_/g, ' ')}</p>
+                                                    <p className="text-sm text-muted-foreground capitalize">{named(device.type)}</p>
                                                 </div>
                                             </div>
                                             <div className="text-right">
                                                 <div className={`flex items-center gap-2 text-sm ${device.is_active ? 'text-leaf' : 'text-muted-foreground'}`}>
                                                     <div className={`h-2 w-2 rounded-full ${device.is_active ? 'bg-leaf' : 'bg-muted-foreground'}`} />
-                                                    {device.is_active ? 'Active' : 'Inactive'}
+                                                    {device.is_active ? t('sensors.active') : t('sensors.inactive')}
                                                 </div>
-                                                <p className="text-xs text-muted-foreground mt-1 font-mono">ID: ...{device.id.slice(-4)}</p>
+                                                <p className="text-xs text-muted-foreground mt-1 font-mono">{t('sensors.id', { slice: device.id.slice(-4) })}</p>
                                             </div>
                                         </div>
                                     ))}

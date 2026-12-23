@@ -11,6 +11,7 @@ import ProtectedRoute from "./components/auth/ProtectedRoute";
 import PageLoader from "./components/common/PageLoader";
 import ErrorBoundary from "./components/common/ErrorBoundary";
 import { I18nProvider } from "./components/providers/I18nProvider";
+import LanguageScope from "./components/providers/LanguageScope";
 import { useDirection } from "./hooks/useDirection";
 import { hasDataToKeep, OFFLINE_CACHE_MS, serializeOfflineCache } from "./lib/offlineCache";
 import "./i18n";
@@ -79,63 +80,65 @@ const AppContent = () => {
   useDirection(); // Handle RTL direction
 
   return (
-    <Suspense fallback={<PageLoader fullScreen />}>
-      <Routes>
-        <Route path="/" element={<Navigate to="/landing" replace />} />
-        <Route path="/landing" element={<LandingPage />} />
-        <Route path="/login" element={<Login />} />
-        <Route path="/signup" element={<Signup />} />
-        <Route path="/forgot-password" element={<ForgotPassword />} />
-        <Route path="/reset-password" element={<ResetPassword />} />
-        <Route
-          path="/dashboard"
-          element={
-            <ProtectedRoute>
-              <MainLayout />
-            </ProtectedRoute>
-          }
-        >
-          {/* Child paths are relative to /dashboard */}
-          <Route index element={<Dashboard />} />
-          <Route path="tasks" element={<Tasks />} />
-          <Route path="farms" element={<FarmsList />} />
-          <Route path="fields" element={<Fields />} />
-          <Route path="crops" element={<Crops />} />
-          <Route path="livestock" element={<Livestock />} />
-          <Route path="equipment" element={<Equipment />} />
-          <Route path="inventory" element={<Inventory />} />
-          <Route path="finances" element={<Finances />} />
-          <Route path="sustainability" element={<Sustainability />} />
-          <Route path="weather" element={<Weather />} />
-          <Route path="sensors" element={<Sensors />} />
-          <Route path="analytics" element={<Analytics />} />
-          <Route path="reports" element={<Reports />} />
-          <Route path="market" element={<Market />} />
-          <Route path="community" element={<Community />} />
-          <Route path="notifications" element={<Notifications />} />
-          <Route path="profile" element={<Profile />} />
-          <Route path="settings" element={<Settings />} />
-          <Route path="organization" element={<OrgSettings />} />
+    <LanguageScope>
+      <Suspense fallback={<PageLoader fullScreen />}>
+        <Routes>
+          <Route path="/" element={<Navigate to="/landing" replace />} />
+          <Route path="/landing" element={<LandingPage />} />
+          <Route path="/login" element={<Login />} />
+          <Route path="/signup" element={<Signup />} />
+          <Route path="/forgot-password" element={<ForgotPassword />} />
+          <Route path="/reset-password" element={<ResetPassword />} />
+          <Route
+            path="/dashboard"
+            element={
+              <ProtectedRoute>
+                <MainLayout />
+              </ProtectedRoute>
+            }
+          >
+            {/* Child paths are relative to /dashboard */}
+            <Route index element={<Dashboard />} />
+            <Route path="tasks" element={<Tasks />} />
+            <Route path="farms" element={<FarmsList />} />
+            <Route path="fields" element={<Fields />} />
+            <Route path="crops" element={<Crops />} />
+            <Route path="livestock" element={<Livestock />} />
+            <Route path="equipment" element={<Equipment />} />
+            <Route path="inventory" element={<Inventory />} />
+            <Route path="finances" element={<Finances />} />
+            <Route path="sustainability" element={<Sustainability />} />
+            <Route path="weather" element={<Weather />} />
+            <Route path="sensors" element={<Sensors />} />
+            <Route path="analytics" element={<Analytics />} />
+            <Route path="reports" element={<Reports />} />
+            <Route path="market" element={<Market />} />
+            <Route path="community" element={<Community />} />
+            <Route path="notifications" element={<Notifications />} />
+            <Route path="profile" element={<Profile />} />
+            <Route path="settings" element={<Settings />} />
+            <Route path="organization" element={<OrgSettings />} />
 
-          {/* Cooperative */}
-          <Route path="coop" element={<CoopDashboard />} />
-          <Route path="coop/orders" element={<BulkOrdersList />} />
-          <Route path="coop/batches" element={<BatchList />} />
+            {/* Cooperative */}
+            <Route path="coop" element={<CoopDashboard />} />
+            <Route path="coop/orders" element={<BulkOrdersList />} />
+            <Route path="coop/batches" element={<BatchList />} />
 
-          {/* Financial services */}
-          <Route path="finance" element={<FinanceHub />} />
-          <Route path="finance/loans" element={<LoanList />} />
-          <Route path="finance/insurance" element={<InsuranceList />} />
+            {/* Financial services */}
+            <Route path="finance" element={<FinanceHub />} />
+            <Route path="finance/loans" element={<LoanList />} />
+            <Route path="finance/insurance" element={<InsuranceList />} />
 
-          {/* Compliance */}
-          <Route path="compliance" element={<Compass />} />
-          <Route path="compliance/:id" element={<StandardDetail />} />
+            {/* Compliance */}
+            <Route path="compliance" element={<Compass />} />
+            <Route path="compliance/:id" element={<StandardDetail />} />
 
+            <Route path="*" element={<NotFound />} />
+          </Route>
           <Route path="*" element={<NotFound />} />
-        </Route>
-        <Route path="*" element={<NotFound />} />
-      </Routes>
-    </Suspense>
+        </Routes>
+      </Suspense>
+    </LanguageScope>
   );
 };
 

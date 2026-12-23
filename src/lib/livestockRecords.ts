@@ -1,3 +1,5 @@
+import { named } from './names';
+import { t } from 'i18next';
 import { differenceInCalendarDays, differenceInCalendarMonths, format, parseISO, subDays } from 'date-fns';
 
 export const HEALTH_RECORD_TYPES = [
@@ -27,8 +29,8 @@ export interface AnimalLike {
 
 /** Short human label for an animal, e.g. "Cow #A-102 (Gir)". */
 export function animalLabel(animal: AnimalLike | null | undefined): string {
-  if (!animal) return 'Whole herd / flock';
-  const type = animal.livestock_type?.name ?? 'Animal';
+  if (!animal) return t('livestock.whole_herd_flock');
+  const type = named(animal.livestock_type?.name) || t('livestock.animal');
   const tag = animal.tag_id ? ` #${animal.tag_id}` : '';
   const breed = animal.breed ? ` (${animal.breed})` : '';
   return `${type}${tag}${breed}`;
@@ -127,7 +129,7 @@ export function herdSummary(animals: HerdAnimal[]): { active: number; byType: { 
   const live = animals.filter((a) => !a.status || a.status === 'active');
   const counts = new Map<string, number>();
   for (const a of live) {
-    const name = a.livestock_type?.name ?? 'Animal';
+    const name = a.livestock_type?.name ?? t('livestock.animal');
     counts.set(name, (counts.get(name) ?? 0) + 1);
   }
   return {

@@ -1,3 +1,5 @@
+import { named } from '@/lib/names';
+import { t } from 'i18next';
 
 import React, { useEffect, useState, useRef } from 'react';
 import { useAuth } from '@/contexts/AuthContext';
@@ -52,14 +54,14 @@ const OrgSettings = () => {
         const name = orgName.trim();
         if (!currentOrganization || !name || name === currentOrganization.name) return;
         setSavingName(true);
-        const problem = await updateById('organizations', currentOrganization.id, { name }, 'The organization');
+        const problem = await updateById('organizations', currentOrganization.id, { name }, t('team.the_organization'));
         setSavingName(false);
         if (problem) {
-            toast({ title: 'Could not rename', description: problem, variant: 'destructive' });
+            toast({ title: t('team.could_not_rename'), description: problem, variant: 'destructive' });
             return;
         }
         await refreshOrganizations();
-        toast({ title: 'Organization renamed' });
+        toast({ title: t('team.organization_renamed') });
     };
 
     const loadMembers = async () => {
@@ -87,8 +89,8 @@ const OrgSettings = () => {
         } catch (error: any) {
             console.error('Error loading members:', error);
             toast({
-                title: "Error",
-                description: "Failed to load members",
+                title: t('team.error'),
+                description: t('team.failed_to_load_members'),
                 variant: "destructive",
             });
         } finally {
@@ -116,46 +118,46 @@ const OrgSettings = () => {
             toast({
                 // FarmSync does not send email: the person joins automatically the next
                 // time they sign in with this address (within 7 days).
-                title: "Invitation created",
-                description: `Ask ${inviteEmail.trim()} to sign in to FarmSync with that email within 7 days to join.`,
+                title: t('team.invitation_created'),
+                description: t('team.ask_to_sign_in_to_farmsync', { inviteEmail: inviteEmail.trim() }),
             });
             setIsInviteOpen(false);
             setInviteEmail('');
         } catch (error: any) {
             console.error('Error sending invite:', error);
             toast({
-                title: "Error",
-                description: error.message || "Failed to send invite",
+                title: t('team.error'),
+                description: error.message || t('team.failed_to_send_invite'),
                 variant: "destructive",
             });
         }
     };
 
     if (!currentOrganization) {
-        return <div className="p-8 text-center">Please select an organization.</div>;
+        return <div className="p-8 text-center">{t('team.please_select_an_organization')}</div>;
     }
 
     return (
         <div className="mx-auto w-full max-w-4xl space-y-6">
             <PageHeader
-              title="Organization Settings"
+              title={t('team.organization_settings')}
               description={<>{currentOrganization.name}</>}
             />
 
             <Card>
                 <CardHeader>
-                    <CardTitle>General Information</CardTitle>
-                    <CardDescription>Manage your organization details</CardDescription>
+                    <CardTitle>{t('team.general_information')}</CardTitle>
+                    <CardDescription>{t('team.manage_your_organization_details')}</CardDescription>
                 </CardHeader>
                 <CardContent className="space-y-4">
                     <form onSubmit={handleRename} className="grid w-full max-w-sm items-center gap-1.5">
-                        <Label htmlFor="orgName">Organization Name</Label>
+                        <Label htmlFor="orgName">{t('team.organization_name')}</Label>
                         <div className="flex gap-2">
                             <Input id="orgName" value={orgName} onChange={(e) => setOrgName(e.target.value)} disabled={!canManage} />
                             {canManage && (
                                 <Button type="submit" disabled={savingName || !orgName.trim() || orgName.trim() === currentOrganization.name}>
                                     {savingName && <Loader2 className="h-4 w-4 animate-spin" />}
-                                    Update
+                                    {t('team.update')}
                                 </Button>
                             )}
                         </div>
@@ -166,51 +168,51 @@ const OrgSettings = () => {
             <Card>
                 <CardHeader className="flex flex-row items-center justify-between">
                     <div>
-                        <CardTitle>Members</CardTitle>
-                        <CardDescription>People with access to this organization</CardDescription>
+                        <CardTitle>{t('team.members')}</CardTitle>
+                        <CardDescription>{t('team.people_with_access_to_this_organization')}</CardDescription>
                     </div>
                     {(userRole === 'owner' || userRole === 'admin') && (
                         <Dialog open={isInviteOpen} onOpenChange={setIsInviteOpen}>
                             <DialogTrigger asChild>
                                 <Button>
                                     <UserPlus className="h-4 w-4 mr-2" />
-                                    Invite Member
+                                    {t('team.invite_member')}
                                 </Button>
                             </DialogTrigger>
                             <DialogContent>
                                 <DialogHeader>
-                                    <DialogTitle>Invite Member</DialogTitle>
+                                    <DialogTitle>{t('team.invite_member')}</DialogTitle>
                                     <DialogDescription>
-                                        Send an invitation to join {currentOrganization.name}.
+                                        {t('team.send_an_invitation_to_join', { name: currentOrganization.name })}
                                     </DialogDescription>
                                 </DialogHeader>
                                 <form onSubmit={handleInvite} className="space-y-4 py-4">
                                     <div className="space-y-2">
-                                        <Label htmlFor="email">Email Address</Label>
+                                        <Label htmlFor="email">{t('team.email_address')}</Label>
                                         <Input
                                             id="email"
                                             type="email"
-                                            placeholder="colleague@example.com"
+                                            placeholder={t('team.colleague_example_com')}
                                             value={inviteEmail}
                                             onChange={(e) => setInviteEmail(e.target.value)}
                                             required
                                         />
                                     </div>
                                     <div className="space-y-2">
-                                        <Label htmlFor="role">Role</Label>
+                                        <Label htmlFor="role">{t('team.role')}</Label>
                                         <select
                                             id="role"
                                             className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background file:border-0 file:text-sm file:font-medium placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
                                             value={inviteRole}
                                             onChange={(e) => setInviteRole(e.target.value)}
                                         >
-                                            <option value="viewer">Viewer</option>
-                                            <option value="editor">Editor</option>
-                                            <option value="admin">Admin</option>
+                                            <option value="viewer">{t('team.viewer')}</option>
+                                            <option value="editor">{t('team.editor')}</option>
+                                            <option value="admin">{t('team.admin')}</option>
                                         </select>
                                     </div>
                                     <DialogFooter>
-                                        <Button type="submit">Send Invitation</Button>
+                                        <Button type="submit">{t('team.send_invitation')}</Button>
                                     </DialogFooter>
                                 </form>
                             </DialogContent>
@@ -224,7 +226,7 @@ const OrgSettings = () => {
                                 <Loader2 className="h-6 w-6 animate-spin" />
                             </div>
                         ) : members.length === 0 ? (
-                            <div className="text-center py-4 text-muted-foreground">No members found</div>
+                            <div className="text-center py-4 text-muted-foreground">{t('team.no_members_found')}</div>
                         ) : (
                             members.map((member) => (
                                 <div key={member.id} className="flex items-center justify-between p-2 border rounded-lg">
@@ -233,12 +235,12 @@ const OrgSettings = () => {
                                             <AvatarFallback>{(member.name || '?').charAt(0).toUpperCase()}</AvatarFallback>
                                         </Avatar>
                                         <div>
-                                            <p className="text-sm font-medium">{member.name || `Member ${member.user_id.substring(0, 8)}`}{member.user_id === user?.id ? ' (you)' : ''}</p>
-                                            <p className="text-xs text-muted-foreground">Joined {new Date(member.joined_at).toLocaleDateString()}</p>
+                                            <p className="text-sm font-medium">{member.name || t('team.member', { substring: member.user_id.substring(0, 8) })}{member.user_id === user?.id ? ' (you)' : ''}</p>
+                                            <p className="text-xs text-muted-foreground">{t('team.joined', { value: new Date(member.joined_at).toLocaleDateString() })}</p>
                                         </div>
                                     </div>
                                     <Badge variant={member.role === 'owner' ? 'default' : 'secondary'}>
-                                        {member.role}
+                                        {named(member.role)}
                                     </Badge>
                                 </div>
                             ))

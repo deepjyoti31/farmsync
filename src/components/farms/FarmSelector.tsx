@@ -1,3 +1,4 @@
+import { t } from 'i18next';
 
 import React, { useState } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
@@ -64,8 +65,8 @@ const FarmSelector: React.FC<FarmSelectorProps> = ({
   React.useEffect(() => {
     if (!error || !nothingToShow) return;
     toast({
-      title: 'Error',
-      description: (error as Error).message || 'Failed to load farms.',
+      title: t('farms.error'),
+      description: (error as Error).message || t('farms.failed_to_load_farms'),
       variant: 'destructive',
     });
   }, [error, nothingToShow]);
@@ -75,13 +76,13 @@ const FarmSelector: React.FC<FarmSelectorProps> = ({
       {isLoading ? (
         <Button variant="outline" disabled>
           <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-          Loading farms...
+          {t('farms.loading_farms')}
         </Button>
       ) : farms.length === 0 ? (
         showAddButtonWhenEmpty ? (
           <Button onClick={handleAddFarm}>
             <Plus className="mr-2 h-4 w-4" />
-            Add Your First Farm
+            {t('farms.add_your_first_farm')}
           </Button>
         ) : null
       ) : (
@@ -89,7 +90,7 @@ const FarmSelector: React.FC<FarmSelectorProps> = ({
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
               <Button variant="outline" className="min-w-[200px] justify-between">
-                {selectedFarm ? selectedFarm.name : 'Select a farm'}
+                {selectedFarm ? selectedFarm.name : t('farms.select_a_farm')}
                 <ChevronDown className="ml-2 h-4 w-4" />
               </Button>
             </DropdownMenuTrigger>
@@ -115,11 +116,11 @@ const FarmSelector: React.FC<FarmSelectorProps> = ({
         <DialogContent className="p-0 max-w-4xl">
           <DialogHeader>
             <VisuallyHidden>
-              <DialogTitle>Add New Farm</DialogTitle>
+              <DialogTitle>{t('farms.add_new_farm')}</DialogTitle>
             </VisuallyHidden>
             <VisuallyHidden>
               <DialogDescription>
-                Form to add a new farm configuration.
+                {t('farms.form_to_add_a_new_farm')}
               </DialogDescription>
             </VisuallyHidden>
           </DialogHeader>

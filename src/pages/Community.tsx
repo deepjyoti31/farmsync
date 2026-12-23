@@ -1,3 +1,4 @@
+import { t } from 'i18next';
 
 import React, { useState, useEffect } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
@@ -125,15 +126,15 @@ const Community = () => {
         return [
           {
             id: '1',
-            title: 'Crop Rotation Basics',
-            content: 'Rotating crops helps prevent soil depletion and reduces pest problems. Try to avoid planting the same family of crops in the same spot for at least 3 years.',
+            title: t('community.crop_rotation_basics'),
+            content: t('community.rotating_crops_helps_prevent_soil_depletion'),
             category: 'crop',
             is_verified: true,
           },
           {
             id: '2',
-            title: 'Water Conservation Tips',
-            content: 'Drip irrigation can save up to 60% of water compared to conventional methods. Consider installing a rainwater harvesting system to supplement your water needs.',
+            title: t('community.water_conservation_tips'),
+            content: t('community.drip_irrigation_can_save_up_to'),
             category: 'general',
             is_verified: true,
           },
@@ -150,7 +151,7 @@ const Community = () => {
       ? await supabase.from('post_likes').delete().eq('post_id', post.id).eq('user_id', userData.id)
       : await supabase.from('post_likes').insert({ post_id: post.id, user_id: userData.id });
     if (error) {
-      toast({ title: 'Could not update your like', description: error.message, variant: 'destructive' });
+      toast({ title: t('community.could_not_update_your_like'), description: error.message, variant: 'destructive' });
       return;
     }
     refetchPosts();
@@ -160,8 +161,8 @@ const Community = () => {
     if (!activeForum) return;
     if (!newPost.trim() || !userData) {
       toast({
-        title: "Error",
-        description: "Please write something to post",
+        title: t('community.error'),
+        description: t('community.please_write_something_to_post'),
         variant: "destructive",
       });
       return;
@@ -175,15 +176,15 @@ const Community = () => {
           forum_id: activeForum,
           user_id: userData.id,
           // First sentence as the title, kept to a heading's length
-          title: (newPost.trim().split(/[.\n]/)[0] || 'New post').slice(0, 120),
+          title: (newPost.trim().split(/[.\n]/)[0] || t('community.new_post')).slice(0, 120),
         });
 
       if (error) throw error;
 
       setNewPost('');
       toast({
-        title: "Success",
-        description: "Your post has been published",
+        title: t('community.success'),
+        description: t('community.your_post_has_been_published'),
       });
       refetchPosts();
       // The forum tabs and the stats card count posts too.
@@ -192,8 +193,8 @@ const Community = () => {
     } catch (error) {
       console.error('Error creating post:', error);
       toast({
-        title: "Error",
-        description: "Failed to publish your post",
+        title: t('community.error'),
+        description: t('community.failed_to_publish_your_post'),
         variant: "destructive",
       });
     }
@@ -218,8 +219,8 @@ const Community = () => {
     <div className="w-full">
       <div className="flex flex-col gap-6">
         <PageHeader
-          title="Community"
-          description="Connect with other farmers, share knowledge and learn from experts"
+          title={t('community.community')}
+          description={t('community.connect_with_other_farmers_share_knowledge')}
         />
 
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
@@ -232,12 +233,12 @@ const Community = () => {
                   <Avatar className="h-10 w-10">
                     <AvatarImage src={userData?.user_metadata?.avatar_url || undefined} />
                     <AvatarFallback>
-                      {userData ? getInitials(userData.user_metadata?.first_name, userData.user_metadata?.last_name) : 'US'}
+                      {userData ? getInitials(userData.user_metadata?.first_name, userData.user_metadata?.last_name) : '?'}
                     </AvatarFallback>
                   </Avatar>
                   <div className="flex-1 space-y-4">
                     <Textarea 
-                      placeholder="Share your farming experience or ask a question..." 
+                      placeholder={t('community.share_your_farming_experience_or_ask')} 
                       className="resize-none"
                       value={newPost}
                       onChange={(e) => setNewPost(e.target.value)}
@@ -245,7 +246,7 @@ const Community = () => {
                     <div className="flex justify-end">
                       <Button onClick={handleCreatePost}>
                         <SendHorizontal className="mr-2 h-4 w-4" />
-                        Post
+                        {t('community.post')}
                       </Button>
                     </div>
                   </div>
@@ -274,13 +275,13 @@ const Community = () => {
                       {isLoadingPosts ? (
                         <div className="py-10 text-center">
                           <MessageSquare className="h-10 w-10 mx-auto animate-pulse text-muted-foreground" />
-                          <p className="mt-4 text-muted-foreground">Loading discussions...</p>
+                          <p className="mt-4 text-muted-foreground">{t('community.loading_discussions')}</p>
                         </div>
                       ) : posts.length === 0 ? (
                         <div className="py-10 text-center">
                           <MessageSquare className="h-10 w-10 mx-auto text-muted-foreground/50" />
-                          <p className="mt-4 text-muted-foreground">No discussions yet</p>
-                          <p className="text-sm text-muted-foreground/70">Be the first to start a conversation!</p>
+                          <p className="mt-4 text-muted-foreground">{t('community.no_discussions_yet')}</p>
+                          <p className="text-sm text-muted-foreground/70">{t('community.be_the_first_to_start_a')}</p>
                         </div>
                       ) : (
                         <div className="space-y-6">
@@ -346,8 +347,8 @@ const Community = () => {
             {/* Expert Tips */}
             <Card>
               <CardHeader>
-                <CardTitle className="text-lg">Expert Tips</CardTitle>
-                <CardDescription>Farming advice from agricultural experts</CardDescription>
+                <CardTitle className="text-lg">{t('community.expert_tips')}</CardTitle>
+                <CardDescription>{t('community.farming_advice_from_agricultural_experts')}</CardDescription>
               </CardHeader>
               <CardContent>
                 <div className="space-y-4">
@@ -357,7 +358,7 @@ const Community = () => {
                         {getCategoryIcon(tip.category)}
                         <h4 className="font-medium text-sm">{tip.title}</h4>
                         {tip.is_verified && (
-                          <Badge variant="outline" className="ml-auto text-xs">Verified</Badge>
+                          <Badge variant="outline" className="ml-auto text-xs">{t('community.verified')}</Badge>
                         )}
                       </div>
                       <p className="text-xs text-muted-foreground">{tip.content}</p>
@@ -370,14 +371,14 @@ const Community = () => {
             {/* Community Stats */}
             <Card>
               <CardHeader>
-                <CardTitle className="text-lg">Community Stats</CardTitle>
+                <CardTitle className="text-lg">{t('community.community_stats')}</CardTitle>
               </CardHeader>
               <CardContent>
                 <div className="space-y-4">
                   <div className="flex items-center gap-3">
                     <Users className="h-5 w-5 text-muted-foreground" />
                     <div>
-                      <p className="font-medium">Active Members</p>
+                      <p className="font-medium">{t('community.active_members')}</p>
                       <p className="text-2xl font-bold">{(communityStats?.members ?? 0).toLocaleString()}</p>
                     </div>
                   </div>
@@ -385,7 +386,7 @@ const Community = () => {
                   <div className="flex items-center gap-3">
                     <MessageSquare className="h-5 w-5 text-muted-foreground" />
                     <div>
-                      <p className="font-medium">Discussions</p>
+                      <p className="font-medium">{t('community.discussions')}</p>
                       <p className="text-2xl font-bold">{(communityStats?.discussions ?? 0).toLocaleString()}</p>
                     </div>
                   </div>

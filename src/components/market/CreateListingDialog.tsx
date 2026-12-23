@@ -1,3 +1,4 @@
+import { t } from 'i18next';
 import { toDateValue } from '@/lib/dateRanges';
 import React, { useEffect, useState } from 'react';
 import { useForm } from 'react-hook-form';
@@ -37,23 +38,23 @@ import { supabase } from '@/integrations/supabase/client';
 import { Loader2 } from 'lucide-react';
 
 const listingSchema = z.object({
-    title: z.string().min(5, "Title must be at least 5 characters"),
-    category: z.string().min(1, "Please select a category"),
+    title: z.string().min(5, { error: () => t('market.title_must_be_at_least_5') }),
+    category: z.string().min(1, { error: () => t('market.please_select_a_category') }),
     price_per_unit: z.string().refine((val) => !isNaN(Number(val)) && Number(val) > 0, {
-        message: "Price must be a positive number",
+        error: () => t('market.price_must_be_a_positive_number'),
     }),
-    unit: z.string().min(1, "Please select a unit"),
+    unit: z.string().min(1, { error: () => t('market.please_select_a_unit') }),
     quantity_available: z.string().refine((val) => !isNaN(Number(val)) && Number(val) > 0, {
-        message: "Quantity must be a positive number",
+        error: () => t('market.quantity_must_be_a_positive_number'),
     }),
     min_order_quantity: z.string().refine((val) => !isNaN(Number(val)) && Number(val) > 0, {
-        message: "Min order must be a positive number",
+        error: () => t('market.min_order_must_be_a_positive'),
     }),
     description: z.string().optional(),
-    available_date: z.string().min(1, "Please select a date"),
-    farm_id: z.string().min(1, "Please select a farm"),
+    available_date: z.string().min(1, { error: () => t('market.please_select_a_date') }),
+    farm_id: z.string().min(1, { error: () => t('market.please_select_a_farm') }),
 }).refine((v) => Number(v.min_order_quantity) <= Number(v.quantity_available), {
-    message: "Min order can't be more than the quantity available",
+    error: () => t('market.min_order_cant_be_more_than'),
     path: ["min_order_quantity"],
 });
 
@@ -92,7 +93,7 @@ const CreateListingDialog: React.FC<CreateListingDialogProps> = ({ farms, onSucc
         setIsSubmitting(true);
         try {
             const { data: { user } } = await supabase.auth.getUser();
-            if (!user) throw new Error("Not authenticated");
+            if (!user) throw new Error(t('market.not_authenticated'));
 
             const selectedFarm = farms.find(f => f.id === values.farm_id);
 
@@ -121,16 +122,16 @@ const CreateListingDialog: React.FC<CreateListingDialogProps> = ({ farms, onSucc
             if (error) throw error;
 
             toast({
-                title: "Listing Created",
-                description: "Your product is now listed on the marketplace.",
+                title: t('market.listing_created'),
+                description: t('market.your_product_is_now_listed_on'),
             });
             setOpen(false);
             form.reset({ ...form.formState.defaultValues, farm_id: values.farm_id });
             onSuccess();
         } catch (error: any) {
             toast({
-                title: "Error",
-                description: error.message || "Failed to create listing",
+                title: t('market.error'),
+                description: error.message || t('market.failed_to_create_listing'),
                 variant: "destructive",
             });
         } finally {
@@ -141,13 +142,13 @@ const CreateListingDialog: React.FC<CreateListingDialogProps> = ({ farms, onSucc
     return (
         <Dialog open={open} onOpenChange={setOpen}>
             <DialogTrigger asChild>
-                {trigger || <Button>Create Listing</Button>}
+                {trigger || <Button>{t('market.create_listing')}</Button>}
             </DialogTrigger>
             <DialogContent className="sm:max-w-[600px] max-h-[90vh] overflow-y-auto">
                 <DialogHeader>
-                    <DialogTitle>Create New Listing</DialogTitle>
+                    <DialogTitle>{t('market.create_new_listing')}</DialogTitle>
                     <DialogDescription>
-                        List your produce for sale on the marketplace.
+                        {t('market.list_your_produce_for_sale_on')}
                     </DialogDescription>
                 </DialogHeader>
 
@@ -158,11 +159,11 @@ const CreateListingDialog: React.FC<CreateListingDialogProps> = ({ farms, onSucc
                             name="farm_id"
                             render={({ field }) => (
                                 <FormItem>
-                                    <FormLabel>Farm Source</FormLabel>
+                                    <FormLabel>{t('market.farm_source')}</FormLabel>
                                     <Select onValueChange={field.onChange} defaultValue={field.value}>
                                         <FormControl>
                                             <SelectTrigger>
-                                                <SelectValue placeholder="Select farm" />
+                                                <SelectValue placeholder={t('market.select_farm')} />
                                             </SelectTrigger>
                                         </FormControl>
                                         <SelectContent>
@@ -183,9 +184,9 @@ const CreateListingDialog: React.FC<CreateListingDialogProps> = ({ farms, onSucc
                             name="title"
                             render={({ field }) => (
                                 <FormItem>
-                                    <FormLabel>Product Title</FormLabel>
+                                    <FormLabel>{t('market.product_title')}</FormLabel>
                                     <FormControl>
-                                        <Input placeholder="e.g. Fresh Organic Tomatoes" {...field} />
+                                        <Input placeholder={t('market.e_g_fresh_organic_tomatoes')} {...field} />
                                     </FormControl>
                                     <FormMessage />
                                 </FormItem>
@@ -198,11 +199,11 @@ const CreateListingDialog: React.FC<CreateListingDialogProps> = ({ farms, onSucc
                                 name="category"
                                 render={({ field }) => (
                                     <FormItem>
-                                        <FormLabel>Category</FormLabel>
+                                        <FormLabel>{t('market.category')}</FormLabel>
                                         <Select onValueChange={field.onChange} defaultValue={field.value}>
                                             <FormControl>
                                                 <SelectTrigger>
-                                                    <SelectValue placeholder="Select category" />
+                                                    <SelectValue placeholder={t('market.select_category')} />
                                                 </SelectTrigger>
                                             </FormControl>
                                             <SelectContent>
@@ -223,7 +224,7 @@ const CreateListingDialog: React.FC<CreateListingDialogProps> = ({ farms, onSucc
                                 name="available_date"
                                 render={({ field }) => (
                                     <FormItem>
-                                        <FormLabel>Available From</FormLabel>
+                                        <FormLabel>{t('market.available_from')}</FormLabel>
                                         <FormControl>
                                             <Input type="date" {...field} />
                                         </FormControl>
@@ -239,7 +240,7 @@ const CreateListingDialog: React.FC<CreateListingDialogProps> = ({ farms, onSucc
                                 name="price_per_unit"
                                 render={({ field }) => (
                                     <FormItem>
-                                        <FormLabel>Price per Unit (₹)</FormLabel>
+                                        <FormLabel>{t('market.price_per_unit')}</FormLabel>
                                         <FormControl>
                                             <Input type="number" step="0.01" {...field} />
                                         </FormControl>
@@ -253,11 +254,11 @@ const CreateListingDialog: React.FC<CreateListingDialogProps> = ({ farms, onSucc
                                 name="unit"
                                 render={({ field }) => (
                                     <FormItem>
-                                        <FormLabel>Unit</FormLabel>
+                                        <FormLabel>{t('market.unit')}</FormLabel>
                                         <Select onValueChange={field.onChange} defaultValue={field.value}>
                                             <FormControl>
                                                 <SelectTrigger>
-                                                    <SelectValue placeholder="Select unit" />
+                                                    <SelectValue placeholder={t('market.select_unit')} />
                                                 </SelectTrigger>
                                             </FormControl>
                                             <SelectContent>
@@ -280,7 +281,7 @@ const CreateListingDialog: React.FC<CreateListingDialogProps> = ({ farms, onSucc
                                 name="quantity_available"
                                 render={({ field }) => (
                                     <FormItem>
-                                        <FormLabel>Quantity Available</FormLabel>
+                                        <FormLabel>{t('market.quantity_available')}</FormLabel>
                                         <FormControl>
                                             <Input type="number" step="0.1" {...field} />
                                         </FormControl>
@@ -294,7 +295,7 @@ const CreateListingDialog: React.FC<CreateListingDialogProps> = ({ farms, onSucc
                                 name="min_order_quantity"
                                 render={({ field }) => (
                                     <FormItem>
-                                        <FormLabel>Min Order Qty</FormLabel>
+                                        <FormLabel>{t('market.min_order_qty')}</FormLabel>
                                         <FormControl>
                                             <Input type="number" step="0.1" {...field} />
                                         </FormControl>
@@ -309,10 +310,10 @@ const CreateListingDialog: React.FC<CreateListingDialogProps> = ({ farms, onSucc
                             name="description"
                             render={({ field }) => (
                                 <FormItem>
-                                    <FormLabel>Description (Optional)</FormLabel>
+                                    <FormLabel>{t('market.description_optional')}</FormLabel>
                                     <FormControl>
                                         <Textarea
-                                            placeholder="Describe your produce..."
+                                            placeholder={t('market.describe_your_produce')}
                                             className="resize-none"
                                             {...field}
                                         />
@@ -324,11 +325,11 @@ const CreateListingDialog: React.FC<CreateListingDialogProps> = ({ farms, onSucc
 
                         <DialogFooter>
                             <Button type="button" variant="outline" onClick={() => setOpen(false)}>
-                                Cancel
+                                {t('market.cancel')}
                             </Button>
                             <Button type="submit" disabled={isSubmitting}>
                                 {isSubmitting && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-                                Create Listing
+                                {t('market.create_listing')}
                             </Button>
                         </DialogFooter>
                     </form>

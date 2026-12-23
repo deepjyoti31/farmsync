@@ -1,3 +1,4 @@
+import { t } from 'i18next';
 import { supabase } from '@/integrations/supabase/client';
 import { sessionOutOfReach } from './storedSession';
 
@@ -156,7 +157,7 @@ const send = async (change: Change): Promise<Outcome> => {
   }
   // Row level security skips rows the user may not change without an error.
   if (change.op === 'update' && !data?.length) {
-    return { kind: 'refused', message: `"${change.label}" was not saved. It may have been deleted, or your role does not allow changing it.` };
+    return { kind: 'refused', message: t('errors.was_not_saved_it_may_have', { label: change.label }) };
   }
   return { kind: 'done' };
 };
@@ -175,12 +176,12 @@ export const saveRow = async (change: Change): Promise<SaveResult> => {
   }
 
   const user = userId;
-  if (!user) return { status: 'failed', message: 'No connection. Try again when the signal returns.' };
+  if (!user) return { status: 'failed', message: t('errors.no_connection_try_again_when_the') };
   const item: OutboxItem = { ...change, id: newRowId(), at: new Date().toISOString() };
   try {
     updateItems(user, (items) => [...items, item]);
   } catch {
-    return { status: 'failed', message: 'There is no space left on this device to keep the record until the signal returns.' };
+    return { status: 'failed', message: t('errors.there_is_no_space_left_on') };
   }
   if (!waiting || offline()) return { status: 'queued' };
 

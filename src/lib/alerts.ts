@@ -1,3 +1,4 @@
+import { named } from './names';
 import type { TFunction } from 'i18next';
 import type { Tables, TablesInsert } from '@/integrations/supabase/types';
 import { WEATHER_RULES, type ForecastDayLike } from './weatherAdvice';
@@ -42,7 +43,7 @@ export const describeAlert = (row: Pick<NotificationRow, 'kind' | 'params' | 'ti
     // A calendar date: read as local time, or it can shift by a day.
     values.date = new Date(`${params.date}T00:00:00`).toLocaleDateString(language, { weekday: 'short', day: 'numeric', month: 'short' });
   }
-  if (params.record_type) values.record = t(`alerts.record.${params.record_type}`, String(params.record_type));
+  if (params.record_type) values.record = named(String(params.record_type));
   return { ...kind, title: t(`alerts.${row.kind}.title`, values), body: t(`alerts.${row.kind}.body`, values) };
 };
 

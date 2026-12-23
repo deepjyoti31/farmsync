@@ -1,3 +1,4 @@
+import { t } from 'i18next';
 import React, { useState } from 'react';
 import { compactRupees, niceMax, type MonthBucket } from '@/lib/financeSummary';
 import { formatMoney } from '@/lib/dashboard';
@@ -17,16 +18,16 @@ const MonthlyChart = ({ months }: { months: MonthBucket[] }) => {
     <section aria-labelledby="monthly-h" className="surface p-5 md:p-6">
       <div className="mb-5 flex flex-wrap items-center gap-x-6 gap-y-2">
         <h2 id="monthly-h" className="text-xl font-bold">
-          Income and expenses by month
+          {t('money.income_and_expenses_by_month')}
         </h2>
-        <ul aria-label="Legend" className="ms-auto flex gap-4 text-[13px] text-[#34453A] dark:text-muted-foreground">
+        <ul aria-label={t('money.legend')} className="ms-auto flex gap-4 text-[13px] text-[#34453A] dark:text-muted-foreground">
           <li className="flex items-center gap-2">
             <span aria-hidden="true" className="h-3 w-3 rounded-[3px] bg-chart-income" />
-            Income
+            {t('money.income')}
           </li>
           <li className="flex items-center gap-2">
             <span aria-hidden="true" className="h-3 w-3 rounded-[3px] bg-chart-expense" />
-            Expenses
+            {t('money.expenses')}
           </li>
         </ul>
       </div>
@@ -71,10 +72,10 @@ const MonthlyChart = ({ months }: { months: MonthBucket[] }) => {
                     >
                       <strong>{m.long}</strong>
                       <span className="flex items-center gap-1.5">
-                        <span className="h-2 w-2 rounded-sm bg-[#6FC08E]" /> Income <span className="ms-auto ps-3 font-mono">{formatMoney(m.income)}</span>
+                        <span className="h-2 w-2 rounded-sm bg-[#6FC08E]" /> {t('money.income')} <span className="ms-auto ps-3 font-mono">{formatMoney(m.income)}</span>
                       </span>
                       <span className="flex items-center gap-1.5">
-                        <span className="h-2 w-2 rounded-sm bg-chart-expense" /> Expenses <span className="ms-auto ps-3 font-mono">{formatMoney(m.expense)}</span>
+                        <span className="h-2 w-2 rounded-sm bg-chart-expense" /> {t('money.expenses')} <span className="ms-auto ps-3 font-mono">{formatMoney(m.expense)}</span>
                       </span>
                     </div>
                   )}
@@ -93,12 +94,12 @@ const MonthlyChart = ({ months }: { months: MonthBucket[] }) => {
       </div>
 
       <table className="sr-only">
-        <caption>Income and expenses by month</caption>
+        <caption>{t('money.income_and_expenses_by_month')}</caption>
         <thead>
           <tr>
-            <th scope="col">Month</th>
-            <th scope="col">Income</th>
-            <th scope="col">Expenses</th>
+            <th scope="col">{t('money.month')}</th>
+            <th scope="col">{t('money.income')}</th>
+            <th scope="col">{t('money.expenses')}</th>
           </tr>
         </thead>
         <tbody>

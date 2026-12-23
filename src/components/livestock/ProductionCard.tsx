@@ -1,3 +1,5 @@
+import { named } from '@/lib/names';
+import { t } from 'i18next';
 import React, { useCallback, useMemo, useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { format, parseISO, subDays } from 'date-fns';
@@ -72,7 +74,7 @@ const ProductionCard: React.FC<ProductionCardProps> = ({ farmId, animals }) => {
 
   const types = useMemo(() => Array.from(new Set(entries.map((e) => e.production_type))).sort(), [entries]);
   const activeType = chartType && types.includes(chartType) ? chartType : types[0];
-  const unit = entries.find((e) => e.production_type === activeType)?.unit ?? '';
+  const unit = named(entries.find((e) => e.production_type === activeType)?.unit);
   const series = useMemo(() => (activeType ? dailyProduction(entries, activeType, 30) : []), [entries, activeType]);
   const animalsById = useMemo(() => new Map(animals.map((a) => [a.id, a])), [animals]);
 
@@ -83,7 +85,7 @@ const ProductionCard: React.FC<ProductionCardProps> = ({ farmId, animals }) => {
     e.preventDefault();
     const quantity = Number(form.quantity);
     if (!Number.isFinite(quantity) || quantity <= 0) {
-      toast({ title: 'Enter a quantity greater than zero', variant: 'destructive' });
+      toast({ title: t('livestock.enter_a_quantity_greater_than_zero'), variant: 'destructive' });
       return;
     }
     setSaving(true);
@@ -92,7 +94,7 @@ const ProductionCard: React.FC<ProductionCardProps> = ({ farmId, animals }) => {
       table: 'livestock_production',
       op: 'insert',
       rowId: newRowId(),
-      label: `${form.production_type}: ${quantity} ${unitName}`,
+      label: `${named(form.production_type)}: ${quantity} ${named(unitName)}`,
       values: {
         farm_id: farmId,
         livestock_id: form.livestock_id === WHOLE_FARM ? null : form.livestock_id,
@@ -105,12 +107,12 @@ const ProductionCard: React.FC<ProductionCardProps> = ({ farmId, animals }) => {
     });
     setSaving(false);
     if (result.status === 'failed') {
-      toast({ title: 'Could not save entry', description: result.message, variant: 'destructive' });
+      toast({ title: t('livestock.could_not_save_entry'), description: result.message, variant: 'destructive' });
       return;
     }
     queryClient.invalidateQueries({ queryKey: ['livestock_production', farmId] });
     setChartType(form.production_type);
-    toastSaved(result, 'Production logged');
+    toastSaved(result, t('livestock.production_logged'));
     setOpen(false);
   };
 
@@ -118,11 +120,11 @@ const ProductionCard: React.FC<ProductionCardProps> = ({ farmId, animals }) => {
     <Card>
       <CardHeader className="flex flex-row items-start justify-between gap-4 space-y-0">
         <div>
-          <CardTitle>Production</CardTitle>
-          <CardDescription>Milk, eggs, wool and weight over time</CardDescription>
+          <CardTitle>{t('livestock.production')}</CardTitle>
+          <CardDescription>{t('livestock.milk_eggs_wool_and_weight_over')}</CardDescription>
         </div>
         <Button size="sm" className="gap-2" onClick={() => { setForm(emptyForm()); setOpen(true); }}>
-          <Plus className="h-4 w-4" /> Log production
+          <Plus className="h-4 w-4" /> {t('livestock.log_production')}
         </Button>
       </CardHeader>
       <CardContent className="space-y-4">
@@ -131,20 +133,20 @@ const ProductionCard: React.FC<ProductionCardProps> = ({ farmId, animals }) => {
         ) : !activeType ? (
           <div className="flex flex-col items-center gap-2 py-6 text-center text-sm text-muted-foreground">
             <BarChart3 className="h-8 w-8 opacity-50" />
-            <p>No production logged in the last 90 days. Log a day's milk or eggs for the whole herd or a single animal.</p>
+            <p>{t('livestock.no_production_logged_in_the_last')}</p>
           </div>
         ) : (
           <>
             <div className="flex flex-wrap items-center justify-between gap-2">
               <Select value={activeType} onValueChange={setChartType}>
-                <SelectTrigger className="w-[140px] capitalize" aria-label="Production type"><SelectValue /></SelectTrigger>
+                <SelectTrigger className="w-[140px] capitalize" aria-label={t('livestock.production_type')}><SelectValue /></SelectTrigger>
                 <SelectContent>
-                  {types.map((t) => <SelectItem key={t} value={t} className="capitalize">{t}</SelectItem>)}
+                  {types.map((type) => <SelectItem key={type} value={type}>{named(type)}</SelectItem>)}
                 </SelectContent>
               </Select>
               <div className="flex gap-4 text-sm">
-                <span>7 days: <strong>{productionTotal(entries, activeType, 7).toLocaleString()} {unit}</strong></span>
-                <span>30 days: <strong>{productionTotal(entries, activeType, 30).toLocaleString()} {unit}</strong></span>
+                <span>{t('livestock.7_days')} <strong>{productionTotal(entries, activeType, 7).toLocaleString()} {unit}</strong></span>
+                <span>{t('livestock.30_days')} <strong>{productionTotal(entries, activeType, 30).toLocaleString()} {unit}</strong></span>
               </div>
             </div>
             <div className="h-48">
@@ -162,12 +164,12 @@ const ProductionCard: React.FC<ProductionCardProps> = ({ farmId, animals }) => {
               {entries.slice(0, 20).map((e) => (
                 <li key={e.id} className="flex justify-between gap-2 py-1.5">
                   <span>
-                    <span className="capitalize">{e.production_type}</span>
+                    <span>{named(e.production_type)}</span>
                     <span className="text-muted-foreground"> · {animalLabel(e.livestock_id ? animalsById.get(e.livestock_id) : null)}</span>
                     {waiting.has(e.id) && <span className="ms-2 text-xs"><NotSentYet /></span>}
                   </span>
                   <span className="whitespace-nowrap">
-                    {Number(e.quantity).toLocaleString()} {e.unit}
+                    {Number(e.quantity).toLocaleString()} {named(e.unit)}
                     <span className="text-muted-foreground"> · {format(parseISO(e.production_date), 'dd MMM')}</span>
                   </span>
                 </li>
@@ -180,51 +182,51 @@ const ProductionCard: React.FC<ProductionCardProps> = ({ farmId, animals }) => {
       <Dialog open={open} onOpenChange={setOpen}>
         <DialogContent className="sm:max-w-[450px]">
           <DialogHeader>
-            <DialogTitle>Log production</DialogTitle>
+            <DialogTitle>{t('livestock.log_production')}</DialogTitle>
           </DialogHeader>
           <form onSubmit={handleSubmit} className="space-y-4">
             <div className="grid grid-cols-2 gap-4">
               <div className="col-span-2 space-y-2">
-                <Label>From</Label>
+                <Label>{t('livestock.from')}</Label>
                 <Select value={form.livestock_id} onValueChange={set('livestock_id')}>
-                  <SelectTrigger aria-label="Animal"><SelectValue /></SelectTrigger>
+                  <SelectTrigger aria-label={t('livestock.animal')}><SelectValue /></SelectTrigger>
                   <SelectContent>
-                    <SelectItem value={WHOLE_FARM}>Whole herd / flock</SelectItem>
+                    <SelectItem value={WHOLE_FARM}>{t('livestock.whole_herd_flock')}</SelectItem>
                     {animals.map((a) => <SelectItem key={a.id} value={a.id}>{animalLabel(a)}</SelectItem>)}
                   </SelectContent>
                 </Select>
               </div>
               <div className="space-y-2">
-                <Label>Product</Label>
+                <Label>{t('livestock.product')}</Label>
                 <Select value={form.production_type} onValueChange={setType}>
-                  <SelectTrigger aria-label="Product"><SelectValue /></SelectTrigger>
+                  <SelectTrigger aria-label={t('livestock.product')}><SelectValue /></SelectTrigger>
                   <SelectContent>
-                    {Object.keys(PRODUCTION_TYPES).map((t) => <SelectItem key={t} value={t} className="capitalize">{t}</SelectItem>)}
+                    {Object.keys(PRODUCTION_TYPES).map((type) => <SelectItem key={type} value={type}>{named(type)}</SelectItem>)}
                   </SelectContent>
                 </Select>
               </div>
               <div className="space-y-2">
-                <Label htmlFor="prod-date">Date</Label>
+                <Label htmlFor="prod-date">{t('livestock.date')}</Label>
                 <Input id="prod-date" type="date" required value={form.production_date} onChange={(e) => set('production_date')(e.target.value)} />
               </div>
               <div className="space-y-2">
-                <Label htmlFor="prod-qty">Quantity</Label>
+                <Label htmlFor="prod-qty">{t('livestock.quantity')}</Label>
                 <Input id="prod-qty" type="number" min="0" step="any" inputMode="decimal" required value={form.quantity} onChange={(e) => set('quantity')(e.target.value)} />
               </div>
               <div className="space-y-2">
-                <Label htmlFor="prod-unit">Unit</Label>
+                <Label htmlFor="prod-unit">{t('livestock.unit')}</Label>
                 <Input id="prod-unit" value={form.unit} onChange={(e) => set('unit')(e.target.value)} />
               </div>
               <div className="col-span-2 space-y-2">
-                <Label htmlFor="prod-notes">Notes</Label>
+                <Label htmlFor="prod-notes">{t('livestock.notes')}</Label>
                 <Input id="prod-notes" value={form.notes} onChange={(e) => set('notes')(e.target.value)} />
               </div>
             </div>
             <DialogFooter>
-              <Button type="button" variant="outline" onClick={() => setOpen(false)}>Cancel</Button>
+              <Button type="button" variant="outline" onClick={() => setOpen(false)}>{t('livestock.cancel')}</Button>
               <Button type="submit" disabled={saving}>
                 {saving && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-                Save
+                {t('livestock.save')}
               </Button>
             </DialogFooter>
           </form>

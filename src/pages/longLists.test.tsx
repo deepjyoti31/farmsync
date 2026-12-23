@@ -97,7 +97,7 @@ describe('Tasks', () => {
 
   it('shows an open task that comes after 1,000 finished ones', async () => {
     open(<Tasks />);
-    expect(await screen.findByRole('button', { name: /Repair the pump/ })).toBeTruthy();
+    expect(await screen.findByText('Repair the pump', { selector: 'span' })).toBeTruthy();
     expect(screen.getByText(/^1 open/)).toBeTruthy();
   });
 
@@ -120,7 +120,7 @@ describe('Tasks', () => {
 
   it('finds a task that is not drawn yet', async () => {
     open(<Tasks />);
-    await screen.findByRole('button', { name: /Repair the pump/ });
+    await screen.findByText('Repair the pump', { selector: 'span' });
     fireEvent.click(screen.getByRole('button', { name: 'All' }));
     fireEvent.change(screen.getByRole('searchbox'), { target: { value: 'Feed 1199' } });
     expect(screen.getAllByRole('listitem')).toHaveLength(1);
@@ -195,8 +195,8 @@ describe('Livestock', () => {
       id: `p${i}`, livestock_id: `c${i % 20}`, production_type: 'milk', production_date: daysAgo(Math.floor(i / 40)), quantity: 1, unit: 'liters',
     }));
     open(<Livestock />);
-    expect((await screen.findByText(/^30 days:/)).textContent).toBe('30 days: 1,200 liters');
-    expect(screen.getByText(/^7 days:/).textContent).toBe('7 days: 280 liters');
+    expect((await screen.findByText(/^30 days:/)).textContent).toBe('30 days: 1,200 litres');
+    expect(screen.getByText(/^7 days:/).textContent).toBe('7 days: 280 litres');
   });
 
   it('counts a large flock in full and draws it in steps', async () => {

@@ -1,3 +1,4 @@
+import { named } from '@/lib/names';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
@@ -197,7 +198,7 @@ const Dashboard = () => {
       });
       const due = upcomingHealthDue(live).map(({ record, daysUntilDue }) => ({
         label: animalLabel(record.livestock as Parameters<typeof animalLabel>[0]),
-        recordType: record.record_type.charAt(0).toUpperCase() + record.record_type.slice(1),
+        recordType: named(record.record_type),
         daysUntilDue,
       }));
       return attentionItems({ stock: stock.data ?? [], equipment: equipment.data ?? [], health: due });
@@ -254,7 +255,7 @@ const Dashboard = () => {
     return map;
   }, [plantings]);
 
-  const cropName = (p: (typeof plantings)[number]) => p.crop?.name || p.name || t('today.season.crop', 'Crop');
+  const cropName = (p: (typeof plantings)[number]) => named(p.crop?.name) || p.name || t('today.season.crop', 'Crop');
 
   const seasonRows: SeasonRow[] = plantings
     .map((p) => ({ p, progress: cropProgress(p, now) }))
@@ -266,7 +267,7 @@ const Dashboard = () => {
       return {
         id: p.id,
         name: [cropName(p), p.crop?.variety].filter(Boolean).join(' · '),
-        where: field ? `${field.name} · ${field.area} ${field.area_unit}` : '',
+        where: field ? `${field.name} · ${field.area} ${named(field.area_unit)}` : '',
         plantingDate: p.planting_date,
         expectedHarvest: p.expected_harvest_date,
         progress,
@@ -356,7 +357,7 @@ const Dashboard = () => {
                 <KpiTile
                   label={t('dashboard.stats.fields.title')}
                   value={String(fields.length)}
-                  note={totalArea > 0 ? `${Math.round(totalArea * 10) / 10} ${areaUnit}` : undefined}
+                  note={totalArea > 0 ? `${Math.round(totalArea * 10) / 10} ${named(areaUnit)}` : undefined}
                 />
                 <KpiTile
                   label={t('today.kpi.growing', 'Crops growing')}

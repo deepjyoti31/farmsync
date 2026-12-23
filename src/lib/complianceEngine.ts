@@ -1,3 +1,4 @@
+import { t } from 'i18next';
 import { ComplianceRule } from '@/types/compliance';
 
 export type RuleStatus = 'pass' | 'fail' | 'manual';
@@ -40,10 +41,10 @@ export const runAudit = (rules: ComplianceRule[], usedProducts: string[]): RuleR
         if (Array.isArray(logic?.banned)) {
             const violations = validateBannedChemicals(usedProducts, rule);
             return violations.length > 0
-                ? { ruleId: rule.id, status: 'fail', detail: `Banned inputs found in logs: ${violations.join(', ')}` }
-                : { ruleId: rule.id, status: 'pass', detail: 'No banned inputs found in the input log.' };
+                ? { ruleId: rule.id, status: 'fail', detail: t('compliance.banned_inputs_found_in_logs', { join: violations.join(', ') }) }
+                : { ruleId: rule.id, status: 'pass', detail: t('compliance.no_banned_inputs_found_in_the') };
         }
-        return { ruleId: rule.id, status: 'manual', detail: 'Requires manual verification.' };
+        return { ruleId: rule.id, status: 'manual', detail: t('compliance.requires_manual_verification') };
     });
 
 export const calculateReadiness = (auditResults: { passed: number, failed: number }): number => {

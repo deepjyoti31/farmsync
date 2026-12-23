@@ -1,3 +1,4 @@
+import { t } from 'i18next';
 import React, { useState } from 'react';
 import AlertSettings from '@/components/settings/AlertSettings';
 import { useAuth } from '@/contexts/AuthContext';
@@ -41,8 +42,8 @@ const Settings = () => {
     
     if (newPassword !== confirmPassword) {
       toast({
-        title: "Passwords don't match",
-        description: "The new password and confirmation password must match.",
+        title: t('settings.passwords_dont_match'),
+        description: t('settings.the_new_password_and_confirmation_password'),
         variant: "destructive",
       });
       return;
@@ -50,8 +51,8 @@ const Settings = () => {
     
     if (!newPassword || newPassword.length < 6) {
       toast({
-        title: "Password too short",
-        description: "Password must be at least 6 characters long.",
+        title: t('settings.password_too_short'),
+        description: t('settings.password_must_be_at_least_6'),
         variant: "destructive",
       });
       return;
@@ -61,9 +62,9 @@ const Settings = () => {
     try {
       // Confirm the current password first, so an unattended signed-in device
       // cannot be used to take over the account.
-      if (!user?.email) throw new Error('Your account has no email address to confirm the password against.');
+      if (!user?.email) throw new Error(t('settings.your_account_has_no_email_address'));
       const { error: verifyError } = await supabase.auth.signInWithPassword({ email: user.email, password: currentPassword });
-      if (verifyError) throw new Error('Your current password is not correct.');
+      if (verifyError) throw new Error(t('settings.your_current_password_is_not_correct'));
 
       const { error } = await supabase.auth.updateUser({
         password: newPassword
@@ -72,8 +73,8 @@ const Settings = () => {
       if (error) throw error;
       
       toast({
-        title: "Password updated",
-        description: "Your password has been updated successfully.",
+        title: t('settings.password_updated'),
+        description: t('settings.your_password_has_been_updated_successfully'),
       });
       
       setCurrentPassword('');
@@ -81,8 +82,8 @@ const Settings = () => {
       setConfirmPassword('');
     } catch (error: any) {
       toast({
-        title: "Error",
-        description: error.message || "Failed to update password",
+        title: t('settings.error'),
+        description: error.message || t('settings.failed_to_update_password'),
         variant: "destructive",
       });
     } finally {
@@ -102,13 +103,13 @@ const Settings = () => {
       if (error) throw error;
       
       toast({
-        title: "Language preference updated",
-        description: "Your language preference has been saved.",
+        title: t('settings.language_preference_updated'),
+        description: t('settings.your_language_preference_has_been_saved'),
       });
     } catch (error: any) {
       toast({
-        title: "Error",
-        description: error.message || "Failed to update language preference",
+        title: t('settings.error'),
+        description: error.message || t('settings.failed_to_update_language_preference'),
         variant: "destructive",
       });
     } finally {
@@ -120,15 +121,15 @@ const Settings = () => {
     <div className="mx-auto w-full max-w-4xl">
       <div className="flex flex-col space-y-6">
         <PageHeader
-          title="Settings"
-          description="Manage your account settings and preferences"
+          title={t('settings.settings')}
+          description={t('settings.manage_your_account_settings_and_preferences')}
         />
 
         <Tabs defaultValue="account" className="w-full">
           <TabsList className="grid w-full grid-cols-3 mb-6">
-            <TabsTrigger value="account">Account Security</TabsTrigger>
-            <TabsTrigger value="notifications">Notifications</TabsTrigger>
-            <TabsTrigger value="preferences">Preferences</TabsTrigger>
+            <TabsTrigger value="account">{t('settings.account_security')}</TabsTrigger>
+            <TabsTrigger value="notifications">{t('settings.notifications')}</TabsTrigger>
+            <TabsTrigger value="preferences">{t('settings.preferences')}</TabsTrigger>
           </TabsList>
           
           <TabsContent value="account">
@@ -136,17 +137,17 @@ const Settings = () => {
               <CardHeader>
                 <CardTitle className="flex items-center">
                   <Lock className="mr-2 h-5 w-5" />
-                  Security Settings
+                  {t('settings.security_settings')}
                 </CardTitle>
                 <CardDescription>
-                  Update your password and other security settings
+                  {t('settings.update_your_password_and_other_security')}
                 </CardDescription>
               </CardHeader>
               <CardContent>
                 <form onSubmit={handlePasswordChange} className="space-y-6">
                   <div className="space-y-4">
                     <div className="grid gap-2">
-                      <Label htmlFor="current-password">Current Password</Label>
+                      <Label htmlFor="current-password">{t('settings.current_password')}</Label>
                       <Input 
                         id="current-password" 
                         type="password" 
@@ -159,7 +160,7 @@ const Settings = () => {
                     <Separator />
                     
                     <div className="grid gap-2">
-                      <Label htmlFor="new-password">New Password</Label>
+                      <Label htmlFor="new-password">{t('settings.new_password')}</Label>
                       <Input 
                         id="new-password" 
                         type="password" 
@@ -170,7 +171,7 @@ const Settings = () => {
                     </div>
                     
                     <div className="grid gap-2">
-                      <Label htmlFor="confirm-password">Confirm New Password</Label>
+                      <Label htmlFor="confirm-password">{t('settings.confirm_new_password')}</Label>
                       <Input 
                         id="confirm-password" 
                         type="password" 
@@ -183,9 +184,9 @@ const Settings = () => {
                   
                   <Alert variant="default">
                     <AlertCircle className="h-4 w-4" />
-                    <AlertTitle>Password Requirements</AlertTitle>
+                    <AlertTitle>{t('settings.password_requirements')}</AlertTitle>
                     <AlertDescription>
-                      Your password must be at least 6 characters long.
+                      {t('settings.your_password_must_be_at_least')}
                     </AlertDescription>
                   </Alert>
                   
@@ -197,12 +198,12 @@ const Settings = () => {
                       {isUpdatingPassword ? (
                         <>
                           <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                          Updating...
+                          {t('settings.updating')}
                         </>
                       ) : (
                         <>
                           <Key className="mr-2 h-4 w-4" />
-                          Update Password
+                          {t('settings.update_password')}
                         </>
                       )}
                     </Button>
@@ -221,16 +222,16 @@ const Settings = () => {
               <CardHeader>
                 <CardTitle className="flex items-center">
                   <Globe className="mr-2 h-5 w-5" />
-                  System Preferences
+                  {t('settings.system_preferences')}
                 </CardTitle>
                 <CardDescription>
-                  Customize your app experience
+                  {t('settings.customize_your_app_experience')}
                 </CardDescription>
               </CardHeader>
               <CardContent>
                 <div className="space-y-6">
                   <div className="grid gap-2">
-                    <Label htmlFor="language">Language</Label>
+                    <Label htmlFor="language">{t('settings.language')}</Label>
                     <select 
                       id="language"
                       className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background file:border-0 file:bg-transparent file:text-sm file:font-medium placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
@@ -245,9 +246,9 @@ const Settings = () => {
                   
                   <Alert variant="default">
                     <AlertCircle className="h-4 w-4" />
-                    <AlertTitle>Language Support</AlertTitle>
+                    <AlertTitle>{t('settings.language_support')}</AlertTitle>
                     <AlertDescription>
-                      Language preferences will affect the interface language only.
+                      {t('settings.language_preferences_will_affect_the_interface')}
                     </AlertDescription>
                   </Alert>
                 </div>
@@ -260,12 +261,12 @@ const Settings = () => {
                   {isUpdatingLanguage ? (
                     <>
                       <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                      Saving...
+                      {t('settings.saving')}
                     </>
                   ) : (
                     <>
                       <Save className="mr-2 h-4 w-4" />
-                      Save Preferences
+                      {t('settings.save_preferences')}
                     </>
                   )}
                 </Button>

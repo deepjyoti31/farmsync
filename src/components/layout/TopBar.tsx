@@ -1,3 +1,4 @@
+import { t } from 'i18next';
 import React, { useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
@@ -86,7 +87,7 @@ const TopBar = ({ onMenuClick }: { onMenuClick?: () => void }) => {
         </Button>
       )}
 
-      <nav aria-label="Breadcrumb" className="flex min-w-0 flex-1 items-center gap-2 text-sm text-muted-foreground">
+      <nav aria-label={t('shell.breadcrumb')} className="flex min-w-0 flex-1 items-center gap-2 text-sm text-muted-foreground">
         {currentOrganization?.name && (
           <>
             <span className="hidden truncate sm:inline">{currentOrganization.name}</span>
@@ -94,7 +95,7 @@ const TopBar = ({ onMenuClick }: { onMenuClick?: () => void }) => {
           </>
         )}
         <span className="truncate font-semibold text-foreground" aria-current="page">
-          {page ? t(page.labelKey) : 'FarmSync'}
+          {page ? t(page.labelKey) : t('shell.farmsync')}
         </span>
       </nav>
 

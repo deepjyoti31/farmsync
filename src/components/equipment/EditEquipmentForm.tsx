@@ -1,3 +1,4 @@
+import { t } from 'i18next';
 
 import { toDateValue } from '@/lib/dateRanges';
 import React, { useState } from 'react';
@@ -25,23 +26,23 @@ interface EditEquipmentFormProps {
 }
 
 const equipmentStatusOptions = [
-  { value: 'operational', label: 'Operational' },
-  { value: 'needs maintenance', label: 'Needs Maintenance' },
-  { value: 'in repair', label: 'In Repair' },
-  { value: 'inactive', label: 'Inactive' },
+  { value: 'operational', get label() { return t('equipment.operational'); } },
+  { value: 'needs maintenance', get label() { return t('equipment.needs_maintenance'); } },
+  { value: 'in repair', get label() { return t('equipment.in_repair'); } },
+  { value: 'inactive', get label() { return t('equipment.inactive'); } },
 ];
 
 const equipmentSchema = z.object({
-  name: z.string().min(1, "Name is required"),
-  equipment_type: z.string().min(1, "Equipment type is required"),
+  name: z.string().min(1, { error: () => t('equipment.name_is_required') }),
+  equipment_type: z.string().min(1, { error: () => t('equipment.equipment_type_is_required') }),
   manufacturer: z.string().optional(),
   model: z.string().optional(),
   purchase_date: z.date().optional(),
   purchase_price: z.string().optional().refine(
     (v) => !v || v.trim() === '' || (Number.isFinite(Number(v)) && Number(v) >= 0),
-    "Enter a price of zero or more",
+    { error: () => t('equipment.enter_a_price_of_zero_or') },
   ),
-  status: z.string().min(1, "Status is required"),
+  status: z.string().min(1, { error: () => t('equipment.status_is_required') }),
   notes: z.string().optional(),
 });
 
@@ -90,19 +91,19 @@ const EditEquipmentForm: React.FC<EditEquipmentFormProps> = ({ equipment, onSucc
           status: data.status,
           notes: data.notes || null,
           updated_at: new Date().toISOString(),
-        }, 'This machine');
+        }, t('equipment.this_machine'));
 
       toast({
-        title: "Equipment Updated",
-        description: "The equipment has been updated successfully.",
+        title: t('equipment.equipment_updated'),
+        description: t('equipment.the_equipment_has_been_updated_successfully'),
       });
       
       onSuccess();
     } catch (error) {
       console.error('Error updating equipment:', error);
       toast({
-        title: "Error",
-        description: errorMessage(error, "Failed to update equipment. Please try again."),
+        title: t('equipment.error'),
+        description: errorMessage(error, t('equipment.failed_to_update_equipment_please_try')),
         variant: "destructive",
       });
     } finally {
@@ -113,17 +114,17 @@ const EditEquipmentForm: React.FC<EditEquipmentFormProps> = ({ equipment, onSucc
   return (
     <DialogContent className="sm:max-w-[550px]">
       <DialogHeader>
-        <DialogTitle>Edit Equipment</DialogTitle>
+        <DialogTitle>{t('equipment.edit_equipment')}</DialogTitle>
       </DialogHeader>
       
       <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
         <div className="grid grid-cols-2 gap-4">
           <div className="space-y-2">
-            <Label htmlFor="name">Equipment Name*</Label>
+            <Label htmlFor="name">{t('equipment.equipment_name_2')}</Label>
             <Input
               id="name"
               {...register("name")}
-              placeholder="Enter equipment name"
+              placeholder={t('equipment.enter_equipment_name')}
             />
             {errors.name && (
               <p className="text-sm text-destructive">{errors.name.message}</p>
@@ -131,11 +132,11 @@ const EditEquipmentForm: React.FC<EditEquipmentFormProps> = ({ equipment, onSucc
           </div>
           
           <div className="space-y-2">
-            <Label htmlFor="equipment_type">Type*</Label>
+            <Label htmlFor="equipment_type">{t('equipment.type')}</Label>
             <Input
               id="equipment_type"
               {...register("equipment_type")}
-              placeholder="Tractor, Harvester, etc."
+              placeholder={t('equipment.tractor_harvester_etc')}
             />
             {errors.equipment_type && (
               <p className="text-sm text-destructive">{errors.equipment_type.message}</p>
@@ -143,25 +144,25 @@ const EditEquipmentForm: React.FC<EditEquipmentFormProps> = ({ equipment, onSucc
           </div>
           
           <div className="space-y-2">
-            <Label htmlFor="manufacturer">Manufacturer</Label>
+            <Label htmlFor="manufacturer">{t('equipment.manufacturer')}</Label>
             <Input
               id="manufacturer"
               {...register("manufacturer")}
-              placeholder="Manufacturer name"
+              placeholder={t('equipment.manufacturer_name')}
             />
           </div>
           
           <div className="space-y-2">
-            <Label htmlFor="model">Model</Label>
+            <Label htmlFor="model">{t('equipment.model')}</Label>
             <Input
               id="model"
               {...register("model")}
-              placeholder="Model number/name"
+              placeholder={t('equipment.model_number_name')}
             />
           </div>
           
           <div className="space-y-2">
-            <Label htmlFor="purchase_date">Purchase Date</Label>
+            <Label htmlFor="purchase_date">{t('equipment.purchase_date')}</Label>
             <Popover>
               <PopoverTrigger asChild>
                 <Button
@@ -172,7 +173,7 @@ const EditEquipmentForm: React.FC<EditEquipmentFormProps> = ({ equipment, onSucc
                   )}
                 >
                   <CalendarIcon className="mr-2 h-4 w-4" />
-                  {purchaseDate ? format(purchaseDate, "PPP") : "Select date"}
+                  {purchaseDate ? format(purchaseDate, "PPP") : t('equipment.select_date')}
                 </Button>
               </PopoverTrigger>
               <PopoverContent className="w-auto p-0">
@@ -190,7 +191,7 @@ const EditEquipmentForm: React.FC<EditEquipmentFormProps> = ({ equipment, onSucc
           </div>
           
           <div className="space-y-2">
-            <Label htmlFor="purchase_price">Purchase Price (₹)</Label>
+            <Label htmlFor="purchase_price">{t('equipment.purchase_price')}</Label>
             <Input
               id="purchase_price"
               {...register("purchase_price")}
@@ -205,13 +206,13 @@ const EditEquipmentForm: React.FC<EditEquipmentFormProps> = ({ equipment, onSucc
           </div>
           
           <div className="space-y-2">
-            <Label htmlFor="status">Status*</Label>
+            <Label htmlFor="status">{t('equipment.status_2')}</Label>
             <Select 
               defaultValue={equipment.status}
               onValueChange={(value) => setValue("status", value)}
             >
               <SelectTrigger>
-                <SelectValue placeholder="Select status" />
+                <SelectValue placeholder={t('equipment.select_status')} />
               </SelectTrigger>
               <SelectContent>
                 {equipmentStatusOptions.map((option) => (
@@ -228,20 +229,20 @@ const EditEquipmentForm: React.FC<EditEquipmentFormProps> = ({ equipment, onSucc
         </div>
         
         <div className="space-y-2">
-          <Label htmlFor="notes">Notes</Label>
+          <Label htmlFor="notes">{t('equipment.notes')}</Label>
           <Input
             id="notes"
             {...register("notes")}
-            placeholder="Additional information about this equipment"
+            placeholder={t('equipment.additional_information_about_this_equipment')}
           />
         </div>
         
         <DialogFooter>
           <Button type="button" variant="outline" onClick={onCancel}>
-            Cancel
+            {t('equipment.cancel')}
           </Button>
           <Button type="submit" disabled={isSubmitting}>
-            {isSubmitting ? "Saving..." : "Save Changes"}
+            {isSubmitting ? t('equipment.saving') : t('equipment.save_changes')}
           </Button>
         </DialogFooter>
       </form>

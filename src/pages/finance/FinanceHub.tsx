@@ -1,3 +1,5 @@
+import { named } from '@/lib/names';
+import { t } from 'i18next';
 
 import React from 'react';
 import { useQuery } from '@tanstack/react-query';
@@ -67,8 +69,8 @@ const FinanceHub = () => {
     return (
         <div className="space-y-6">
             <PageHeader
-              title="Financial Services"
-              description="Access credit, insurance, and manage payments."
+              title={t('finance.financial_services')}
+              description={t('finance.access_credit_insurance_and_manage_payments')}
             />
 
             {records && (
@@ -115,12 +117,12 @@ const FinanceHub = () => {
                         <CardHeader>
                             <CardTitle className="flex items-center gap-2">
                                 <Wallet className="h-5 w-5 text-info" />
-                                Loans & Credit
+                                {t('finance.loans_credit')}
                             </CardTitle>
-                            <CardDescription>Manage active loans and apply for new credit</CardDescription>
+                            <CardDescription>{t('finance.manage_active_loans_and_apply_for')}</CardDescription>
                         </CardHeader>
                         <CardContent>
-                            <Button variant="secondary" className="w-full mt-4">View Loans</Button>
+                            <Button variant="secondary" className="w-full mt-4">{t('finance.view_loans')}</Button>
                         </CardContent>
                     </Link>
                 </Card>
@@ -130,12 +132,12 @@ const FinanceHub = () => {
                         <CardHeader>
                             <CardTitle className="flex items-center gap-2">
                                 <Shield className="h-5 w-5 text-leaf" />
-                                Insurance
+                                {t('finance.insurance')}
                             </CardTitle>
-                            <CardDescription>Protect your crops against weather risks</CardDescription>
+                            <CardDescription>{t('finance.protect_your_crops_against_weather_risks')}</CardDescription>
                         </CardHeader>
                         <CardContent>
-                            <Button variant="secondary" className="w-full mt-4">View Policies</Button>
+                            <Button variant="secondary" className="w-full mt-4">{t('finance.view_policies')}</Button>
                         </CardContent>
                     </Link>
                 </Card>
@@ -144,7 +146,7 @@ const FinanceHub = () => {
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
                 <Card>
                     <CardHeader>
-                        <CardTitle>Recent Payments</CardTitle>
+                        <CardTitle>{t('finance.recent_payments')}</CardTitle>
                     </CardHeader>
                     <CardContent>
                         {payments.length ? (
@@ -152,7 +154,7 @@ const FinanceHub = () => {
                                 {payments.map((p) => (
                                     <li key={p.id} className="flex items-center justify-between py-3 text-sm">
                                         <div>
-                                            <p className="font-medium capitalize">{(p.transaction_type ?? 'payment').replace(/_/g, ' ')}</p>
+                                            <p className="font-medium capitalize">{named(p.transaction_type ?? 'payment')}</p>
                                             <p className="text-muted-foreground">
                                                 {p.created_at ? format(new Date(p.created_at), 'dd MMM yyyy') : ''} · {p.provider}
                                             </p>
@@ -165,7 +167,7 @@ const FinanceHub = () => {
                             </ul>
                         ) : (
                             <div className="text-center py-8 text-muted-foreground">
-                                No recent payments recorded.
+                                {t('finance.no_recent_payments_recorded')}
                             </div>
                         )}
                     </CardContent>

@@ -1,3 +1,5 @@
+import { named } from '@/lib/names';
+import { t } from 'i18next';
 import React, { useEffect, useMemo, useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { format, parseISO } from 'date-fns';
@@ -92,9 +94,9 @@ const Fields = () => {
         .map((p) => ({ p, prog: cropProgress(p, now) }))
         .filter(({ prog }) => prog.stage !== 'harvested')
         .sort((a, b) => b.prog.percent - a.prog.percent)[0];
-      const cropName = live ? live.p.crop?.name || live.p.name || 'Crop' : null;
+      const cropName = live ? live.p.crop?.name || live.p.name || t('fields.crop') : null;
       const summary = !live
-        ? 'Nothing planted'
+        ? t('fields.nothing_planted')
         : live.prog.stage === 'planned'
           ? `${cropName} · sowing ${format(parseISO(live.p.planting_date), 'd MMM')}`
           : `${cropName} · day ${live.prog.day}`;
@@ -136,17 +138,17 @@ const Fields = () => {
   return (
     <div>
       <PageHeader
-        title="Fields"
+        title={t('fields.fields')}
         description={
           fields.length > 0
-            ? `${fields.length} fields · ${showArea(totalHa)} · ${underCrop} under crop`
-            : 'Map your fields to track crops, soil and work on each one.'
+            ? t('fields.fields_under_crop', { fields: fields.length, totalHa: showArea(totalHa), underCrop })
+            : t('fields.map_your_fields_to_track_crops')
         }
         actions={
           <>
             <FarmSelector selectedFarmId={farmId} onFarmChange={setFarmId} />
             <Button disabled={!farmId} onClick={() => setAddOpen(true)}>
-              <Plus /> Add field
+              <Plus /> {t('fields.add_field_2')}
             </Button>
           </>
         }
@@ -155,7 +157,7 @@ const Fields = () => {
       {!farmId ? (
         <NoFarmState />
       ) : isLoading ? (
-        <div className="flex justify-center p-12" role="status" aria-label="Loading fields">
+        <div className="flex justify-center p-12" role="status" aria-label={t('fields.loading_fields')}>
           <Loader2 className="h-8 w-8 animate-spin text-primary" />
         </div>
       ) : fields.length === 0 ? (
@@ -163,29 +165,29 @@ const Fields = () => {
           <span className="flex h-16 w-16 items-center justify-center rounded-[18px] bg-leaf-tint text-primary">
             <MapIcon className="h-8 w-8" aria-hidden="true" />
           </span>
-          <h2 className="text-xl font-bold">No fields yet</h2>
-          <p className="max-w-sm text-muted-foreground">Add your first field, then draw its boundary on the map so its area is worked out for you.</p>
+          <h2 className="text-xl font-bold">{t('fields.no_fields_yet')}</h2>
+          <p className="max-w-sm text-muted-foreground">{t('fields.add_your_first_field_then_draw')}</p>
           <Button size="lg" className="mt-2" onClick={() => setAddOpen(true)}>
-            <Plus /> Add your first field
+            <Plus /> {t('fields.add_your_first_field')}
           </Button>
         </div>
       ) : (
         <div className="flex flex-wrap items-start gap-6">
-          <section aria-label="Farm map" className="surface flex min-w-0 flex-[3_1_520px] flex-col gap-4 p-4 md:p-5">
+          <section aria-label={t('fields.farm_map')} className="surface flex min-w-0 flex-[3_1_520px] flex-col gap-4 p-4 md:p-5">
             <div className="flex flex-wrap items-center gap-3">
-              <h2 className="text-xl font-bold">Map</h2>
+              <h2 className="text-xl font-bold">{t('fields.map')}</h2>
               <span className="text-sm text-muted-foreground">
-                {mappedCount} of {fields.length} drawn
+                {t('fields.of_drawn', { mappedCount, fields: fields.length })}
               </span>
               <Segmented
-                label="Area unit"
+                label={t('fields.area_unit')}
                 value={unit}
                 onChange={setUnit}
                 className="ms-auto"
                 options={[
-                  { value: 'hectares', label: 'Hectare' },
-                  { value: 'acres', label: 'Acre' },
-                  { value: 'bigha', label: 'Bigha' },
+                  { value: 'hectares', label: t('fields.hectare') },
+                  { value: 'acres', label: t('fields.acre') },
+                  { value: 'bigha', label: t('fields.bigha') },
                 ]}
               />
             </div>
@@ -195,16 +197,16 @@ const Fields = () => {
                 height={420}
                 selectedId={selected?.id}
                 onSelect={setSelectedId}
-                label={`Map of ${farm?.name ?? 'the farm'} with ${mappedCount} field boundaries, coloured by crop stage`}
+                label={t('fields.map_of_with_field_boundaries_coloured', { name: farm?.name ?? t('fields.the_farm'), mappedCount })}
               />
             ) : (
               <div className="flex flex-col items-center gap-3 rounded-xl bg-background px-6 py-14 text-center">
                 <MapIcon className="h-10 w-10 text-muted-foreground" aria-hidden="true" />
-                <p className="font-semibold">No boundaries drawn yet</p>
-                <p className="max-w-sm text-sm text-muted-foreground">Draw a field on the satellite map once and it shows here, coloured by what is growing.</p>
+                <p className="font-semibold">{t('fields.no_boundaries_drawn_yet')}</p>
+                <p className="max-w-sm text-sm text-muted-foreground">{t('fields.draw_a_field_on_the_satellite')}</p>
                 {selected && (
                   <Button variant="outline" onClick={() => setDrawOpen(true)}>
-                    <PenLine /> Draw {selected.name}
+                    <PenLine /> {t('fields.draw', { name: selected.name })}
                   </Button>
                 )}
               </div>
@@ -217,7 +219,7 @@ const Fields = () => {
               <section aria-labelledby="field-h" className="surface flex flex-col gap-3.5 p-5">
                 <div className="flex items-start gap-3">
                   <div className="flex flex-1 flex-col gap-1">
-                    <span className="eyebrow">Selected field</span>
+                    <span className="eyebrow">{t('fields.selected_field')}</span>
                     <h2 id="field-h" className="text-2xl font-bold">
                       {selected.name}
                     </h2>
@@ -226,36 +228,39 @@ const Fields = () => {
                 </div>
                 <dl className="grid grid-cols-3 gap-2.5">
                   <div className="rounded-xl bg-background p-3">
-                    <dt className="text-xs text-muted-foreground">Area</dt>
+                    <dt className="text-xs text-muted-foreground">{t('fields.area')}</dt>
                     <dd className="mt-1 font-mono text-[15px] font-medium">{showArea(selected.hectares)}</dd>
                   </div>
                   <div className="rounded-xl bg-background p-3">
-                    <dt className="text-xs text-muted-foreground">Soil</dt>
-                    <dd className="mt-1 text-[15px] font-semibold">{selected.soil_type || '·'}</dd>
+                    <dt className="text-xs text-muted-foreground">{t('fields.soil')}</dt>
+                    <dd className="mt-1 text-[15px] font-semibold">{named(selected.soil_type) || '·'}</dd>
                   </div>
                   <div className="rounded-xl bg-background p-3">
-                    <dt className="text-xs text-muted-foreground">pH</dt>
+                    <dt className="text-xs text-muted-foreground">{t('fields.ph')}</dt>
                     <dd className="mt-1 font-mono text-[15px] font-medium">{selected.soil_ph ?? '·'}</dd>
                   </div>
                 </dl>
                 <p className="text-sm leading-relaxed text-[#34453A] dark:text-muted-foreground">
                   {selected.live
-                    ? `${selected.summary}.${selected.live.p.expected_harvest_date ? ` Harvest expected from ${format(parseISO(selected.live.p.expected_harvest_date), 'd MMM yyyy')}.` : ''}`
-                    : 'Nothing planted. Plan a crop for this field on the Crops page.'}
+                    ? [
+                        `${selected.summary}.`,
+                        selected.live.p.expected_harvest_date && t('fields.harvest_expected_from', { when: format(parseISO(selected.live.p.expected_harvest_date), 'd MMM yyyy') }),
+                      ].filter(Boolean).join(' ')
+                    : t('fields.nothing_planted_plan_a_crop_for')}
                 </p>
                 <div className="flex flex-wrap gap-2.5">
                   <Button className="flex-[1_1_130px]" onClick={() => setDrawOpen(true)}>
-                    <PenLine /> {selected.mapped ? 'Redraw boundary' : 'Draw boundary'}
+                    <PenLine /> {selected.mapped ? t('fields.redraw_boundary') : t('fields.draw_boundary')}
                   </Button>
                   <Button variant="outline" className="flex-[1_1_100px]" onClick={() => setEditOpen(true)}>
-                    <Pencil /> Edit
+                    <Pencil /> {t('fields.edit')}
                   </Button>
-                  <DeleteButton onDelete={() => remove(selected.id)} itemName={selected.name} entityType="Field" buttonVariant="ghost" />
+                  <DeleteButton onDelete={() => remove(selected.id)} itemName={selected.name} buttonVariant="ghost" />
                 </div>
               </section>
             )}
 
-            <section aria-label="All fields" className="surface overflow-hidden">
+            <section aria-label={t('fields.all_fields')} className="surface overflow-hidden">
               <ul>
                 {fields.map((f) => {
                   const on = f.id === selected?.id;
@@ -272,7 +277,7 @@ const Fields = () => {
                           <span className="truncate text-[15px] font-semibold">{f.name}</span>
                           <span className="truncate text-[13px] text-muted-foreground">
                             {f.summary}
-                            {!f.mapped && ' · not drawn'}
+                            {!f.mapped && t('fields.not_drawn')}
                           </span>
                         </span>
                         <span className="font-mono text-[13px] text-[#34453A] dark:text-muted-foreground">{showArea(f.hectares)}</span>
@@ -289,7 +294,7 @@ const Fields = () => {
       <Dialog open={addOpen} onOpenChange={setAddOpen}>
         <DialogContent className="max-w-md p-0">
           <DialogHeader className="p-6 pb-2">
-            <DialogTitle>Add a field</DialogTitle>
+            <DialogTitle>{t('fields.add_a_field')}</DialogTitle>
           </DialogHeader>
           <AddFieldForm
             farmId={farmId ?? undefined}
@@ -305,7 +310,7 @@ const Fields = () => {
       <Dialog open={editOpen} onOpenChange={setEditOpen}>
         <DialogContent className="max-w-md p-0">
           <DialogHeader className="p-6 pb-2">
-            <DialogTitle>Edit field</DialogTitle>
+            <DialogTitle>{t('fields.edit_field')}</DialogTitle>
           </DialogHeader>
           {selected && (
             <EditFieldForm

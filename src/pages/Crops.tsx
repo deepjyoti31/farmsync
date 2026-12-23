@@ -1,3 +1,5 @@
+import { named } from '@/lib/names';
+import { t } from 'i18next';
 import React, { useCallback, useMemo, useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { differenceInCalendarDays, format, parseISO } from 'date-fns';
@@ -27,13 +29,13 @@ import { deleteEntity } from '@/utils/deleteUtils';
 type View = 'timeline' | 'calendar' | 'list';
 
 const STAGE_BADGE: Record<CropStage, { variant: 'outline' | 'default' | 'warning' | 'info' | 'destructive'; label: string }> = {
-  planned: { variant: 'outline', label: 'Planned' },
-  growing: { variant: 'default', label: 'Growing' },
-  ready: { variant: 'warning', label: 'Ready' },
-  harvested: { variant: 'info', label: 'Harvested' },
+  planned: { variant: 'outline', get label() { return t('crops.planned'); } },
+  growing: { variant: 'default', get label() { return t('crops.growing'); } },
+  ready: { variant: 'warning', get label() { return t('crops.ready'); } },
+  harvested: { variant: 'info', get label() { return t('crops.harvested'); } },
 };
 
-const EVENT_LABEL = { planting: 'Sow', expected_harvest: 'Harvest', harvest: 'Harvested' } as const;
+const EVENT_LABEL = { get planting() { return t('crops.sow'); }, get expected_harvest() { return t('crops.harvest'); }, get harvest() { return t('crops.harvested'); } } as const;
 
 type PlantingRow = Tables<'field_crops'> & { crop: Tables<'crops'> | null };
 const NO_PLANTINGS: PlantingRow[] = [];
@@ -78,8 +80,8 @@ const Crops = () => {
     const f = fieldById.get(p.field_id);
     return {
       ...p,
-      label: [p.crop?.name || p.name || 'Crop', p.crop?.variety].filter(Boolean).join(' · '),
-      where: f ? `${f.name} · ${f.area} ${f.area_unit}` : 'Field',
+      label: [named(p.crop?.name) || p.name || t('crops.crop'), p.crop?.variety].filter(Boolean).join(' · '),
+      where: f ? `${f.name} · ${f.area} ${named(f.area_unit)}` : t('crops.field'),
     };
   });
 
@@ -101,7 +103,7 @@ const Crops = () => {
       entityType: 'crop',
       onSuccess: () => {
         queryClient.invalidateQueries({ queryKey: ['field_crops'] });
-        toast({ title: 'Planting deleted' });
+        toast({ title: t('crops.planting_deleted') });
       },
     });
   };
@@ -112,17 +114,17 @@ const Crops = () => {
   return (
     <div>
       <PageHeader
-        title="Crops"
+        title={t('crops.crops')}
         description={
           plantings.length > 0
-            ? `${plantings.length} plantings · ${inGround} in the ground${nextHarvest ? ` · next harvest from ${format(parseISO(nextHarvest.date), 'd MMM')}` : ''}`
-            : 'Plan each planting and follow it from sowing to harvest.'
+            ? [t('crops.plantings_in_the_ground', { plantings: plantings.length, inGround }), nextHarvest && t('crops.next_harvest_from', { date: format(parseISO(nextHarvest.date), 'd MMM') })].filter(Boolean).join(' · ')
+            : t('crops.plan_each_planting_and_follow_it')
         }
         actions={
           <>
             <FarmSelector selectedFarmId={farmId} onFarmChange={setFarmId} />
             <Button disabled={!farmId || fields.length === 0} onClick={() => setAddOpen(true)}>
-              <Plus /> Plan a crop
+              <Plus /> {t('crops.plan_a_crop')}
             </Button>
           </>
         }
@@ -131,7 +133,7 @@ const Crops = () => {
       {!farmId ? (
         <NoFarmState />
       ) : loading ? (
-        <div className="flex justify-center p-12" role="status" aria-label="Loading crops">
+        <div className="flex justify-center p-12" role="status" aria-label={t('crops.loading_crops')}>
           <Loader2 className="h-8 w-8 animate-spin text-primary" />
         </div>
       ) : plantings.length === 0 ? (
@@ -139,29 +141,29 @@ const Crops = () => {
           <span className="flex h-16 w-16 items-center justify-center rounded-[18px] bg-leaf-tint text-primary">
             <Sprout className="h-8 w-8" aria-hidden="true" />
           </span>
-          <h2 className="text-xl font-bold">{fields.length === 0 ? 'Add a field first' : 'Nothing planned yet'}</h2>
+          <h2 className="text-xl font-bold">{fields.length === 0 ? t('crops.add_a_field_first') : t('crops.nothing_planned_yet')}</h2>
           <p className="max-w-sm text-muted-foreground">
             {fields.length === 0
-              ? 'Crops are planted in fields. Add your fields, then plan what goes in each one.'
-              : 'Add a planting with its sowing date and expected harvest to see it on the season plan.'}
+              ? t('crops.crops_are_planted_in_fields_add')
+              : t('crops.add_a_planting_with_its_sowing')}
           </p>
           {fields.length > 0 && (
             <Button size="lg" className="mt-2" onClick={() => setAddOpen(true)}>
-              <Plus /> Plan your first crop
+              <Plus /> {t('crops.plan_your_first_crop')}
             </Button>
           )}
         </div>
       ) : (
         <div className="flex flex-col gap-6">
           <Segmented
-            label="View"
+            label={t('crops.view')}
             value={view}
             onChange={setView}
             className="self-start"
             options={[
-              { value: 'timeline', label: 'Season plan' },
-              { value: 'calendar', label: 'Calendar' },
-              { value: 'list', label: 'List' },
+              { value: 'timeline', label: t('crops.season_plan') },
+              { value: 'calendar', label: t('crops.calendar') },
+              { value: 'list', label: t('crops.list') },
             ]}
           />
 
@@ -170,10 +172,10 @@ const Crops = () => {
               <SeasonTimeline plantings={timeline} onSelect={setViewingId} />
               <section aria-labelledby="upcoming-h" className="surface p-5 pb-2 md:p-6 md:pb-2">
                 <h2 id="upcoming-h" className="mb-1 text-xl font-bold">
-                  Coming up
+                  {t('crops.coming_up')}
                 </h2>
                 {upcoming.length === 0 ? (
-                  <p className="py-4 text-sm text-muted-foreground">No sowing or harvest in the next six weeks.</p>
+                  <p className="py-4 text-sm text-muted-foreground">{t('crops.no_sowing_or_harvest_in_the')}</p>
                 ) : (
                   <ol>
                     {upcoming.map((e) => {
@@ -190,7 +192,7 @@ const Crops = () => {
                             </span>
                             <span className="text-[13px] text-muted-foreground">{e.fieldName}</span>
                           </span>
-                          <Badge variant={e.kind === 'planting' ? 'default' : 'warning'}>{e.kind === 'planting' ? 'Sowing' : 'Harvest'}</Badge>
+                          <Badge variant={e.kind === 'planting' ? 'default' : 'warning'}>{e.kind === 'planting' ? t('crops.sowing') : t('crops.harvest')}</Badge>
                         </li>
                       );
                     })}
@@ -203,23 +205,23 @@ const Crops = () => {
           {view === 'calendar' && <CropCalendar plantings={plantings} fieldNames={fieldNames} onSelectPlanting={setViewingId} />}
 
           {view === 'list' && (
-            <section aria-label="All plantings" className="surface overflow-hidden">
+            <section aria-label={t('crops.all_plantings')} className="surface overflow-hidden">
               <Table>
                 <TableHeader>
                   <TableRow>
-                    <TableHead>Crop</TableHead>
-                    <TableHead>Field</TableHead>
-                    <TableHead>Sown</TableHead>
-                    <TableHead>Harvest</TableHead>
-                    <TableHead>Stage</TableHead>
+                    <TableHead>{t('crops.crop')}</TableHead>
+                    <TableHead>{t('crops.field')}</TableHead>
+                    <TableHead>{t('crops.sown_2')}</TableHead>
+                    <TableHead>{t('crops.harvest')}</TableHead>
+                    <TableHead>{t('crops.stage')}</TableHead>
                     <TableHead className="text-end">
-                      <span className="sr-only">Actions</span>
+                      <span className="sr-only">{t('crops.actions')}</span>
                     </TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
                   {timeline.map((p) => {
-                    const stage = p.status === 'failed' ? { variant: 'destructive' as const, label: 'Failed' } : STAGE_BADGE[cropProgress(p, now).stage];
+                    const stage = p.status === 'failed' ? { variant: 'destructive' as const, label: t('crops.failed') } : STAGE_BADGE[cropProgress(p, now).stage];
                     return (
                       <TableRow key={p.id}>
                         <TableCell className="font-semibold">{p.label}</TableCell>
@@ -237,10 +239,10 @@ const Crops = () => {
                         </TableCell>
                         <TableCell>
                           <div className="flex items-center justify-end gap-1">
-                            <Button variant="ghost" size="sm" onClick={() => setViewingId(p.id)} aria-label={`Open ${p.label}`}>
-                              <Eye /> Open
+                            <Button variant="ghost" size="sm" onClick={() => setViewingId(p.id)} aria-label={t('crops.open_2', { label: p.label })}>
+                              <Eye /> {t('crops.open')}
                             </Button>
-                            <DeleteButton onDelete={() => remove(p.id)} itemName={p.label} entityType="Planting" buttonSize="sm" buttonVariant="ghost" />
+                            <DeleteButton onDelete={() => remove(p.id)} itemName={p.label} buttonSize="sm" buttonVariant="ghost" />
                           </div>
                         </TableCell>
                       </TableRow>
@@ -256,7 +258,7 @@ const Crops = () => {
       <Dialog open={addOpen} onOpenChange={setAddOpen}>
         <DialogContent className="sm:max-w-[520px]">
           <DialogHeader>
-            <DialogTitle>Plan a crop</DialogTitle>
+            <DialogTitle>{t('crops.plan_a_crop')}</DialogTitle>
           </DialogHeader>
           {farmId && (
             <AddCropForm
@@ -264,7 +266,7 @@ const Crops = () => {
               onSuccess={() => {
                 setAddOpen(false);
                 queryClient.invalidateQueries({ queryKey: ['field_crops'] });
-                toast({ title: 'Planting added' });
+                toast({ title: t('crops.planting_added') });
               }}
               onCancel={() => setAddOpen(false)}
             />

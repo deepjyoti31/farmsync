@@ -1,3 +1,4 @@
+import { named } from '@/lib/names';
 import React from 'react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
@@ -62,7 +63,7 @@ const DueToday = ({ tasks, memberNames, onToggle, limit }: DueTodayProps) => {
                   <span className={cn('text-[15px] font-semibold', done && 'text-muted-foreground line-through')}>{task.title}</span>
                   <span className="flex flex-wrap gap-x-3 gap-y-0.5 text-[13px] text-muted-foreground">
                     {who && <span>{who}</span>}
-                    {task.task_type && <span className="capitalize">{task.task_type}</span>}
+                    {task.task_type && <span className="capitalize">{named(task.task_type)}</span>}
                     {repeat && (
                       <span className="inline-flex items-center gap-1">
                         <Repeat className="h-3 w-3" aria-hidden="true" />

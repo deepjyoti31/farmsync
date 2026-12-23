@@ -1,0 +1,15 @@
+import { t } from 'i18next';
+
+export const nameKey = (value: string) =>
+  value
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '_')
+    .replace(/^_|_$/g, '');
+
+/**
+ * A value from the database in the reader's language: a category, crop, animal,
+ * unit, status, role and so on. What people have typed themselves is not in the
+ * list and is shown as it is.
+ */
+export const named = (value: string | null | undefined): string =>
+  value ? t(`names.${nameKey(value)}`, { defaultValue: /^[a-z_]+$/.test(value) ? value.replace(/_/g, ' ') : value }) : '';

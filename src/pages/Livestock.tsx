@@ -1,3 +1,4 @@
+import { t } from 'i18next';
 import React, { useMemo, useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { Loader2, PawPrint, Plus, Search } from 'lucide-react';
@@ -68,7 +69,7 @@ const Livestock = () => {
         const isActive = !a.status || a.status === 'active';
         if (status === 'active' && !isActive) return false;
         if (status === 'gone' && isActive) return false;
-        if (type !== ALL && (a.livestock_type?.name ?? 'Animal') !== type) return false;
+        if (type !== ALL && (a.livestock_type?.name ?? t('livestock.animal')) !== type) return false;
         if (q && !`${a.tag_id ?? ''} ${a.breed ?? ''} ${a.livestock_type?.name ?? ''} ${a.notes ?? ''}`.toLowerCase().includes(q)) return false;
         return true;
       })
@@ -101,13 +102,13 @@ const Livestock = () => {
   return (
     <div>
       <PageHeader
-        title="Livestock"
-        description="Your animals, their health and what they produce."
+        title={t('livestock.livestock')}
+        description={t('livestock.your_animals_their_health_and_what')}
         actions={
           <>
             <FarmSelector selectedFarmId={farmId} onFarmChange={setFarmId} />
             <Button disabled={!farmId} onClick={() => setAddOpen(true)}>
-              <Plus /> Add an animal
+              <Plus /> {t('livestock.add_an_animal')}
             </Button>
           </>
         }
@@ -116,7 +117,7 @@ const Livestock = () => {
       {!farmId ? (
         <NoFarmState />
       ) : isLoading ? (
-        <div className="flex justify-center p-12" role="status" aria-label="Loading livestock">
+        <div className="flex justify-center p-12" role="status" aria-label={t('livestock.loading_livestock')}>
           <Loader2 className="h-8 w-8 animate-spin text-primary" />
         </div>
       ) : animals.length === 0 ? (
@@ -124,25 +125,25 @@ const Livestock = () => {
           <span className="flex h-16 w-16 items-center justify-center rounded-[18px] bg-leaf-tint text-primary">
             <PawPrint className="h-8 w-8" aria-hidden="true" />
           </span>
-          <h2 className="text-xl font-bold">No animals yet</h2>
-          <p className="max-w-sm text-muted-foreground">Add your herd or flock to track health, vaccinations and milk or egg production.</p>
+          <h2 className="text-xl font-bold">{t('livestock.no_animals_yet')}</h2>
+          <p className="max-w-sm text-muted-foreground">{t('livestock.add_your_herd_or_flock_to')}</p>
           <Button size="lg" className="mt-2" onClick={() => setAddOpen(true)}>
-            <Plus /> Add the first animal
+            <Plus /> {t('livestock.add_the_first_animal')}
           </Button>
         </div>
       ) : (
         <div className="flex flex-col gap-6">
           <div className="grid grid-cols-[repeat(auto-fit,minmax(200px,1fr))] gap-3">
-            <KpiTile label="On the farm" value={String(herd.active)} note={gone > 0 ? `${gone} sold or died` : 'animals'} />
+            <KpiTile label={t('livestock.on_the_farm')} value={String(herd.active)} note={gone > 0 ? t('livestock.sold_or_died', { gone }) : 'animals'} />
             <KpiTile
-              label="Herd"
+              label={t('livestock.herd')}
               value={String(herd.byType.length)}
               note={herd.byType.slice(0, 3).map((t) => `${t.count} ${t.name.toLowerCase()}`).join(' · ') || 'types'}
             />
             <KpiTile
-              label="Health checks due"
+              label={t('livestock.health_checks_due')}
               value={String(due.length)}
-              note={late > 0 ? `${late} overdue` : due.length > 0 ? 'in the next two weeks' : 'nothing in the next two weeks'}
+              note={late > 0 ? `${late} overdue` : due.length > 0 ? t('livestock.in_the_next_two_weeks') : t('livestock.nothing_in_the_next_two_weeks')}
             />
           </div>
 
@@ -150,7 +151,7 @@ const Livestock = () => {
             <div className="flex flex-col gap-3 px-5 pb-3 pt-5 md:px-6">
               <div className="flex flex-wrap items-center gap-2.5">
                 <h2 id="register-h" className="me-auto text-xl font-bold">
-                  Animal register
+                  {t('livestock.animal_register')}
                 </h2>
                 <label className="flex h-10 min-w-[200px] items-center gap-2 rounded-[10px] border border-input bg-card px-2.5 text-muted-foreground focus-within:border-primary">
                   <Search className="h-4 w-4" aria-hidden="true" />
@@ -158,37 +159,37 @@ const Livestock = () => {
                     type="search"
                     value={query}
                     onChange={(e) => setQuery(e.target.value)}
-                    placeholder="Tag, breed or note"
-                    aria-label="Search animals"
+                    placeholder={t('livestock.tag_breed_or_note')}
+                    aria-label={t('livestock.search_animals')}
                     className="min-w-0 flex-1 bg-transparent text-sm text-foreground focus:outline-none"
                   />
                 </label>
                 <Segmented
-                  label="Status"
+                  label={t('livestock.status')}
                   value={status}
                   onChange={setStatus}
                   options={[
-                    { value: 'active', label: 'On farm' },
-                    { value: 'gone', label: 'Sold or died' },
-                    { value: 'all', label: 'All' },
+                    { value: 'active', label: t('livestock.on_farm') },
+                    { value: 'gone', label: t('livestock.sold_or_died_2') },
+                    { value: 'all', label: t('livestock.all') },
                   ]}
                 />
               </div>
               {herd.byType.length > 1 && (
-                <div role="group" aria-label="Animal type" className="flex flex-wrap gap-2">
-                  {typeChip('All types', null, ALL)}
+                <div role="group" aria-label={t('livestock.animal_type')} className="flex flex-wrap gap-2">
+                  {typeChip(t('livestock.all_types'), null, ALL)}
                   {herd.byType.map((t) => typeChip(t.name, t.count, t.name))}
                 </div>
               )}
             </div>
             {visible.length === 0 ? (
-              <p className="px-5 pb-8 pt-2 text-center text-muted-foreground md:px-6">No animals match.</p>
+              <p className="px-5 pb-8 pt-2 text-center text-muted-foreground md:px-6">{t('livestock.no_animals_match')}</p>
             ) : (
               <LivestockTable livestock={visible.slice(0, shown)} onDelete={remove} />
             )}
             <ShowMore shown={shown} total={visible.length} onShowMore={() => setShown((n) => n + ROWS_PER_PAGE)} className="border-t border-muted px-5 py-2 md:px-6" />
             <p className="border-t border-muted px-5 py-3 text-[13px] text-muted-foreground md:px-6">
-              {visible.length} of {animals.length} animals
+              {t('livestock.of_animals', { visible: visible.length, animals: animals.length })}
             </p>
           </section>
 
@@ -202,7 +203,7 @@ const Livestock = () => {
       <Dialog open={addOpen} onOpenChange={setAddOpen}>
         <DialogContent className="sm:max-w-[520px]">
           <DialogHeader>
-            <DialogTitle>Add an animal</DialogTitle>
+            <DialogTitle>{t('livestock.add_an_animal')}</DialogTitle>
           </DialogHeader>
           {farmId && (
             <AddLivestockForm
@@ -210,7 +211,7 @@ const Livestock = () => {
               onSuccess={() => {
                 setAddOpen(false);
                 queryClient.invalidateQueries({ queryKey: ['livestock'] });
-                toast({ title: 'Animal added' });
+                toast({ title: t('livestock.animal_added') });
               }}
               onCancel={() => setAddOpen(false)}
             />

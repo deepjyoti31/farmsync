@@ -1,3 +1,5 @@
+import { named } from '@/lib/names';
+import { t } from 'i18next';
 
 import { toDateValue } from '@/lib/dateRanges';
 import React, { useState, useEffect } from 'react';
@@ -31,9 +33,9 @@ interface AddTransactionFormProps {
 }
 
 const transactionSchema = z.object({
-  category_id: z.string().min(1, "Category is required"),
+  category_id: z.string().min(1, { error: () => t('money.category_is_required') }),
   transaction_date: z.date(),
-  amount: z.number().positive("Amount must be greater than 0"),
+  amount: z.number().positive({ error: () => t('money.amount_must_be_greater_than_0') }),
   description: z.string().optional(),
   payment_method: z.string().optional(),
   reference_number: z.string().optional(),
@@ -107,14 +109,14 @@ const AddTransactionForm: React.FC<AddTransactionFormProps> = ({ farmId, onSucce
       });
       if (result.status === 'failed') throw new Error(result.message);
 
-      toastSaved(result, "Transaction Added", "The transaction has been recorded successfully.");
+      toastSaved(result, t('money.transaction_added'), t('money.the_transaction_has_been_recorded_successfully'));
 
       onSuccess();
     } catch (error) {
       console.error('Error adding transaction:', error);
       toast({
-        title: "Error",
-        description: "Failed to add transaction. Please try again.",
+        title: t('money.error'),
+        description: t('money.failed_to_add_transaction_please_try'),
         variant: "destructive",
       });
     } finally {
@@ -125,12 +127,12 @@ const AddTransactionForm: React.FC<AddTransactionFormProps> = ({ farmId, onSucce
   return (
     <DialogContent className="sm:max-w-[550px]">
       <DialogHeader>
-        <DialogTitle>Add New Transaction</DialogTitle>
+        <DialogTitle>{t('money.add_new_transaction')}</DialogTitle>
       </DialogHeader>
       
       <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
         <div className="space-y-2">
-          <Label htmlFor="transaction_type">Transaction Type</Label>
+          <Label htmlFor="transaction_type">{t('money.transaction_type')}</Label>
           <div className="flex gap-3">
             <Button
               type="button"
@@ -138,7 +140,7 @@ const AddTransactionForm: React.FC<AddTransactionFormProps> = ({ farmId, onSucce
               onClick={() => chooseType('expense')}
               className="flex-1"
             >
-              Expense
+              {t('money.expense')}
             </Button>
             <Button
               type="button"
@@ -146,22 +148,22 @@ const AddTransactionForm: React.FC<AddTransactionFormProps> = ({ farmId, onSucce
               onClick={() => chooseType('income')}
               className="flex-1"
             >
-              Income
+              {t('money.income')}
             </Button>
           </div>
         </div>
         
         <div className="space-y-2">
-          <Label htmlFor="category">Category*</Label>
+          <Label htmlFor="category">{t('money.category')}</Label>
           <Select value={selectedCategoryId || ''} onValueChange={(value) => setValue('category_id', value, { shouldValidate: true })} required>
             <SelectTrigger>
-              <SelectValue placeholder="Select category" />
+              <SelectValue placeholder={t('money.select_category')} />
             </SelectTrigger>
             <SelectContent>
               {categories
                 .filter(category => category.type === selectedCategoryType)
                 .map((category) => (
-                  <SelectItem key={category.id} value={category.id}>{category.name}</SelectItem>
+                  <SelectItem key={category.id} value={category.id}>{named(category.name)}</SelectItem>
                 ))
               }
             </SelectContent>
@@ -172,7 +174,7 @@ const AddTransactionForm: React.FC<AddTransactionFormProps> = ({ farmId, onSucce
         </div>
         
         <div className="space-y-2">
-          <Label htmlFor="transaction_date">Date*</Label>
+          <Label htmlFor="transaction_date">{t('money.date')}</Label>
           <Popover>
             <PopoverTrigger asChild>
               <Button
@@ -183,7 +185,7 @@ const AddTransactionForm: React.FC<AddTransactionFormProps> = ({ farmId, onSucce
                 )}
               >
                 <CalendarIcon className="mr-2 h-4 w-4" />
-                {transactionDate ? format(transactionDate, "PPP") : "Select date"}
+                {transactionDate ? format(transactionDate, "PPP") : t('money.select_date')}
               </Button>
             </PopoverTrigger>
             <PopoverContent className="w-auto p-0">
@@ -203,7 +205,7 @@ const AddTransactionForm: React.FC<AddTransactionFormProps> = ({ farmId, onSucce
         </div>
         
         <div className="space-y-2">
-          <Label htmlFor="amount">Amount (₹)*</Label>
+          <Label htmlFor="amount">{t('money.amount')}</Label>
           <Input
             id="amount"
             placeholder="0.00"
@@ -218,10 +220,10 @@ const AddTransactionForm: React.FC<AddTransactionFormProps> = ({ farmId, onSucce
         </div>
         
         <div className="space-y-2">
-          <Label htmlFor="description">Description</Label>
+          <Label htmlFor="description">{t('money.description')}</Label>
           <Textarea
             id="description"
-            placeholder="What is this transaction for?"
+            placeholder={t('money.what_is_this_transaction_for')}
             {...register("description")}
           />
         </div>
@@ -235,27 +237,27 @@ const AddTransactionForm: React.FC<AddTransactionFormProps> = ({ farmId, onSucce
 
         <div className="grid grid-cols-2 gap-4">
           <div className="space-y-2">
-            <Label htmlFor="payment_method">Payment Method</Label>
+            <Label htmlFor="payment_method">{t('money.payment_method')}</Label>
             <Select onValueChange={(value) => setValue('payment_method', value)}>
               <SelectTrigger>
-                <SelectValue placeholder="Select method" />
+                <SelectValue placeholder={t('money.select_method')} />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="cash">Cash</SelectItem>
-                <SelectItem value="bank_transfer">Bank Transfer</SelectItem>
-                <SelectItem value="upi">UPI</SelectItem>
-                <SelectItem value="cheque">Cheque</SelectItem>
-                <SelectItem value="credit_card">Credit Card</SelectItem>
-                <SelectItem value="other">Other</SelectItem>
+                <SelectItem value="cash">{t('money.cash')}</SelectItem>
+                <SelectItem value="bank_transfer">{t('money.bank_transfer')}</SelectItem>
+                <SelectItem value="upi">{t('money.upi')}</SelectItem>
+                <SelectItem value="cheque">{t('money.cheque')}</SelectItem>
+                <SelectItem value="credit_card">{t('money.credit_card')}</SelectItem>
+                <SelectItem value="other">{t('money.other')}</SelectItem>
               </SelectContent>
             </Select>
           </div>
           
           <div className="space-y-2">
-            <Label htmlFor="reference_number">Reference Number</Label>
+            <Label htmlFor="reference_number">{t('money.reference_number')}</Label>
             <Input
               id="reference_number"
-              placeholder="Receipt or invoice number"
+              placeholder={t('money.receipt_or_invoice_number')}
               {...register("reference_number")}
             />
           </div>
@@ -263,10 +265,10 @@ const AddTransactionForm: React.FC<AddTransactionFormProps> = ({ farmId, onSucce
         
         <DialogFooter>
           <Button type="button" variant="outline" onClick={onCancel}>
-            Cancel
+            {t('money.cancel')}
           </Button>
           <Button type="submit" disabled={isSubmitting}>
-            {isSubmitting ? "Saving..." : "Save Transaction"}
+            {isSubmitting ? t('money.saving') : t('money.save_transaction')}
           </Button>
         </DialogFooter>
       </form>

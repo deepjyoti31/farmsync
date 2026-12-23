@@ -1,3 +1,5 @@
+import { t } from 'i18next';
+
 /** Rules for profile pictures; they mirror the `avatars` storage bucket settings. */
 
 export const AVATAR_BUCKET = 'avatars';
@@ -13,8 +15,8 @@ export const AVATAR_ACCEPT = Object.keys(EXTENSIONS).join(',');
 
 /** A user-facing error message, or null when the file is acceptable. */
 export function validateAvatarFile(file: { type: string; size: number }): string | null {
-  if (!EXTENSIONS[file.type]) return 'Please choose a JPG, PNG or WebP image.';
-  if (file.size > AVATAR_MAX_BYTES) return 'Images must be 2 MB or smaller.';
+  if (!EXTENSIONS[file.type]) return t('profile.please_choose_a_jpg_png_or');
+  if (file.size > AVATAR_MAX_BYTES) return t('profile.images_must_be_2_mb_or');
   return null;
 }
 

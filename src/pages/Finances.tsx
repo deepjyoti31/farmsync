@@ -1,3 +1,5 @@
+import { named } from '@/lib/names';
+import { t } from 'i18next';
 import React, { useCallback, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
@@ -40,11 +42,11 @@ type Period = 'this-month' | 'this-quarter' | 'this-year' | 'last-year' | 'all';
 type Kind = 'all' | 'income' | 'expense';
 
 const PERIOD_LABEL: Record<Period, string> = {
-  'this-month': 'This month',
-  'this-quarter': 'This quarter',
-  'this-year': 'This year',
-  'last-year': 'Last year',
-  all: 'All time',
+  get 'this-month'() { return t('money.this_month'); },
+  get 'this-quarter'() { return t('money.this_quarter'); },
+  get 'this-year'() { return t('money.this_year'); },
+  get 'last-year'() { return t('money.last_year'); },
+  get all() { return t('money.all_time'); },
 };
 
 const PAGE = 25;
@@ -143,7 +145,7 @@ const Finances = () => {
     try {
       await deleteEntity({ id, entityType: 'transaction', onSuccess: refresh });
     } catch (e) {
-      toast({ title: 'Could not delete the entry', description: (e as Error).message, variant: 'destructive' });
+      toast({ title: t('money.could_not_delete_the_entry'), description: (e as Error).message, variant: 'destructive' });
     }
   };
 
@@ -160,13 +162,13 @@ const Finances = () => {
   return (
     <div>
       <PageHeader
-        title="Finances"
-        description="Income and expenses for your farm, by month and by category."
+        title={t('money.finances')}
+        description={t('money.income_and_expenses_for_your_farm')}
         actions={
           <>
             <FarmSelector selectedFarmId={farmId} onFarmChange={setFarmId} />
             <Button disabled={!farmId} onClick={() => setAddOpen(true)}>
-              <Plus /> Add income or expense
+              <Plus /> {t('money.add_income_or_expense')}
             </Button>
           </>
         }
@@ -175,7 +177,7 @@ const Finances = () => {
       {!farmId ? (
         <NoFarmState />
       ) : isLoading ? (
-        <div className="flex justify-center p-12" role="status" aria-label="Loading finances">
+        <div className="flex justify-center p-12" role="status" aria-label={t('money.loading_finances')}>
           <Loader2 className="h-8 w-8 animate-spin text-primary" />
         </div>
       ) : rows.length === 0 ? (
@@ -183,16 +185,16 @@ const Finances = () => {
           <span className="flex h-16 w-16 items-center justify-center rounded-[18px] bg-leaf-tint text-primary">
             <Wallet className="h-8 w-8" aria-hidden="true" />
           </span>
-          <h2 className="text-xl font-bold">No money recorded yet</h2>
-          <p className="max-w-sm text-muted-foreground">Record sales, subsidies and costs as they happen to see profit and loss by month.</p>
+          <h2 className="text-xl font-bold">{t('money.no_money_recorded_yet')}</h2>
+          <p className="max-w-sm text-muted-foreground">{t('money.record_sales_subsidies_and_costs_as')}</p>
           <Button size="lg" className="mt-2" onClick={() => setAddOpen(true)}>
-            <Plus /> Add the first entry
+            <Plus /> {t('money.add_the_first_entry')}
           </Button>
         </div>
       ) : (
         <div className="flex flex-col gap-6">
           <Segmented
-            label="Period"
+            label={t('money.period')}
             value={period}
             onChange={(p) => {
               setPeriod(p);
@@ -203,13 +205,13 @@ const Finances = () => {
           />
 
           <div className="grid grid-cols-[repeat(auto-fit,minmax(200px,1fr))] gap-3">
-            <KpiTile label="Income" value={formatMoney(totals.income)} note={periodText} />
-            <KpiTile label="Expenses" value={formatMoney(totals.expense)} note={spend[0] ? `Most on ${spend[0].name.toLowerCase()}` : periodText} />
-            <KpiTile label="Net" value={`${totals.net < 0 ? '−' : ''}${formatMoney(Math.abs(totals.net))}`} note={totals.net < 0 ? 'More spent than earned' : periodText} />
+            <KpiTile label={t('money.income')} value={formatMoney(totals.income)} note={periodText} />
+            <KpiTile label={t('money.expenses')} value={formatMoney(totals.expense)} note={spend[0] ? t('money.most_on', { name: spend[0].name.toLowerCase() }) : periodText} />
+            <KpiTile label={t('money.net')} value={`${totals.net < 0 ? '−' : ''}${formatMoney(Math.abs(totals.net))}`} note={totals.net < 0 ? t('money.more_spent_than_earned') : periodText} />
             <KpiTile
-              label="Cost per hectare"
+              label={t('money.cost_per_hectare')}
               value={farmHectares > 0 ? formatMoney(totals.expense / farmHectares) : '·'}
-              note={farmHectares > 0 ? `${Math.round(farmHectares * 10) / 10} ha in fields` : 'Add field areas to see this'}
+              note={farmHectares > 0 ? t('money.ha_in_fields', { farmHectares: Math.round(farmHectares * 10) / 10 }) : t('money.add_field_areas_to_see_this')}
             />
           </div>
 
@@ -218,10 +220,10 @@ const Finances = () => {
           <div className="flex flex-wrap items-start gap-6">
             <section aria-labelledby="spend-h" className="surface flex min-w-0 flex-[1_1_300px] flex-col gap-3.5 p-5 md:p-6">
               <h2 id="spend-h" className="text-xl font-bold">
-                Where money went
+                {t('money.where_money_went')}
               </h2>
               {spend.length === 0 ? (
-                <p className="text-sm text-muted-foreground">No expenses {periodText}.</p>
+                <p className="text-sm text-muted-foreground">{t('money.no_expenses', { periodText })}</p>
               ) : (
                 spend.map((c) => (
                   <div key={c.name} className="flex flex-col gap-1.5" title={`${c.name}: ${formatMoney(c.total)}`}>
@@ -240,7 +242,7 @@ const Finances = () => {
             <section aria-labelledby="entries-h" className="surface min-w-0 flex-[2_1_520px] overflow-hidden">
               <div className="flex flex-wrap items-center gap-2.5 px-5 pb-3 pt-5 md:px-6">
                 <h2 id="entries-h" className="me-auto text-xl font-bold">
-                  Entries
+                  {t('money.entries')}
                 </h2>
                 <label className="flex h-10 min-w-[180px] items-center gap-2 rounded-[10px] border border-input bg-card px-2.5 text-muted-foreground focus-within:border-primary">
                   <Search className="h-4 w-4" aria-hidden="true" />
@@ -248,32 +250,32 @@ const Finances = () => {
                     type="search"
                     value={query}
                     onChange={(e) => setQuery(e.target.value)}
-                    placeholder="Search entries"
-                    aria-label="Search entries"
+                    placeholder={t('money.search_entries')}
+                    aria-label={t('money.search_entries')}
                     className="min-w-0 flex-1 bg-transparent text-sm text-foreground focus:outline-none"
                   />
                 </label>
                 <Select value={kind} onValueChange={(v) => setKind(v as Kind)}>
-                  <SelectTrigger className="h-10 w-[130px] text-sm" aria-label="Type">
+                  <SelectTrigger className="h-10 w-[130px] text-sm" aria-label={t('money.type')}>
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="all">All</SelectItem>
-                    <SelectItem value="income">Income</SelectItem>
-                    <SelectItem value="expense">Expenses</SelectItem>
+                    <SelectItem value="all">{t('money.all')}</SelectItem>
+                    <SelectItem value="income">{t('money.income')}</SelectItem>
+                    <SelectItem value="expense">{t('money.expenses')}</SelectItem>
                   </SelectContent>
                 </Select>
               </div>
               <Table className="min-w-[600px]">
                 <TableHeader>
                   <TableRow>
-                    <TableHead className="ps-5 md:ps-6">Date</TableHead>
-                    <TableHead>Entry</TableHead>
-                    <TableHead>Category</TableHead>
+                    <TableHead className="ps-5 md:ps-6">{t('money.date_2')}</TableHead>
+                    <TableHead>{t('money.entry')}</TableHead>
+                    <TableHead>{t('money.category_2')}</TableHead>
                     {plantings.length > 0 && <TableHead>{t('profit.crop')}</TableHead>}
-                    <TableHead className="text-end">Amount</TableHead>
+                    <TableHead className="text-end">{t('money.amount_2')}</TableHead>
                     <TableHead className="w-12 pe-5 md:pe-6">
-                      <span className="sr-only">Actions</span>
+                      <span className="sr-only">{t('money.actions')}</span>
                     </TableHead>
                   </TableRow>
                 </TableHeader>
@@ -287,12 +289,12 @@ const Finances = () => {
                         </TableCell>
                         <TableCell>
                           <span className="flex flex-col gap-0.5">
-                            <span className="font-semibold">{r.description || r.category?.name || 'Entry'}</span>
+                            <span className="font-semibold">{r.description || named(r.category?.name) || t('money.entry')}</span>
                             {waiting.has(r.id) && <span className="text-[13px]"><NotSentYet /></span>}
-                            {r.payment_method && <span className="text-[13px] capitalize text-muted-foreground">{r.payment_method.replace(/_/g, ' ')}</span>}
+                            {r.payment_method && <span className="text-[13px] capitalize text-muted-foreground">{named(r.payment_method)}</span>}
                           </span>
                         </TableCell>
-                        <TableCell>{r.category?.name ? <Badge variant="secondary">{r.category.name}</Badge> : <span className="text-muted-foreground">·</span>}</TableCell>
+                        <TableCell>{r.category?.name ? <Badge variant="secondary">{named(r.category.name)}</Badge> : <span className="text-muted-foreground">·</span>}</TableCell>
                         {plantings.length > 0 && (
                           <TableCell>
                             <PlantingPicker
@@ -309,7 +311,7 @@ const Finances = () => {
                           {formatMoney(Number(r.amount))}
                         </TableCell>
                         <TableCell className="pe-5 md:pe-6">
-                          <DeleteButton onDelete={() => remove(r.id)} entityType="transaction" itemName={r.description || 'this entry'} buttonSize="icon" buttonVariant="ghost" />
+                          <DeleteButton onDelete={() => remove(r.id)} itemName={r.description || t('money.this_entry')} buttonSize="icon" buttonVariant="ghost" />
                         </TableCell>
                       </TableRow>
                     );
@@ -317,7 +319,7 @@ const Finances = () => {
                   {listed.length === 0 && (
                     <TableRow>
                       <TableCell colSpan={plantings.length > 0 ? 6 : 5} className="py-8 text-center text-muted-foreground">
-                        Nothing matches.
+                        {t('money.nothing_matches')}
                       </TableCell>
                     </TableRow>
                   )}
@@ -325,21 +327,21 @@ const Finances = () => {
               </Table>
               <div className="flex flex-wrap items-center gap-3 border-t border-muted px-5 py-3 text-[13px] text-muted-foreground md:px-6">
                 <span>
-                  {Math.min(shown, listed.length)} of {listed.length} entries
+                  {t('money.of_entries', { shown: Math.min(shown, listed.length), listed: listed.length })}
                 </span>
                 {listed.length > shown && (
                   <Button variant="ghost" size="sm" onClick={() => setShown((n) => n + PAGE)}>
-                    Show more
+                    {t('money.show_more')}
                   </Button>
                 )}
                 <span className="ms-auto flex gap-2">
                   <Button variant="outline" size="sm" asChild>
                     <Link to="/dashboard/reports">
-                      <FileText /> Reports
+                      <FileText /> {t('money.reports')}
                     </Link>
                   </Button>
                   <Button variant="outline" size="sm" onClick={exportCsv} disabled={listed.length === 0}>
-                    <Download /> Export CSV
+                    <Download /> {t('money.export_csv')}
                   </Button>
                 </span>
               </div>

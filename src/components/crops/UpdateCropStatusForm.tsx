@@ -1,3 +1,4 @@
+import { t } from 'i18next';
 import { toDateValue } from '@/lib/dateRanges';
 import { planCropStatusChange } from '@/lib/cropStatus';
 import { newRowId, saveRow } from '@/lib/outbox';
@@ -53,10 +54,10 @@ const UpdateCropStatusForm: React.FC<UpdateCropStatusFormProps> = ({
     if ('reason' in plan) {
       toast(
         plan.reason === 'unchanged'
-          ? { title: "No changes", description: "The status is already set to this value." }
+          ? { title: t('crops.no_changes'), description: t('crops.the_status_is_already_set_to') }
           : {
-              title: "Invalid quantity",
-              description: "Enter a harvested quantity greater than zero, or leave it blank.",
+              title: t('crops.invalid_quantity'),
+              description: t('crops.enter_a_harvested_quantity_greater_than'),
               variant: "destructive",
             },
       );
@@ -101,11 +102,11 @@ const UpdateCropStatusForm: React.FC<UpdateCropStatusFormProps> = ({
       queryClient.invalidateQueries({ queryKey: ['field_crops'] });
       queryClient.invalidateQueries({ queryKey: ['crop-details', cropId] });
 
-      toastSaved(result, "Status updated", `Crop status has been updated to ${status}.`);
+      toastSaved(result, t('crops.status_updated'), t('crops.crop_status_has_been_updated_to', { status }));
     } catch (error) {
       toast({
-        title: "Error updating status",
-        description: errorMessage(error, "An error occurred while updating the status."),
+        title: t('crops.error_updating_status'),
+        description: errorMessage(error, t('crops.an_error_occurred_while_updating_the')),
         variant: "destructive",
       });
     } finally {
@@ -115,18 +116,18 @@ const UpdateCropStatusForm: React.FC<UpdateCropStatusFormProps> = ({
 
   return (
     <div className="flex flex-col gap-2">
-      <h3 className="text-lg font-medium mb-1">Update Status</h3>
+      <h3 className="text-lg font-medium mb-1">{t('crops.update_status')}</h3>
       <div className="flex items-center gap-2">
         <Select value={status} onValueChange={handleStatusChange}>
           <SelectTrigger className="w-[180px]">
-            <SelectValue placeholder="Select status" />
+            <SelectValue placeholder={t('crops.select_status')} />
           </SelectTrigger>
           <SelectContent>
-            <SelectItem value="planned">Planned</SelectItem>
-            <SelectItem value="planted">Planted</SelectItem>
-            <SelectItem value="growing">Growing</SelectItem>
-            <SelectItem value="harvested">Harvested</SelectItem>
-            <SelectItem value="failed">Failed</SelectItem>
+            <SelectItem value="planned">{t('crops.planned')}</SelectItem>
+            <SelectItem value="planted">{t('crops.planted')}</SelectItem>
+            <SelectItem value="growing">{t('crops.growing')}</SelectItem>
+            <SelectItem value="harvested">{t('crops.harvested')}</SelectItem>
+            <SelectItem value="failed">{t('crops.failed')}</SelectItem>
           </SelectContent>
         </Select>
         <Button
@@ -136,10 +137,10 @@ const UpdateCropStatusForm: React.FC<UpdateCropStatusFormProps> = ({
           {isUpdating ? (
             <>
               <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-              Updating
+              {t('crops.updating')}
             </>
           ) : (
-            'Update'
+            t('crops.update')
           )}
         </Button>
       </div>
@@ -150,14 +151,14 @@ const UpdateCropStatusForm: React.FC<UpdateCropStatusFormProps> = ({
             min="0"
             step="any"
             inputMode="decimal"
-            placeholder="Quantity harvested"
-            aria-label="Quantity harvested"
+            placeholder={t('crops.quantity_harvested')}
+            aria-label={t('crops.quantity_harvested')}
             className="w-[180px]"
             value={harvestQuantity}
             onChange={(e) => setHarvestQuantity(e.target.value)}
           />
           <Select value={harvestUnit} onValueChange={setHarvestUnit}>
-            <SelectTrigger className="w-[120px]" aria-label="Harvest unit">
+            <SelectTrigger className="w-[120px]" aria-label={t('crops.harvest_unit')}>
               <SelectValue />
             </SelectTrigger>
             <SelectContent>

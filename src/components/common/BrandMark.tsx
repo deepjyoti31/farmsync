@@ -1,3 +1,4 @@
+import { t } from 'i18next';
 import { cn } from '@/lib/utils';
 
 /** The FarmSync mark: a sprout on a harvest-amber tile. */
@@ -14,7 +15,7 @@ const BrandMark = ({ className, withName = true, nameClassName }: { className?: 
         strokeLinejoin="round"
       />
     </svg>
-    {withName && <span className={cn('font-display text-xl font-bold tracking-tight', nameClassName)}>FarmSync</span>}
+    {withName && <span className={cn('font-display text-xl font-bold tracking-tight', nameClassName)}>{t('common.farmsync')}</span>}
   </span>
 );
 

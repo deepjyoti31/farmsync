@@ -1,3 +1,5 @@
+import { named } from '@/lib/names';
+import { t } from 'i18next';
 import React, { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -29,9 +31,9 @@ import { Loader2 } from 'lucide-react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 
 const inquirySchema = z.object({
-    message: z.string().min(10, "Message must be at least 10 characters"),
+    message: z.string().min(10, { error: () => t('market.message_must_be_at_least_10') }),
     offer_price: z.string().optional().refine((val) => !val || (!isNaN(Number(val)) && Number(val) > 0), {
-        message: "Offer price must be a positive number",
+        error: () => t('market.offer_price_must_be_a_positive'),
     }),
 });
 
@@ -61,30 +63,30 @@ const ListingInquiries: React.FC<{ listingId: string }> = ({ listingId }) => {
     });
 
     const respond = async (id: string, status: 'accepted' | 'rejected') => {
-        const problem = await updateById('marketplace_inquiries', id, { status }, 'This inquiry');
+        const problem = await updateById('marketplace_inquiries', id, { status }, t('market.this_inquiry'));
         if (problem) {
-            toast({ title: 'Could not update', description: problem, variant: 'destructive' });
+            toast({ title: t('market.could_not_update'), description: problem, variant: 'destructive' });
             return;
         }
         queryClient.invalidateQueries({ queryKey: ['marketplace_inquiries', listingId] });
     };
 
     if (isLoading) return <div className="flex justify-center py-6"><Loader2 className="h-5 w-5 animate-spin" /></div>;
-    if (inquiries.length === 0) return <p className="py-6 text-center text-sm text-muted-foreground">No inquiries yet.</p>;
+    if (inquiries.length === 0) return <p className="py-6 text-center text-sm text-muted-foreground">{t('market.no_inquiries_yet')}</p>;
     return (
         <ul className="max-h-[50vh] space-y-3 overflow-y-auto">
             {inquiries.map((q) => (
                 <li key={q.id} className="space-y-2 rounded-md border p-3 text-sm">
                     <div className="flex items-center justify-between gap-2">
                         <span className="text-xs text-muted-foreground">{q.created_at ? new Date(q.created_at).toLocaleString() : ''}</span>
-                        <span className="text-xs font-medium capitalize">{q.status}</span>
+                        <span className="text-xs font-medium capitalize">{named(q.status)}</span>
                     </div>
                     <p className="whitespace-pre-line">{q.message}</p>
-                    {q.offer_price != null && <p className="font-medium">Offer: ₹{q.offer_price}</p>}
+                    {q.offer_price != null && <p className="font-medium">{t('market.offer', { offerprice: q.offer_price })}</p>}
                     {q.status === 'pending' && (
                         <div className="flex justify-end gap-2">
-                            <Button size="sm" variant="outline" onClick={() => respond(q.id, 'rejected')}>Decline</Button>
-                            <Button size="sm" onClick={() => respond(q.id, 'accepted')}>Accept</Button>
+                            <Button size="sm" variant="outline" onClick={() => respond(q.id, 'rejected')}>{t('market.decline')}</Button>
+                            <Button size="sm" onClick={() => respond(q.id, 'accepted')}>{t('market.accept')}</Button>
                         </div>
                     )}
                 </li>
@@ -113,8 +115,8 @@ const InquiryDialog: React.FC<InquiryDialogProps> = ({ listing, open, onOpenChan
             const { data: { user } } = await supabase.auth.getUser();
             if (!user) {
                 toast({
-                    title: "Authentication required",
-                    description: "Please log in to contact the seller.",
+                    title: t('market.authentication_required'),
+                    description: t('market.please_log_in_to_contact_the'),
                     variant: "destructive",
                 });
                 return;
@@ -122,8 +124,8 @@ const InquiryDialog: React.FC<InquiryDialogProps> = ({ listing, open, onOpenChan
 
             if (user.id === listing.seller_id) {
                 toast({
-                    title: "Action not allowed",
-                    description: "You cannot inquire about your own listing.",
+                    title: t('market.action_not_allowed'),
+                    description: t('market.you_cannot_inquire_about_your_own'),
                     variant: "destructive",
                 });
                 return;
@@ -142,15 +144,15 @@ const InquiryDialog: React.FC<InquiryDialogProps> = ({ listing, open, onOpenChan
             if (error) throw error;
 
             toast({
-                title: "Inquiry Sent",
-                description: "The seller will see it with their listing.",
+                title: t('market.inquiry_sent'),
+                description: t('market.the_seller_will_see_it_with'),
             });
             onOpenChange(false);
             form.reset();
         } catch (error: any) {
             toast({
-                title: "Error",
-                description: error.message || "Failed to send inquiry",
+                title: t('market.error'),
+                description: error.message || t('market.failed_to_send_inquiry'),
                 variant: "destructive",
             });
         } finally {
@@ -165,9 +167,9 @@ const InquiryDialog: React.FC<InquiryDialogProps> = ({ listing, open, onOpenChan
             <Dialog open={open} onOpenChange={onOpenChange}>
                 <DialogContent className="sm:max-w-[500px]">
                     <DialogHeader>
-                        <DialogTitle>Inquiries</DialogTitle>
+                        <DialogTitle>{t('market.inquiries')}</DialogTitle>
                         <DialogDescription>
-                            Messages from buyers about <strong>{listing.title}</strong>
+                            {t('market.messages_from_buyers_about', { title: listing.title })}
                         </DialogDescription>
                     </DialogHeader>
                     <ListingInquiries listingId={listing.id} />
@@ -180,9 +182,9 @@ const InquiryDialog: React.FC<InquiryDialogProps> = ({ listing, open, onOpenChan
         <Dialog open={open} onOpenChange={onOpenChange}>
             <DialogContent className="sm:max-w-[500px]">
                 <DialogHeader>
-                    <DialogTitle>Contact Seller</DialogTitle>
+                    <DialogTitle>{t('market.contact_seller')}</DialogTitle>
                     <DialogDescription>
-                        Send a message regarding <strong>{listing.title}</strong>
+                        {t('market.send_a_message_regarding', { title: listing.title })}
                     </DialogDescription>
                 </DialogHeader>
 
@@ -190,12 +192,12 @@ const InquiryDialog: React.FC<InquiryDialogProps> = ({ listing, open, onOpenChan
                     <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
                         <div className="p-3 bg-muted rounded-md text-sm space-y-1">
                             <div className="flex justify-between">
-                                <span className="text-muted-foreground">Listed Price:</span>
-                                <span className="font-semibold">₹{listing.price_per_unit}/{listing.unit}</span>
+                                <span className="text-muted-foreground">{t('market.listed_price')}</span>
+                                <span className="font-semibold">₹{listing.price_per_unit}/{named(listing.unit)}</span>
                             </div>
                             <div className="flex justify-between">
-                                <span className="text-muted-foreground">Available:</span>
-                                <span>{listing.quantity_available} {listing.unit}</span>
+                                <span className="text-muted-foreground">{t('market.available')}</span>
+                                <span>{listing.quantity_available} {named(listing.unit)}</span>
                             </div>
                         </div>
 
@@ -204,11 +206,11 @@ const InquiryDialog: React.FC<InquiryDialogProps> = ({ listing, open, onOpenChan
                             name="offer_price"
                             render={({ field }) => (
                                 <FormItem>
-                                    <FormLabel>Your Offer Price (Optional)</FormLabel>
+                                    <FormLabel>{t('market.your_offer_price_optional')}</FormLabel>
                                     <div className="relative">
                                         <span className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground">₹</span>
                                         <FormControl>
-                                            <Input type="number" step="0.01" className="pl-7" placeholder="If different from listed price" {...field} />
+                                            <Input type="number" step="0.01" className="pl-7" placeholder={t('market.if_different_from_listed_price')} {...field} />
                                         </FormControl>
                                     </div>
                                     <FormMessage />
@@ -221,10 +223,10 @@ const InquiryDialog: React.FC<InquiryDialogProps> = ({ listing, open, onOpenChan
                             name="message"
                             render={({ field }) => (
                                 <FormItem>
-                                    <FormLabel>Message</FormLabel>
+                                    <FormLabel>{t('market.message')}</FormLabel>
                                     <FormControl>
                                         <Textarea
-                                            placeholder="Hi, I'm interested in buying..."
+                                            placeholder={t('market.hi_im_interested_in_buying')}
                                             className="resize-none h-32"
                                             {...field}
                                         />
@@ -236,11 +238,11 @@ const InquiryDialog: React.FC<InquiryDialogProps> = ({ listing, open, onOpenChan
 
                         <DialogFooter>
                             <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>
-                                Cancel
+                                {t('market.cancel')}
                             </Button>
                             <Button type="submit" disabled={isSubmitting}>
                                 {isSubmitting && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-                                Send Inquiry
+                                {t('market.send_inquiry')}
                             </Button>
                         </DialogFooter>
                     </form>

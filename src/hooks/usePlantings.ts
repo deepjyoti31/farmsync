@@ -1,3 +1,4 @@
+import { named } from '@/lib/names';
 import { useCallback } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
@@ -37,4 +38,4 @@ export function usePlantings(farmId: string | null) {
   return { plantings: usePendingRows('field_crops', data, ofThisFarm, latestFirst), isLoading };
 }
 
-export const cropNameOf = (planting: PlantingOption, fallback: string) => planting.crop?.name || planting.name || fallback;
+export const cropNameOf = (planting: PlantingOption, fallback: string) => named(planting.crop?.name) || planting.name || fallback;

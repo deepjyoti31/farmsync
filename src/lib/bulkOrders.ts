@@ -1,3 +1,4 @@
+import { t } from 'i18next';
 import type { BulkOrderStatus } from '@/types/coop';
 
 /**
@@ -17,8 +18,8 @@ export function effectiveBulkOrderStatus(
 }
 
 export const BULK_ORDER_STATUS_LABELS: Record<BulkOrderStatus, string> = {
-  open: 'Open',
-  closed: 'Closed',
-  ordered: 'Ordered',
-  delivered: 'Delivered',
+  get open() { return t('coop.open'); },
+  get closed() { return t('coop.closed'); },
+  get ordered() { return t('coop.ordered'); },
+  get delivered() { return t('coop.delivered'); },
 };
