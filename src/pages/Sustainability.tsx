@@ -1,6 +1,10 @@
-import React, { useState } from 'react';
+import React, { useCallback, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
+import { usePendingRows } from '@/hooks/useOutbox';
 import { supabase } from '@/integrations/supabase/client';
+import type { Tables } from '@/integrations/supabase/types';
+import type { RowValues } from '@/lib/outbox';
+import { newestFirst } from '@/lib/pendingRows';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Button } from '@/components/ui/button';
@@ -16,6 +20,14 @@ import PageHeader from '@/components/common/PageHeader';
 import ShowMore, { ROWS_PER_PAGE } from '@/components/common/ShowMore';
 import LogEntryDialog, { type LogKind } from '@/components/sustainability/LogEntryDialog';
 
+interface LogRow { fields?: { name: string; farm_id: string } }
+type InputRow = Tables<'sustainability_logs'> & { fields: { name: string; farm_id: string } };
+type WaterRow = Tables<'water_usage'> & { fields: { name: string; farm_id: string } };
+const NO_INPUTS: InputRow[] = [];
+const NO_WATER: WaterRow[] = [];
+const byLogDate = newestFirst('log_date');
+const byUsageDate = newestFirst('usage_date');
+
 const Sustainability = () => {
     const [selectedFarmId, setSelectedFarmId] = useState<string | null>(null);
     const [logKind, setLogKind] = useState<LogKind | null>(null);
@@ -24,7 +36,7 @@ const Sustainability = () => {
     const showMore = () => setShown((n) => n + ROWS_PER_PAGE);
 
     // Fetch Sustainability Logs
-    const { data: logs, isLoading: isLoadingLogs } = useQuery({
+    const { data: savedLogs } = useQuery({
         queryKey: ['sustainability_logs', selectedFarmId],
         queryFn: async () => {
             if (!selectedFarmId) return [];
@@ -44,7 +56,7 @@ const Sustainability = () => {
     });
 
     // Fetch Water Usage
-    const { data: waterUsage, isLoading: isLoadingWater } = useQuery({
+    const { data: savedWater } = useQuery({
         queryKey: ['water_usage', selectedFarmId],
         queryFn: async () => {
             if (!selectedFarmId) return [];
@@ -60,6 +72,14 @@ const Sustainability = () => {
         },
         enabled: !!selectedFarmId
     });
+
+    // With the entries still waiting on this device. Undefined until the saved ones have loaded.
+    const inputOfFarm = useCallback((row: RowValues) => ((row as LogRow).fields?.farm_id === selectedFarmId ? (row as InputRow) : null), [selectedFarmId]);
+    const waterOfFarm = useCallback((row: RowValues) => ((row as LogRow).fields?.farm_id === selectedFarmId ? (row as WaterRow) : null), [selectedFarmId]);
+    const allLogs = usePendingRows('sustainability_logs', savedLogs ?? NO_INPUTS, inputOfFarm, byLogDate);
+    const allWater = usePendingRows('water_usage', savedWater ?? NO_WATER, waterOfFarm, byUsageDate);
+    const logs = savedLogs && allLogs;
+    const waterUsage = savedWater && allWater;
 
     const today = format(new Date(), 'yyyy-MM-dd');
 

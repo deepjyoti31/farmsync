@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { addDays, endOfMonth, format, startOfDay, startOfMonth } from 'date-fns';
@@ -20,12 +20,16 @@ import SetupChecklist from '@/components/dashboard/SetupChecklist';
 import { KpiTile, MandiToday, MoneyThisMonth, NeedsAttention } from '@/components/dashboard/SideCards';
 import { setTaskCompleted, type TaskRow } from '@/components/tasks/taskApi';
 import { attentionItems, cropProgress, fieldStage, greetingKey, monthTotals } from '@/lib/dashboard';
+import { usePendingRows } from '@/hooks/useOutbox';
 import { fetchAllRows } from '@/lib/fetchAllRows';
+import type { RowValues } from '@/lib/outbox';
+import { toastSaved } from '@/lib/saveToast';
 import { animalLabel, upcomingHealthDue } from '@/lib/livestockRecords';
 import { summarizeCommodities, toMarketPrice } from '@/lib/marketPrices';
 import { dueState } from '@/lib/tasks';
 import { totalAreaIn } from '@/lib/yieldAnalytics';
 
+const NO_TASKS: TaskRow[] = [];
 const FARM_KEY = 'farmsync.dashboard.farm';
 /** Tasks listed in the "Due today" card; the counts above it cover every task. */
 const DUE_TODAY_ROWS = 8;
@@ -101,7 +105,7 @@ const Dashboard = () => {
     },
   });
 
-  const { data: tasks = [] } = useQuery({
+  const { data: savedTasks = NO_TASKS } = useQuery({
     queryKey: ['tasks', farmId, 'today'],
     enabled,
     queryFn: async () => {
@@ -121,6 +125,16 @@ const Dashboard = () => {
       );
     },
   });
+
+  // With what is still waiting on this device: a new task due soon, a task ticked off without a signal.
+  const dueSoon = useCallback(
+    (row: RowValues) => {
+      const due = row.due_date as string | null | undefined;
+      return row.farm_id === farmId && due && due <= format(addDays(new Date(), 3), 'yyyy-MM-dd') ? (row as unknown as TaskRow) : null;
+    },
+    [farmId],
+  );
+  const tasks = usePendingRows('tasks', savedTasks, dueSoon);
 
   const { data: animalCount = 0 } = useQuery({
     queryKey: ['livestock', farmId, 'count'],
@@ -223,7 +237,8 @@ const Dashboard = () => {
     if (toggling.current.has(task.id)) return;
     toggling.current.add(task.id);
     try {
-      await setTaskCompleted(task, completed);
+      const { result } = await setTaskCompleted(task, completed);
+      if (result.status === 'queued') toastSaved(result, '');
       // Wait for the refreshed list, so the next tap acts on the new status.
       await queryClient.invalidateQueries({ queryKey: ['tasks'] });
     } catch (e) {

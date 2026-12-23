@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { WifiOff } from 'lucide-react';
 import AppSidebar from './AppSidebar';
 import TopBar from './TopBar';
+import OutboxSync from './OutboxSync';
 import ErrorBoundary from '@/components/common/ErrorBoundary';
 import PageLoader from '@/components/common/PageLoader';
 import { Sheet, SheetContent, SheetTitle } from '@/components/ui/sheet';
@@ -17,6 +18,7 @@ const MainLayout = () => {
 
   return (
     <div className="flex min-h-screen bg-background">
+      <OutboxSync />
       <a
         href="#main"
         className="sr-only z-50 rounded-lg bg-primary px-4 py-2 text-primary-foreground focus:not-sr-only focus:fixed focus:left-4 focus:top-4"
@@ -45,7 +47,7 @@ const MainLayout = () => {
             <WifiOff className="h-[18px] w-[18px] shrink-0" aria-hidden="true" />
             <span>
               <strong>{t('shell.offline_title', "You're offline.")}</strong>{' '}
-              {t('shell.offline_body', 'Pages and records you opened before are still here. Saving changes needs a connection, so try again when the signal returns.')}
+              {t('sync.offline_body')}
             </span>
           </div>
         )}

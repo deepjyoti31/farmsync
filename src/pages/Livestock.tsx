@@ -50,7 +50,7 @@ const Livestock = () => {
   });
 
   // Shares its cache entry with the health card, so this adds no extra request.
-  const { data: healthRecords = [] } = useHealthRecords(farmId);
+  const { data: healthRecords } = useHealthRecords(farmId);
 
   const herd = useMemo(() => herdSummary(animals), [animals]);
   // Reminders only matter for animals still on the farm.

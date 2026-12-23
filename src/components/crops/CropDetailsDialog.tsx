@@ -3,25 +3,32 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/u
 import { Card, CardContent } from '@/components/ui/card';
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
+import type { Tables } from '@/integrations/supabase/types';
 import { Loader2, Calendar, Sprout, MapPin, FileText } from 'lucide-react';
 import { format, parseISO } from 'date-fns';
 import { Badge } from '@/components/ui/badge';
 import { Separator } from '@/components/ui/separator';
 import UpdateCropStatusForm from './UpdateCropStatusForm';
 
+type Field = Pick<Tables<'fields'>, 'name' | 'area' | 'area_unit'> & Partial<Tables<'fields'>> & { farm?: { name: string } | null };
+export type Planting = Tables<'field_crops'> & { crop: Tables<'crops'> | null; field: Field | null };
+
 interface CropDetailsDialogProps {
   cropId: string | null;
+  /** The planting as the list shows it: up to date with changes not sent yet, and there without a signal. */
+  planting?: Planting | null;
   isOpen: boolean;
   onClose: () => void;
 }
 
 const CropDetailsDialog: React.FC<CropDetailsDialogProps> = ({
   cropId,
+  planting,
   isOpen,
   onClose,
 }) => {
   // Fetch crop details
-  const { data: cropDetails, isLoading } = useQuery({
+  const { data: loaded } = useQuery({
     queryKey: ['crop-details', cropId],
     queryFn: async () => {
       if (!cropId) return null;
@@ -41,6 +48,8 @@ const CropDetailsDialog: React.FC<CropDetailsDialogProps> = ({
     },
     enabled: !!cropId && isOpen,
   });
+
+  const cropDetails = planting ? { ...planting, field: loaded?.field ?? planting.field } : loaded;
 
   const getStatusBadge = (status: string) => {
     switch (status) {
@@ -64,7 +73,7 @@ const CropDetailsDialog: React.FC<CropDetailsDialogProps> = ({
   return (
     <Dialog open={isOpen} onOpenChange={(open) => !open && onClose()}>
       <DialogContent className="max-w-3xl max-h-[90vh] overflow-y-auto">
-        {isLoading || !cropDetails ? (
+        {!cropDetails ? (
           <div className="flex items-center justify-center p-8">
             <Loader2 className="h-8 w-8 animate-spin text-primary" />
           </div>
@@ -91,6 +100,7 @@ const CropDetailsDialog: React.FC<CropDetailsDialogProps> = ({
                     <UpdateCropStatusForm 
                       cropId={cropId} 
                       currentStatus={cropDetails.status} 
+                      cropName={cropDetails.crop?.name || cropDetails.name || 'Crop'}
                     />
                   </div>
                 </CardContent>

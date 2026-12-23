@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useCallback, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { format, parseISO } from 'date-fns';
@@ -11,12 +11,17 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@
 import PageHeader from '@/components/common/PageHeader';
 import Segmented from '@/components/common/Segmented';
 import DeleteButton from '@/components/common/DeleteButton';
+import NotSentYet from '@/components/common/NotSentYet';
 import FarmSelector from '@/components/farms/FarmSelector';
 import NoFarmState from '@/components/farms/NoFarmState';
 import AddTransactionForm from '@/components/finances/AddTransactionForm';
 import MonthlyChart from '@/components/finances/MonthlyChart';
 import { KpiTile } from '@/components/dashboard/SideCards';
+import { usePendingRows, useWaitingIds } from '@/hooks/useOutbox';
 import { supabase } from '@/integrations/supabase/client';
+import type { Tables } from '@/integrations/supabase/types';
+import type { RowValues } from '@/lib/outbox';
+import { newestFirst } from '@/lib/pendingRows';
 import { formatMoney } from '@/lib/dashboard';
 import { getDateRange } from '@/lib/dateRanges';
 import { fetchAllRows } from '@/lib/fetchAllRows';
@@ -40,6 +45,10 @@ const PERIOD_LABEL: Record<Period, string> = {
 
 const PAGE = 25;
 
+type MoneyRow = Tables<'financial_transactions'> & { category: { name: string; type: string } | null };
+const NO_ROWS: MoneyRow[] = [];
+const byDate = newestFirst('transaction_date');
+
 const Finances = () => {
   const [farmId, setFarmId] = useState<string | null>(null);
   const [period, setPeriod] = useState<Period>('this-year');
@@ -49,7 +58,7 @@ const Finances = () => {
   const [addOpen, setAddOpen] = useState(false);
   const queryClient = useQueryClient();
 
-  const { data: rows = [], isLoading } = useQuery({
+  const { data: savedRows = NO_ROWS, isLoading } = useQuery({
     queryKey: ['financial_transactions', farmId],
     enabled: !!farmId,
     queryFn: async () => {
@@ -65,6 +74,10 @@ const Finances = () => {
       );
     },
   });
+
+  const ofThisFarm = useCallback((row: RowValues) => (row.farm_id === farmId ? (row as unknown as MoneyRow) : null), [farmId]);
+  const rows = usePendingRows('financial_transactions', savedRows, ofThisFarm, byDate);
+  const waiting = useWaitingIds('financial_transactions');
 
   const { data: farmHectares = 0 } = useQuery({
     queryKey: ['fields', farmId, 'hectares'],
@@ -256,6 +269,7 @@ const Finances = () => {
                         <TableCell>
                           <span className="flex flex-col gap-0.5">
                             <span className="font-semibold">{r.description || r.category?.name || 'Entry'}</span>
+                            {waiting.has(r.id) && <span className="text-[13px]"><NotSentYet /></span>}
                             {r.payment_method && <span className="text-[13px] capitalize text-muted-foreground">{r.payment_method.replace(/_/g, ' ')}</span>}
                           </span>
                         </TableCell>

@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useCallback, useMemo, useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { format, parseISO } from 'date-fns';
 import { ClipboardList, Edit, Loader2, Plus, Repeat, Search } from 'lucide-react';
@@ -14,7 +14,11 @@ import FarmSelector from '@/components/farms/FarmSelector';
 import NoFarmState from '@/components/farms/NoFarmState';
 import TaskFormDialog from '@/components/tasks/TaskFormDialog';
 import { setTaskCompleted, setTaskStatus, type TaskRow } from '@/components/tasks/taskApi';
+import NotSentYet from '@/components/common/NotSentYet';
 import { toast } from '@/hooks/use-toast';
+import { usePendingRows, useWaitingIds } from '@/hooks/useOutbox';
+import type { RowValues } from '@/lib/outbox';
+import { toastSaved } from '@/lib/saveToast';
 import { useFarmMembers } from '@/hooks/useFarmMembers';
 import { supabase } from '@/integrations/supabase/client';
 import { fetchAllRows } from '@/lib/fetchAllRows';
@@ -36,6 +40,7 @@ import { cn } from '@/lib/utils';
 
 type Filter = 'open' | 'completed' | 'all';
 type View = 'list' | 'board';
+const NO_TASKS: TaskRow[] = [];
 const ANYONE = 'anyone';
 const UNASSIGNED = 'unassigned';
 
@@ -74,7 +79,7 @@ const Tasks = () => {
   const queryClient = useQueryClient();
   const { data: members = [] } = useFarmMembers(selectedFarmId);
 
-  const { data: tasks = [], isLoading } = useQuery({
+  const { data: savedTasks = NO_TASKS, isLoading } = useQuery({
     queryKey: ['tasks', selectedFarmId, 'all'],
     enabled: !!selectedFarmId,
     queryFn: async () => {
@@ -84,6 +89,10 @@ const Tasks = () => {
       );
     },
   });
+
+  const ofThisFarm = useCallback((row: RowValues) => (row.farm_id === selectedFarmId ? (row as unknown as TaskRow) : null), [selectedFarmId]);
+  const tasks = usePendingRows('tasks', savedTasks, ofThisFarm);
+  const waiting = useWaitingIds('tasks');
 
   const memberName = useMemo(() => new Map(members.map((m) => [m.id, m.name])), [members]);
 
@@ -118,9 +127,10 @@ const Tasks = () => {
   const toggle = async (task: TaskRow, completed: boolean) => {
     setPendingId(task.id);
     try {
-      const next = await setTaskCompleted(task, completed);
+      const { next, result } = await setTaskCompleted(task, completed);
       refresh();
-      if (next) toast({ title: 'Task done', description: `The next one is due ${format(parseISO(next), 'd MMM yyyy')}.` });
+      if (next) toastSaved(result, 'Task done', `The next one is due ${format(parseISO(next), 'd MMM yyyy')}.`);
+      else if (result.status === 'queued') toastSaved(result, 'Task updated');
     } catch (e) {
       toast({ title: 'Could not update the task', description: (e as Error).message, variant: 'destructive' });
     } finally {
@@ -302,6 +312,7 @@ const Tasks = () => {
                                   {RECURRENCE_LABELS[task.recurrence as Recurrence]}
                                 </span>
                               )}
+                              {waiting.has(task.id) && <NotSentYet />}
                               {task.description && <span className="max-w-[320px] truncate">{task.description}</span>}
                             </span>
                           </button>

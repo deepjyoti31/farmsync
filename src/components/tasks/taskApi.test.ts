@@ -45,7 +45,7 @@ describe('setTaskCompleted', () => {
 
   it('completes a one-off task without creating another', async () => {
     mock.current.respond(SAVED);
-    await expect(setTaskCompleted(task({ recurrence: 'none' }), true)).resolves.toBeNull();
+    await expect(setTaskCompleted(task({ recurrence: 'none' }), true)).resolves.toEqual({ next: null, result: { status: 'saved' } });
 
     expect(mock.current.queries).toHaveLength(1);
     const [update] = mock.current.queries;
@@ -57,7 +57,7 @@ describe('setTaskCompleted', () => {
 
   it('creates the next occurrence of a repeating task', async () => {
     mock.current.respond(SAVED, { data: [] }, {});
-    await expect(setTaskCompleted(task(), true)).resolves.toBe('2026-11-12');
+    await expect(setTaskCompleted(task(), true)).resolves.toEqual({ next: '2026-11-12', result: { status: 'saved' } });
 
     const [, lookup, insert] = mock.current.queries;
     expect(lookup.calls.filter((c) => c.method === 'eq').map((c) => c.args)).toEqual([
@@ -67,6 +67,7 @@ describe('setTaskCompleted', () => {
       ['due_date', '2026-11-12'],
     ]);
     expect(mock.current.argsOf(insert, 'insert')![0]).toEqual({
+      id: expect.stringMatching(/^[0-9a-f-]{36}$/),
       farm_id: 'farm-1',
       title: 'Feed calves',
       description: 'Morning feed',
@@ -82,55 +83,68 @@ describe('setTaskCompleted', () => {
 
   it('does not create the next occurrence twice when re-ticked', async () => {
     mock.current.respond(SAVED, { data: [{ id: 't2' }] });
-    await expect(setTaskCompleted(task({ recurrence: 'monthly', due_date: '2026-01-31' }), true)).resolves.toBe('2026-02-28');
+    await expect(setTaskCompleted(task({ recurrence: 'monthly', due_date: '2026-01-31' }), true)).resolves.toEqual({ next: '2026-02-28', result: { status: 'saved' } });
     expect(mock.current.queries).toHaveLength(2);
   });
 
   it('remembers the day of the month when a short month moves the next occurrence', async () => {
     mock.current.respond(SAVED, { data: [] }, {});
-    await expect(setTaskCompleted(task({ recurrence: 'monthly', due_date: '2026-01-31' }), true)).resolves.toBe('2026-02-28');
+    await expect(setTaskCompleted(task({ recurrence: 'monthly', due_date: '2026-01-31' }), true)).resolves.toEqual({ next: '2026-02-28', result: { status: 'saved' } });
     expect(mock.current.argsOf(mock.current.queries[2], 'insert')![0]).toMatchObject({ due_date: '2026-02-28', recurrence_day: 31 });
   });
 
   it('goes back to the remembered day in the next long month', async () => {
     mock.current.respond(SAVED, { data: [] }, {});
     const feb = task({ recurrence: 'monthly', due_date: '2026-02-28', recurrence_day: 31 });
-    await expect(setTaskCompleted(feb, true)).resolves.toBe('2026-03-31');
+    await expect(setTaskCompleted(feb, true)).resolves.toEqual({ next: '2026-03-31', result: { status: 'saved' } });
     // Back on the 31st, so nothing needs remembering.
     expect(mock.current.argsOf(mock.current.queries[2], 'insert')![0]).not.toHaveProperty('recurrence_day');
   });
 
   it('still creates the next occurrence on a database without the recurrence_day column', async () => {
     mock.current.respond(SAVED, { data: [] }, { error: { code: 'PGRST204', message: 'no such column' } }, {});
-    await expect(setTaskCompleted(task({ recurrence: 'monthly', due_date: '2026-01-31' }), true)).resolves.toBe('2026-02-28');
+    await expect(setTaskCompleted(task({ recurrence: 'monthly', due_date: '2026-01-31' }), true)).resolves.toEqual({ next: '2026-02-28', result: { status: 'saved' } });
     expect(mock.current.queries).toHaveLength(4);
     expect(mock.current.argsOf(mock.current.queries[3], 'insert')![0]).not.toHaveProperty('recurrence_day');
   });
 
   it('does nothing more for a task that was already done', async () => {
     mock.current.respond(SAVED);
-    await expect(setTaskCompleted(task({ status: 'completed' }), true)).resolves.toBeNull();
+    await expect(setTaskCompleted(task({ status: 'completed' }), true)).resolves.toEqual({ next: null, result: { status: 'saved' } });
     expect(mock.current.queries).toHaveLength(1);
   });
 
   it('reopens a task and clears its completion time', async () => {
     mock.current.respond(SAVED);
-    await expect(setTaskCompleted(task({ status: 'completed' }), false)).resolves.toBeNull();
+    await expect(setTaskCompleted(task({ status: 'completed' }), false)).resolves.toEqual({ next: null, result: { status: 'saved' } });
     const values = mock.current.argsOf(mock.current.queries[0], 'update')![0];
     expect(values).toEqual({ status: 'pending', completed_at: null });
   });
 
   it('needs a due date to repeat', async () => {
     mock.current.respond(SAVED);
-    await expect(setTaskCompleted(task({ due_date: null }), true)).resolves.toBeNull();
+    await expect(setTaskCompleted(task({ due_date: null }), true)).resolves.toEqual({ next: null, result: { status: 'saved' } });
     expect(mock.current.queries).toHaveLength(1);
   });
 
   it('looks up with recurrence "none" when the task has none set', async () => {
     // A null recurrence never repeats, so no lookup is made at all.
     mock.current.respond(SAVED);
-    await expect(setTaskCompleted(task({ recurrence: null }), true)).resolves.toBeNull();
+    await expect(setTaskCompleted(task({ recurrence: null }), true)).resolves.toEqual({ next: null, result: { status: 'saved' } });
     expect(mock.current.queries).toHaveLength(1);
+  });
+
+  it('uses the same id for every attempt at moving a task on, so it happens once', async () => {
+    const inserted = async (overrides: Partial<TaskRow> = {}) => {
+      mock.current.reset();
+      mock.current.respond(SAVED, { data: [] }, {});
+      await setTaskCompleted(task(overrides), true);
+      return (mock.current.argsOf(mock.current.queries[2], 'insert')![0] as { id: string }).id;
+    };
+    const first = await inserted();
+    expect(await inserted()).toBe(first);
+    expect(await inserted({ due_date: '2026-11-12' })).not.toBe(first);
+    expect(await inserted({ id: 't9' })).not.toBe(first);
   });
 
   it('throws the update, lookup and insert errors', async () => {
@@ -141,7 +155,7 @@ describe('setTaskCompleted', () => {
     await expect(setTaskCompleted(task(), true)).rejects.toEqual({ message: 'lookup failed' });
 
     mock.current.respond(SAVED, { data: [] }, { error: { message: 'insert failed' } });
-    await expect(setTaskCompleted(task(), true)).rejects.toEqual({ message: 'insert failed' });
+    await expect(setTaskCompleted(task(), true)).rejects.toThrow('insert failed');
   });
 });
 

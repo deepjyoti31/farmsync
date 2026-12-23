@@ -12,8 +12,11 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Textarea } from '@/components/ui/textarea';
 import { toast } from '@/hooks/use-toast';
 import { useHealthRecords } from '@/hooks/useHealthRecords';
-import { supabase } from '@/integrations/supabase/client';
+import { useWaitingIds } from '@/hooks/useOutbox';
+import NotSentYet from '@/components/common/NotSentYet';
 import { HEALTH_RECORD_TYPES, animalLabel, upcomingHealthDue, type AnimalLike } from '@/lib/livestockRecords';
+import { newRowId, saveRow } from '@/lib/outbox';
+import { toastSaved } from '@/lib/saveToast';
 
 export interface Animal extends AnimalLike {
   id: string;
@@ -45,7 +48,8 @@ const HealthRecordsCard: React.FC<HealthRecordsCardProps> = ({ farmId, animals }
   const [saving, setSaving] = useState(false);
   const [form, setForm] = useState(emptyForm);
 
-  const { data: records = [], isLoading } = useHealthRecords(farmId);
+  const { data: records, isLoading } = useHealthRecords(farmId);
+  const waiting = useWaitingIds('livestock_health_records');
 
   const animalsById = useMemo(() => new Map(animals.map((a) => [a.id, a])), [animals]);
   // No reminders for animals that were sold or died.
@@ -77,24 +81,31 @@ const HealthRecordsCard: React.FC<HealthRecordsCardProps> = ({ farmId, animals }
       return;
     }
     setSaving(true);
-    const { error } = await supabase.from('livestock_health_records').insert({
-      livestock_id: form.livestock_id,
-      record_type: form.record_type,
-      record_date: form.record_date,
-      description: form.description.trim() || null,
-      medicine: form.medicine.trim() || null,
-      dosage: form.dosage.trim() || null,
-      administered_by: form.administered_by.trim() || null,
-      cost,
-      next_due_date: form.next_due_date || null,
+    const result = await saveRow({
+      table: 'livestock_health_records',
+      op: 'insert',
+      rowId: newRowId(),
+      label: `${form.medicine.trim() || form.record_type}: ${animalLabel(animalsById.get(form.livestock_id))}`,
+      values: {
+        livestock_id: form.livestock_id,
+        record_type: form.record_type,
+        record_date: form.record_date,
+        description: form.description.trim() || null,
+        medicine: form.medicine.trim() || null,
+        dosage: form.dosage.trim() || null,
+        administered_by: form.administered_by.trim() || null,
+        cost,
+        next_due_date: form.next_due_date || null,
+      },
+      view: { view_farm_id: farmId },
     });
     setSaving(false);
-    if (error) {
-      toast({ title: 'Could not save record', description: error.message, variant: 'destructive' });
+    if (result.status === 'failed') {
+      toast({ title: 'Could not save record', description: result.message, variant: 'destructive' });
       return;
     }
     queryClient.invalidateQueries({ queryKey: ['livestock_health_records', farmId] });
-    toast({ title: 'Health record added' });
+    toastSaved(result, 'Health record added');
     setOpen(false);
   };
 
@@ -153,6 +164,7 @@ const HealthRecordsCard: React.FC<HealthRecordsCardProps> = ({ farmId, animals }
                   <Badge variant="outline" className="capitalize">{r.record_type}</Badge>
                   {r.medicine && <span>{r.medicine}{r.dosage ? `, ${r.dosage}` : ''}</span>}
                   {r.description && <span>{r.description}</span>}
+                  {waiting.has(r.id) && <NotSentYet />}
                   {r.next_due_date && <span>Next: {format(parseISO(r.next_due_date), 'dd MMM yyyy')}</span>}
                 </div>
               </li>

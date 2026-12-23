@@ -4,6 +4,8 @@ import { useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { useNavigate } from 'react-router-dom';
 import { toast } from '@/hooks/use-toast';
+import i18n from '@/i18n';
+import { getOutbox } from '@/lib/outbox';
 import { endPasswordRecovery, openedFromRecoveryLink } from '@/lib/passwordRecovery';
 import { readStoredSession, removeStoredSession, sessionOutOfReach } from '@/lib/storedSession';
 
@@ -317,6 +319,8 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
   const signOut = async () => {
     try {
+      // Records not sent yet stay on this device for the next time this person logs in.
+      const waiting = getOutbox().items.length;
       const { error } = sessionOutOfReach() ? { error: null } : await supabase.auth.signOut();
       if (error && !isAuthRetryableFetchError(error)) throw error;
 
@@ -330,7 +334,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
       toast({
         title: 'Signed out',
-        description: 'You have been signed out.',
+        description: waiting > 0 ? i18n.t('sync.signed_out', { count: waiting }) : 'You have been signed out.',
       });
 
       navigate('/login');

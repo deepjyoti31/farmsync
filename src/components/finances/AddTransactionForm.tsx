@@ -1,6 +1,7 @@
 
 import { toDateValue } from '@/lib/dateRanges';
 import React, { useState, useEffect } from 'react';
+import { useQuery } from '@tanstack/react-query';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
@@ -10,7 +11,9 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { useToast } from '@/hooks/use-toast';
-import { supabase } from '@/integrations/supabase/client';
+import { newRowId, saveRow } from '@/lib/outbox';
+import { financialCategories } from '@/lib/referenceData';
+import { toastSaved } from '@/lib/saveToast';
 import { Calendar } from '@/components/ui/calendar';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { CalendarIcon } from 'lucide-react';
@@ -39,28 +42,9 @@ const AddTransactionForm: React.FC<AddTransactionFormProps> = ({ farmId, onSucce
   const { toast } = useToast();
   const [transactionDate, setTransactionDate] = useState<Date>(new Date());
   const [isSubmitting, setIsSubmitting] = useState(false);
-  const [categories, setCategories] = useState<any[]>([]);
   const [selectedCategoryType, setSelectedCategoryType] = useState<'income' | 'expense'>('expense');
   
-  // Financial categories from the database
-  useEffect(() => {
-    const fetchCategories = async () => {
-      try {
-        const { data, error } = await supabase
-          .from('financial_categories')
-          .select('*')
-          .order('name');
-        
-        if (error) throw error;
-        
-        setCategories(data || []);
-      } catch (error) {
-        console.error('Error fetching categories:', error);
-      }
-    };
-    
-    fetchCategories();
-  }, []);
+  const { data: categories = [] } = useQuery(financialCategories);
 
   const { register, handleSubmit, setValue, watch, formState: { errors } } = useForm<TransactionFormValues>({
     resolver: zodResolver(transactionSchema),
@@ -76,7 +60,7 @@ const AddTransactionForm: React.FC<AddTransactionFormProps> = ({ farmId, onSucce
     if (selectedCategoryId) {
       const category = categories.find(cat => cat.id === selectedCategoryId);
       if (category) {
-        setSelectedCategoryType(category.type);
+        setSelectedCategoryType(category.type === 'income' ? 'income' : 'expense');
       }
     }
   }, [selectedCategoryId, categories]);
@@ -96,26 +80,28 @@ const AddTransactionForm: React.FC<AddTransactionFormProps> = ({ farmId, onSucce
     setIsSubmitting(true);
     
     try {
-      const { error } = await supabase
-        .from('financial_transactions')
-        .insert({
+      const type = category?.type === 'income' || category?.type === 'expense' ? category.type : selectedCategoryType;
+      const result = await saveRow({
+        table: 'financial_transactions',
+        op: 'insert',
+        rowId: newRowId(),
+        label: data.description || category?.name || type,
+        values: {
           farm_id: farmId,
           category_id: data.category_id,
-          type: category?.type === 'income' || category?.type === 'expense' ? category.type : selectedCategoryType,
+          type,
           transaction_date: toDateValue(data.transaction_date),
           amount: data.amount,
           description: data.description || null,
           payment_method: data.payment_method || null,
           reference_number: data.reference_number || null,
-        });
-
-      if (error) throw error;
-
-      toast({
-        title: "Transaction Added",
-        description: "The transaction has been recorded successfully.",
+        },
+        view: { category: category ? { name: category.name, type: category.type } : null },
       });
-      
+      if (result.status === 'failed') throw new Error(result.message);
+
+      toastSaved(result, "Transaction Added", "The transaction has been recorded successfully.");
+
       onSuccess();
     } catch (error) {
       console.error('Error adding transaction:', error);

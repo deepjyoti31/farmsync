@@ -7,6 +7,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ### Added
 
+- **Saving without a signal**: tasks, money, plantings and harvests, stock, animal health and production, and input and water logs are kept on the device and sent in order when the connection returns. The top bar shows how many are waiting, and lists any the server refused.
 - **Tasks page** (`/dashboard/tasks`): create, edit, assign and delete tasks; repeating tasks (daily, weekly, monthly, yearly) schedule their next occurrence when completed; overdue and due-today highlighting. Dashboard task checkboxes now complete tasks.
 - **Livestock health records**: vaccinations, deworming, treatments and check-ups per animal, with a next-due date and a "due in the next two weeks" reminder panel.
 - **Livestock production**: log milk, eggs, wool, weight or honey for one animal or the whole herd or flock, with 7 and 30 day totals and a daily chart.

@@ -1,6 +1,8 @@
 import { toDateValue } from '@/lib/dateRanges';
 import { planCropStatusChange } from '@/lib/cropStatus';
-import { errorMessage, updateByIdOrThrow } from '@/utils/deleteUtils';
+import { newRowId, saveRow } from '@/lib/outbox';
+import { toastSaved } from '@/lib/saveToast';
+import { errorMessage } from '@/utils/deleteUtils';
 import React, { useState } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
@@ -20,11 +22,13 @@ import { HARVEST_UNITS } from '@/lib/yieldAnalytics';
 interface UpdateCropStatusFormProps {
   cropId: string;
   currentStatus: string;
+  cropName: string;
 }
 
 const UpdateCropStatusForm: React.FC<UpdateCropStatusFormProps> = ({
   cropId,
   currentStatus,
+  cropName,
 }) => {
   const [status, setStatus] = useState<string>(currentStatus);
   const [isUpdating, setIsUpdating] = useState(false);
@@ -62,20 +66,34 @@ const UpdateCropStatusForm: React.FC<UpdateCropStatusFormProps> = ({
     try {
       setIsUpdating(true);
 
-      await updateByIdOrThrow('field_crops', cropId, { ...plan.update, updated_at: new Date().toISOString() }, 'This planting');
-
-      // Harvest records feed the yield charts in Analytics.
+      // Taking back a harvest deletes its record, which needs a connection. Done
+      // first, so that nothing has changed when it does not get through.
       if (plan.undoHarvest) {
         const { error: undoError } = await supabase.from('harvests').delete().eq('field_crop_id', cropId);
         if (undoError) throw undoError;
         queryClient.invalidateQueries({ queryKey: ['analytics_yield'] });
         queryClient.invalidateQueries({ queryKey: ['finance_hub_summary'] });
       }
+
+      const result = await saveRow({
+        table: 'field_crops',
+        op: 'update',
+        rowId: cropId,
+        values: { ...plan.update, updated_at: new Date().toISOString() },
+        label: cropName,
+      });
+      if (result.status === 'failed') throw new Error(result.message);
+
+      // Harvest records feed the yield charts in Analytics.
       if (plan.harvest) {
-        const { error: harvestError } = await supabase
-          .from('harvests')
-          .insert({ field_crop_id: cropId, ...plan.harvest });
-        if (harvestError) throw harvestError;
+        const harvest = await saveRow({
+          table: 'harvests',
+          op: 'insert',
+          rowId: newRowId(),
+          values: { field_crop_id: cropId, ...plan.harvest },
+          label: `${cropName}: ${plan.harvest.quantity} ${plan.harvest.unit}`,
+        });
+        if (harvest.status === 'failed') throw new Error(harvest.message);
         queryClient.invalidateQueries({ queryKey: ['analytics_yield'] });
       }
 
@@ -83,10 +101,7 @@ const UpdateCropStatusForm: React.FC<UpdateCropStatusFormProps> = ({
       queryClient.invalidateQueries({ queryKey: ['field_crops'] });
       queryClient.invalidateQueries({ queryKey: ['crop-details', cropId] });
 
-      toast({
-        title: "Status updated",
-        description: `Crop status has been updated to ${status}.`,
-      });
+      toastSaved(result, "Status updated", `Crop status has been updated to ${status}.`);
     } catch (error) {
       toast({
         title: "Error updating status",

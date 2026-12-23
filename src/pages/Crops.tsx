@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useCallback, useMemo, useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { differenceInCalendarDays, format, parseISO } from 'date-fns';
 import { Eye, Loader2, Plus, Sprout } from 'lucide-react';
@@ -16,7 +16,10 @@ import CropDetailsDialog from '@/components/crops/CropDetailsDialog';
 import CropCalendar from '@/components/crops/CropCalendar';
 import SeasonTimeline, { type TimelinePlanting } from '@/components/crops/SeasonTimeline';
 import { toast } from '@/hooks/use-toast';
+import { usePendingRows } from '@/hooks/useOutbox';
 import { supabase } from '@/integrations/supabase/client';
+import type { Tables } from '@/integrations/supabase/types';
+import type { RowValues } from '@/lib/outbox';
 import { cropEvents } from '@/lib/cropCalendar';
 import { cropProgress, type CropStage } from '@/lib/dashboard';
 import { deleteEntity } from '@/utils/deleteUtils';
@@ -31,6 +34,10 @@ const STAGE_BADGE: Record<CropStage, { variant: 'outline' | 'default' | 'warning
 };
 
 const EVENT_LABEL = { planting: 'Sow', expected_harvest: 'Harvest', harvest: 'Harvested' } as const;
+
+type PlantingRow = Tables<'field_crops'> & { crop: Tables<'crops'> | null };
+const NO_PLANTINGS: PlantingRow[] = [];
+const bySowing = (a: PlantingRow, b: PlantingRow) => a.planting_date.localeCompare(b.planting_date);
 
 const Crops = () => {
   const [farmId, setFarmId] = useState<string | null>(null);
@@ -50,7 +57,7 @@ const Crops = () => {
   });
 
   const fieldIds = fields.map((f) => f.id);
-  const { data: plantings = [], isLoading: loadingCrops } = useQuery({
+  const { data: savedPlantings = NO_PLANTINGS, isLoading: loadingCrops } = useQuery({
     queryKey: ['field_crops', farmId, fieldIds.join(',')],
     enabled: !!farmId && fieldIds.length > 0,
     queryFn: async () => {
@@ -59,6 +66,9 @@ const Crops = () => {
       return data ?? [];
     },
   });
+
+  const inTheseFields = useCallback((row: RowValues) => (fields.some((f) => f.id === row.field_id) ? (row as unknown as PlantingRow) : null), [fields]);
+  const plantings = usePendingRows('field_crops', savedPlantings, inTheseFields, bySowing);
 
   const fieldById = useMemo(() => new Map(fields.map((f) => [f.id, f])), [fields]);
   const fieldNames = useMemo(() => new Map(fields.map((f) => [f.id, f.name])), [fields]);
@@ -96,6 +106,7 @@ const Crops = () => {
     });
   };
 
+  const viewing = plantings.find((p) => p.id === viewingId);
   const loading = loadingFields || loadingCrops;
 
   return (
@@ -261,7 +272,7 @@ const Crops = () => {
         </DialogContent>
       </Dialog>
 
-      <CropDetailsDialog cropId={viewingId} isOpen={!!viewingId} onClose={() => setViewingId(null)} />
+      <CropDetailsDialog cropId={viewingId} planting={viewing && { ...viewing, field: fieldById.get(viewing.field_id) ?? null }} isOpen={!!viewingId} onClose={() => setViewingId(null)} />
     </div>
   );
 };

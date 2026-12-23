@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useCallback, useMemo, useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { format, parseISO } from 'date-fns';
 import { AlertTriangle, CalendarClock, Download, Loader2, Package, Plus, Search } from 'lucide-react';
@@ -14,7 +14,11 @@ import FarmSelector from '@/components/farms/FarmSelector';
 import NoFarmState from '@/components/farms/NoFarmState';
 import { KpiTile } from '@/components/dashboard/SideCards';
 import AddInventoryForm from '@/components/inventory/AddInventoryForm';
+import { usePendingRows } from '@/hooks/useOutbox';
 import { supabase } from '@/integrations/supabase/client';
+import type { Tables } from '@/integrations/supabase/types';
+import type { RowValues } from '@/lib/outbox';
+import { inventoryCategories } from '@/lib/referenceData';
 import { toast } from '@/hooks/use-toast';
 import { formatMoney } from '@/lib/dashboard';
 import { downloadCsv, toCsv } from '@/lib/csv';
@@ -36,6 +40,10 @@ const StateBadge = ({ state }: { state: StockState }) => (
   </span>
 );
 
+type StockItem = Tables<'inventory'> & { category: Pick<Tables<'inventory_categories'>, 'id' | 'name' | 'type'> | null };
+const NO_ITEMS: StockItem[] = [];
+const byName = (a: StockItem, b: StockItem) => a.name.localeCompare(b.name);
+
 const Inventory = () => {
   const [farmId, setFarmId] = useState<string | null>(null);
   const [addOpen, setAddOpen] = useState(false);
@@ -44,16 +52,9 @@ const Inventory = () => {
   const [show, setShow] = useState<Show>('all');
   const queryClient = useQueryClient();
 
-  const { data: categories = [] } = useQuery({
-    queryKey: ['inventory-categories'],
-    queryFn: async () => {
-      const { data, error } = await supabase.from('inventory_categories').select('*').order('name');
-      if (error) throw error;
-      return data ?? [];
-    },
-  });
+  const { data: categories = [] } = useQuery(inventoryCategories);
 
-  const { data: items = [], isLoading } = useQuery({
+  const { data: savedItems = NO_ITEMS, isLoading } = useQuery({
     queryKey: ['inventory', farmId],
     enabled: !!farmId,
     queryFn: async () => {
@@ -62,6 +63,9 @@ const Inventory = () => {
       return data ?? [];
     },
   });
+
+  const ofThisFarm = useCallback((row: RowValues) => (row.farm_id === farmId ? (row as unknown as StockItem) : null), [farmId]);
+  const items = usePendingRows('inventory', savedItems, ofThisFarm, byName);
 
   const rows = useMemo(() => items.map((i) => ({ ...i, state: stockState(i) })), [items]);
   const attention = rows.filter((r) => r.state.needsAttention).sort((a, b) => Number(b.state.out) - Number(a.state.out) || (a.state.daysToExpiry ?? 9999) - (b.state.daysToExpiry ?? 9999));

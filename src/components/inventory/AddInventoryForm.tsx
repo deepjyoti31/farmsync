@@ -7,7 +7,9 @@ import { z } from 'zod';
 import { useQuery } from '@tanstack/react-query';
 import { CalendarIcon } from 'lucide-react';
 import { format } from 'date-fns';
-import { supabase } from '@/integrations/supabase/client';
+import { newRowId, saveRow } from '@/lib/outbox';
+import { inventoryCategories } from '@/lib/referenceData';
+import { toastSaved } from '@/lib/saveToast';
 import { toast } from '@/hooks/use-toast';
 
 import {
@@ -72,21 +74,7 @@ const AddInventoryForm: React.FC<AddInventoryFormProps> = ({
   categories = [] // Add categories with a default empty array
 }) => {
   // Only fetch categories if none were provided via props
-  const { data: fetchedCategories = [] } = useQuery({
-    queryKey: ['inventoryCategories'],
-    queryFn: async () => {
-      if (categories.length > 0) return categories;
-      
-      const { data, error } = await supabase
-        .from('inventory_categories')
-        .select('*')
-        .order('name');
-
-      if (error) throw error;
-      return data || [];
-    },
-    enabled: categories.length === 0, // Only run the query if categories prop is empty
-  });
+  const { data: fetchedCategories = [] } = useQuery({ ...inventoryCategories, enabled: categories.length === 0 });
 
   // Use provided categories or fetched ones
   const availableCategories = categories.length > 0 ? categories : fetchedCategories;
@@ -101,9 +89,13 @@ const AddInventoryForm: React.FC<AddInventoryFormProps> = ({
 
   const onSubmit = async (values: FormValues) => {
     try {
-      const { error } = await supabase
-        .from('inventory')
-        .insert({
+      const category = availableCategories.find((c: { id: string }) => c.id === values.categoryId);
+      const result = await saveRow({
+        table: 'inventory',
+        op: 'insert',
+        rowId: newRowId(),
+        label: values.name,
+        values: {
           farm_id: farmId,
           name: values.name,
           category_id: values.categoryId,
@@ -115,14 +107,12 @@ const AddInventoryForm: React.FC<AddInventoryFormProps> = ({
           minimum_stock: values.minimumStock,
           storage_location: values.storageLocation,
           description: values.description,
-        });
-
-      if (error) throw error;
-
-      toast({
-        title: "Item added to inventory",
-        description: "The item has been added to your inventory.",
+        },
+        view: { category: category ?? null },
       });
+      if (result.status === 'failed') throw new Error(result.message);
+
+      toastSaved(result, "Item added to inventory", "The item has been added to your inventory.");
 
       if (onSuccess) onSuccess();
     } catch (error: any) {

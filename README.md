@@ -26,7 +26,7 @@ Most farm software is built for large commercial operations, priced in dollars p
 FarmSync is designed the other way round:
 
 - **Free and self-hostable.** MIT licensed, runs on a free Supabase project and any static host.
-- **Works offline.** Installable as a Progressive Web App; cached data stays available without a signal.
+- **Works offline.** Installable as a Progressive Web App; records stay readable without a signal, and what you add is sent when it returns.
 - **Local units and languages.** Acres, hectares and bigha; quintals and tonnes; English, Hindi, Spanish, French, Chinese and Arabic (with right-to-left layout).
 - **Built for groups.** Farms can belong to a team or cooperative with owner, admin, editor and viewer roles, enforced in the database.
 

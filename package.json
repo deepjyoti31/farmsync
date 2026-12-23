@@ -23,7 +23,9 @@
     "test:watch": "vitest",
     "test:coverage": "vitest run --coverage",
     "check": "npm run lint && npm run typecheck && npm run test && npm run build",
-    "db:types": "supabase gen types typescript --local > src/integrations/supabase/types.ts"
+    "db:types": "supabase gen types typescript --local > src/integrations/supabase/types.ts",
+    "e2e:build": "vite build --mode e2e --outDir dist-e2e",
+    "e2e": "npm run e2e:build && playwright test"
   },
   "dependencies": {
     "@hookform/resolvers": "^5.9.2",
@@ -88,6 +90,7 @@
   },
   "devDependencies": {
     "@eslint/js": "^9.9.0",
+    "@playwright/test": "1.63.0",
     "@tanstack/query-sync-storage-persister": "^5.90.14",
     "@tanstack/react-query-persist-client": "^5.90.14",
     "@testing-library/dom": "^10.4.0",

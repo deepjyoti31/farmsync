@@ -9,10 +9,9 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Textarea } from '@/components/ui/textarea';
 import { toast } from '@/hooks/use-toast';
 import { useFarmMembers } from '@/hooks/useFarmMembers';
-import { supabase } from '@/integrations/supabase/client';
 import { PRIORITIES, PRIORITY_LABELS, RECURRENCES, RECURRENCE_LABELS } from '@/lib/tasks';
-import { errorMessage, updateById } from '@/utils/deleteUtils';
-import type { TaskRow } from './taskApi';
+import { toastSaved } from '@/lib/saveToast';
+import { saveTask, type TaskRow } from './taskApi';
 
 const UNASSIGNED = 'unassigned';
 
@@ -82,20 +81,15 @@ const TaskFormDialog: React.FC<TaskFormDialogProps> = ({ farmId, open, onOpenCha
     const restartsSeries = !!task && task.recurrence_day != null && (values.due_date !== task.due_date || values.recurrence !== task.recurrence);
 
     setSaving(true);
-    const problem = task
-      ? await updateById('tasks', task.id, restartsSeries ? { ...values, recurrence_day: null } : values, 'This task')
-      : await supabase
-          .from('tasks')
-          .insert({ ...values, farm_id: farmId, status: 'pending' })
-          .then(({ error }) => (error ? errorMessage(error) : null));
+    const result = await saveTask(farmId, task, restartsSeries ? { ...values, recurrence_day: null } : values);
     setSaving(false);
 
-    if (problem) {
-      toast({ title: 'Could not save task', description: problem, variant: 'destructive' });
+    if (result.status === 'failed') {
+      toast({ title: 'Could not save task', description: result.message, variant: 'destructive' });
       return;
     }
     queryClient.invalidateQueries({ queryKey: ['tasks'] });
-    toast({ title: task ? 'Task updated' : 'Task added' });
+    toastSaved(result, task ? 'Task updated' : 'Task added');
     onOpenChange(false);
   };
 

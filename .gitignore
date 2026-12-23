@@ -33,6 +33,9 @@ dist-ssr
 # Build and test output
 dev-dist
 coverage
+dist-e2e
+test-results
+playwright-report
 *.tsbuildinfo
 
 # Supabase local state

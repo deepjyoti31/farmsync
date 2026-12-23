@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useCallback, useMemo, useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { format, parseISO, subDays } from 'date-fns';
 import { BarChart3, Loader2, Plus } from 'lucide-react';
@@ -11,12 +11,21 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { toast } from '@/hooks/use-toast';
+import NotSentYet from '@/components/common/NotSentYet';
+import { usePendingRows, useWaitingIds } from '@/hooks/useOutbox';
 import { supabase } from '@/integrations/supabase/client';
+import type { Tables } from '@/integrations/supabase/types';
+import { newRowId, saveRow, type RowValues } from '@/lib/outbox';
+import { newestFirst } from '@/lib/pendingRows';
+import { toastSaved } from '@/lib/saveToast';
 import { fetchAllRows } from '@/lib/fetchAllRows';
 import { PRODUCTION_TYPES, animalLabel, dailyProduction, productionTotal } from '@/lib/livestockRecords';
 import type { Animal } from './HealthRecordsCard';
 
 const WHOLE_FARM = 'whole_farm';
+type ProductionEntry = Tables<'livestock_production'>;
+const NO_ENTRIES: ProductionEntry[] = [];
+const byDate = newestFirst('production_date');
 
 interface ProductionCardProps {
   farmId: string;
@@ -39,7 +48,7 @@ const ProductionCard: React.FC<ProductionCardProps> = ({ farmId, animals }) => {
   const [form, setForm] = useState(emptyForm);
   const [chartType, setChartType] = useState<string | null>(null);
 
-  const { data: entries = [], isLoading } = useQuery({
+  const { data: savedEntries = NO_ENTRIES, isLoading } = useQuery({
     queryKey: ['livestock_production', farmId],
     queryFn: async () => {
       const since = format(subDays(new Date(), 90), 'yyyy-MM-dd');
@@ -56,6 +65,10 @@ const ProductionCard: React.FC<ProductionCardProps> = ({ farmId, animals }) => {
       );
     },
   });
+
+  const ofThisFarm = useCallback((row: RowValues) => (row.farm_id === farmId ? (row as unknown as ProductionEntry) : null), [farmId]);
+  const entries = usePendingRows('livestock_production', savedEntries, ofThisFarm, byDate);
+  const waiting = useWaitingIds('livestock_production');
 
   const types = useMemo(() => Array.from(new Set(entries.map((e) => e.production_type))).sort(), [entries]);
   const activeType = chartType && types.includes(chartType) ? chartType : types[0];
@@ -74,23 +87,30 @@ const ProductionCard: React.FC<ProductionCardProps> = ({ farmId, animals }) => {
       return;
     }
     setSaving(true);
-    const { error } = await supabase.from('livestock_production').insert({
-      farm_id: farmId,
-      livestock_id: form.livestock_id === WHOLE_FARM ? null : form.livestock_id,
-      production_type: form.production_type,
-      production_date: form.production_date,
-      quantity,
-      unit: form.unit.trim() || 'units',
-      notes: form.notes.trim() || null,
+    const unitName = form.unit.trim() || 'units';
+    const result = await saveRow({
+      table: 'livestock_production',
+      op: 'insert',
+      rowId: newRowId(),
+      label: `${form.production_type}: ${quantity} ${unitName}`,
+      values: {
+        farm_id: farmId,
+        livestock_id: form.livestock_id === WHOLE_FARM ? null : form.livestock_id,
+        production_type: form.production_type,
+        production_date: form.production_date,
+        quantity,
+        unit: unitName,
+        notes: form.notes.trim() || null,
+      },
     });
     setSaving(false);
-    if (error) {
-      toast({ title: 'Could not save entry', description: error.message, variant: 'destructive' });
+    if (result.status === 'failed') {
+      toast({ title: 'Could not save entry', description: result.message, variant: 'destructive' });
       return;
     }
     queryClient.invalidateQueries({ queryKey: ['livestock_production', farmId] });
     setChartType(form.production_type);
-    toast({ title: 'Production logged' });
+    toastSaved(result, 'Production logged');
     setOpen(false);
   };
 
@@ -144,6 +164,7 @@ const ProductionCard: React.FC<ProductionCardProps> = ({ farmId, animals }) => {
                   <span>
                     <span className="capitalize">{e.production_type}</span>
                     <span className="text-muted-foreground"> · {animalLabel(e.livestock_id ? animalsById.get(e.livestock_id) : null)}</span>
+                    {waiting.has(e.id) && <span className="ms-2 text-xs"><NotSentYet /></span>}
                   </span>
                   <span className="whitespace-nowrap">
                     {Number(e.quantity).toLocaleString()} {e.unit}

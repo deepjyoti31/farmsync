@@ -68,7 +68,13 @@ A farm belongs to the user who created it and optionally to one organization. Me
 - TanStack Query persists its cache to `localStorage` for 14 days after the app was last used, so previously viewed lists and dashboards render offline (`src/lib/offlineCache.ts`). Forecasts are shown for 24 hours only.
 - A session whose access token ran out stays usable without a signal: the app opens with the copy saved on the device and renews it when the connection returns (`src/lib/storedSession.ts`). A session that was signed out or revoked is removed from the device and does not come back.
 - A query must throw when a request fails, never return an empty result: an empty result would replace the records saved for offline use.
-- Writes currently require a connection. Queued offline writes are on the [roadmap](roadmap.md).
+- Everyday records can be saved without a signal: tasks, money, plantings and harvests, stock, animal health and production, input and water logs. `saveRow` (`src/lib/outbox.ts`) sends a change, or keeps it in the outbox on the device when the server cannot be reached. The outbox is sent in order when the connection returns; anything the server refuses is listed with the reason, to try again or discard.
+  - New rows get their id on the device, so sending one twice cannot create a duplicate.
+  - Lists show waiting changes through `usePendingRows`, which merges them into what the server returned.
+  - A later change wins over an earlier one, column by column. There is no merging of two people's edits to the same field.
+  - The outbox belongs to the user, survives signing out, and is not shown to or sent for anyone else.
+- Farms, fields, machines and animals can only be added or edited with a connection, and so can deletes.
+- Lists that forms choose from (categories, crops, fields) are loaded when the app opens (`src/lib/referenceData.ts`), so forms can be filled in offline.
 
 ## Internationalisation
 

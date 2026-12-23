@@ -115,7 +115,7 @@ const AppSidebar = ({ onClose }: { onClose?: () => void }) => {
       {!online && (
         <div role="status" className="flex items-start gap-2 rounded-[10px] bg-harvest/15 px-3 py-2.5 text-[13px] leading-snug text-[#F3D9A8]">
           <WifiOff className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
-          <span>{t('shell.offline_short', "Offline. You can still view what was loaded; saving needs a connection.")}</span>
+          <span>{t('sync.offline_short')}</span>
         </div>
       )}
 

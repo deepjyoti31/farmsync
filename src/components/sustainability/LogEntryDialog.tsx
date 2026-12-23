@@ -10,6 +10,8 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Textarea } from '@/components/ui/textarea';
 import { toast } from '@/hooks/use-toast';
 import { supabase } from '@/integrations/supabase/client';
+import { newRowId, saveRow } from '@/lib/outbox';
+import { toastSaved } from '@/lib/saveToast';
 
 export type LogKind = 'input' | 'water';
 
@@ -44,8 +46,8 @@ const LogEntryDialog: React.FC<LogEntryDialogProps> = ({ kind, farmId, open, onO
   const [saving, setSaving] = useState(false);
 
   const { data: fields = [] } = useQuery({
+    // Loaded with the page rather than the dialog, so it is there without a signal too.
     queryKey: ['fields', farmId, 'names-only'],
-    enabled: open,
     queryFn: async () => {
       const { data, error } = await supabase.from('fields').select('id, name').eq('farm_id', farmId).order('name');
       if (error) throw error;
@@ -82,33 +84,43 @@ const LogEntryDialog: React.FC<LogEntryDialogProps> = ({ kind, farmId, open, onO
     const unit = form.unit.trim() || (kind === 'water' ? 'litres' : 'kg');
 
     setSaving(true);
-    const { error } =
+    const view = { fields: { name: fields.find((f) => f.id === form.field_id)?.name, farm_id: farmId } };
+    const result = await saveRow(
       kind === 'input'
-        ? await supabase.from('sustainability_logs').insert({
-            field_id: form.field_id,
-            log_date: form.date,
-            type: form.type,
-            product_name: form.product_name.trim(),
-            quantity,
-            unit,
-            method: form.method.trim() || null,
-            notes: form.notes.trim() || null,
-          })
-        : await supabase.from('water_usage').insert({
-            field_id: form.field_id,
-            usage_date: form.date,
-            volume: quantity,
-            unit,
-            source: form.source,
-          });
+        ? {
+            table: 'sustainability_logs',
+            op: 'insert',
+            rowId: newRowId(),
+            label: `${form.product_name.trim()}: ${quantity} ${unit}`,
+            values: {
+              field_id: form.field_id,
+              log_date: form.date,
+              type: form.type,
+              product_name: form.product_name.trim(),
+              quantity,
+              unit,
+              method: form.method.trim() || null,
+              notes: form.notes.trim() || null,
+            },
+            view,
+          }
+        : {
+            table: 'water_usage',
+            op: 'insert',
+            rowId: newRowId(),
+            label: `${quantity} ${unit}`,
+            values: { field_id: form.field_id, usage_date: form.date, volume: quantity, unit, source: form.source },
+            view,
+          },
+    );
     setSaving(false);
 
-    if (error) {
-      toast({ title: 'Could not save', description: error.message, variant: 'destructive' });
+    if (result.status === 'failed') {
+      toast({ title: 'Could not save', description: result.message, variant: 'destructive' });
       return;
     }
     queryClient.invalidateQueries({ queryKey: [kind === 'input' ? 'sustainability_logs' : 'water_usage', farmId] });
-    toast({ title: kind === 'input' ? 'Input logged' : 'Water use logged' });
+    toastSaved(result, kind === 'input' ? 'Input logged' : 'Water use logged');
     onOpenChange(false);
   };
 

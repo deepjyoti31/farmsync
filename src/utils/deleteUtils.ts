@@ -1,6 +1,7 @@
 
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from '@/hooks/use-toast';
+import { discardNewRow, type OutboxTable } from '@/lib/outbox';
 import type { Database, TablesUpdate } from '@/integrations/supabase/types';
 
 export type EntityType = 
@@ -39,6 +40,10 @@ type TableNameMapping = {
  * errors as plain objects (not Error instances), so check for a message field.
  */
 export const errorMessage = (error: unknown, fallback = 'An unknown error occurred'): string => {
+  // What browsers say when a request cannot be sent; none of it means anything to a farmer.
+  if (/failed to fetch|networkerror|load failed|aborterror|signal timed out/i.test(String((error as { message?: unknown } | null)?.message ?? ''))) {
+    return 'No connection. Try again when the signal returns.';
+  }
   if (error instanceof Error && error.message) return error.message;
   if (error && typeof error === 'object' && 'message' in error) {
     const message = (error as { message?: unknown }).message;
@@ -59,6 +64,9 @@ type DeletableTable = TableName | 'tasks';
  * nothing, which must not be shown as a success.
  */
 export async function deleteById(table: DeletableTable, id: string, what = 'This item'): Promise<string | null> {
+  // A row that was never sent only has to be dropped from this device.
+  if (discardNewRow(table as OutboxTable, id)) return null;
+
   const { data, error } = await supabase.from(table).delete().eq('id', id).select('id');
   if (error) {
     console.error('Error during delete operation:', error);

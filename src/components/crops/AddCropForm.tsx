@@ -7,7 +7,9 @@ import { z } from 'zod';
 import { useQuery } from '@tanstack/react-query';
 import { CalendarIcon } from 'lucide-react';
 import { format, addDays } from 'date-fns';
-import { supabase } from '@/integrations/supabase/client';
+import { newRowId, saveRow } from '@/lib/outbox';
+import { cropCatalogue, fieldsWithFarm } from '@/lib/referenceData';
+import { toastSaved } from '@/lib/saveToast';
 import { useFarmScope } from '@/hooks/useFarmScope';
 import { toast } from '@/hooks/use-toast';
 
@@ -72,38 +74,20 @@ const AddCropForm: React.FC<AddCropFormProps> = ({ farmId, onSuccess, onCancel }
   const [selectedCropType, setSelectedCropType] = useState<string | null>(null);
 
   // Query to get crop list
-  const { data: crops = [] } = useQuery({
-    queryKey: ['crops'],
-    queryFn: async () => {
-      const { data, error } = await supabase
-        .from('crops')
-        .select('*')
-        .order('name');
-
-      if (error) throw error;
-      return data || [];
-    },
-  });
+  const { data: crops = [] } = useQuery(cropCatalogue);
 
   // Query to get fields for selected farm
   const scope = useFarmScope();
-  const { data: fields = [] } = useQuery({
-    queryKey: ['fields', 'crop-form', scope.key],
-    enabled: scope.ready,
-    queryFn: async () => {
-      // Fields of every farm in this workspace, grouped by farm below.
-      const { data, error } = await supabase
-        .from('fields')
-        .select('*, farm:farm_id(id, name, organization_id)')
-        .order('name');
-
-      if (error) throw error;
-      return (data || []).filter((field) => {
+  const { data: allFields } = useQuery(fieldsWithFarm);
+  // Fields of every farm in this workspace, grouped by farm below.
+  const fields = useMemo(
+    () =>
+      (scope.ready ? allFields ?? [] : []).filter((field) => {
         const farm = field.farm as { organization_id?: string | null } | null;
         return !!farm && scope.includes(farm);
-      });
-    },
-  });
+      }),
+    [allFields, scope],
+  );
 
   // Group fields by farm for display
   const fieldsByFarm = useMemo(() => {
@@ -193,9 +177,12 @@ const AddCropForm: React.FC<AddCropFormProps> = ({ farmId, onSuccess, onCancel }
       // Get the selected crop for reference
       const selectedCrop = crops.find((crop: any) => crop.id === values.cropId);
 
-      const { error } = await supabase
-        .from('field_crops')
-        .insert({
+      const result = await saveRow({
+        table: 'field_crops',
+        op: 'insert',
+        rowId: newRowId(),
+        label: selectedCrop?.name || 'Crop',
+        values: {
           crop_id: values.cropId,
           field_id: values.fieldId,
           planting_date: toDateValue(values.plantingDate),
@@ -204,14 +191,12 @@ const AddCropForm: React.FC<AddCropFormProps> = ({ farmId, onSuccess, onCancel }
             : null,
           status: values.status,
           notes: values.notes,
-        });
-
-      if (error) throw error;
-
-      toast({
-        title: "Crop added successfully",
-        description: `${selectedCrop?.name || 'Crop'} has been added to the field.`,
+        },
+        view: { crop: selectedCrop ?? null },
       });
+      if (result.status === 'failed') throw new Error(result.message);
+
+      toastSaved(result, "Crop added successfully", `${selectedCrop?.name || 'Crop'} has been added to the field.`);
 
       if (onSuccess) onSuccess();
     } catch (error: any) {
