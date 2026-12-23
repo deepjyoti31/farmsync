@@ -59,6 +59,7 @@ const matches = (row, column, condition) => {
     eq: () => text === plain(wanted),
     neq: () => text !== plain(wanted),
     is: () => (wanted === 'null' ? text === null : text === wanted),
+    ilike: () => text !== null && text.toLowerCase().includes(plain(wanted).replace(/%/g, '').toLowerCase()),
     in: () => wanted.slice(1, -1).split(',').map(plain).includes(text),
     gt: () => text !== null && text > plain(wanted),
     gte: () => text !== null && text >= plain(wanted),
@@ -165,6 +166,11 @@ const handle = (request, response, body) => {
     const table = url.pathname.slice('/rest/v1/'.length);
     if (!requests.has(user)) requests.set(user, []);
     requests.get(user).push(`${request.method} ${table}`);
+    if (table === 'rpc/mandi_states') return json(200, [...new Set(tableOf(user, '_mandi_board').map((row) => row.state))].sort());
+    if (table === 'rpc/mandi_board') {
+      const { p_state: state } = JSON.parse(body || '{}');
+      return json(200, tableOf(user, '_mandi_board').filter((row) => !state || row.state === state));
+    }
     if (table.startsWith('rpc/')) return json(200, null);
 
     const rows = tableOf(user, table);

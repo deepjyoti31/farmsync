@@ -5,7 +5,9 @@ import {
   ALL_COMMODITIES,
   ALL_STATES,
   filterMarketPrices,
-  summarizeCommodities,
+  boardRows,
+  filterBoard,
+  pricesForToday,
   toMarketPrice,
   type MarketPrice,
 } from './marketPrices';
@@ -45,9 +47,10 @@ describe('toMarketPrice', () => {
     expect(toMarketPrice(row)).toMatchObject({
       commodity: 'Rice',
       market: 'Exchange',
-      min_price: 22.5,
-      max_price: 22.5,
-      modal_price: 22.5,
+      // Per kilogram in the table, per quintal on screen.
+      min_price: 2250,
+      max_price: 2250,
+      modal_price: 2250,
       date: '2026-11-01',
     });
   });
@@ -71,23 +74,26 @@ describe('filterMarketPrices', () => {
   });
 });
 
-describe('summarizeCommodities', () => {
-  it('reports the trend between the two most recent dates', () => {
-    const [onion] = summarizeCommodities([
-      price({ date: '2026-10-31', modal_price: 1000 }),
-      price({ date: '2026-11-01', modal_price: 1100 }),
-    ]);
-    expect(onion.avgPrice).toBe(1100);
-    expect(onion.trendPercent).toBeCloseTo(10);
+describe('boardRows', () => {
+  const row = (crop_name: string, series: number[], markets = 3) => ({ crop_name, price_date: '2026-12-23', min_price: 1000, modal_price: series.at(-1)!, max_price: 3000, markets, series });
+
+  it('puts the crops of the farm first, under the name they are sold by', () => {
+    const rows = boardRows([row('Maize', [2000]), row('Onion', [1500, 1650]), row('Paddy', [2300]), row('Rice', [4000])], ['Rice', ' onion ']);
+    expect(rows.map((r) => [r.commodity, r.pinned])).toEqual([['Onion', true], ['Paddy', true], ['Rice', true], ['Maize', false]]);
+    expect(rows[0].changePercent).toBeCloseTo(10);
+    expect(rows[1].changePercent).toBeNull();
   });
 
-  it('returns a null trend with only one date of data', () => {
-    expect(summarizeCommodities([price({})])[0].trendPercent).toBeNull();
+  it('gives Today the own crops and then what most markets sell', () => {
+    const rows = boardRows([row('Apple', [1], 1), row('Potato', [1], 40), row('Tomato', [1], 30), row('Wheat', [1], 2)], ['Wheat']);
+    expect(pricesForToday(rows, 3).map((r) => r.commodity)).toEqual(['Wheat', 'Potato', 'Tomato']);
   });
 
-  it('limits the number of commodities', () => {
-    const many = ['A', 'B', 'C', 'D', 'E'].map((c) => price({ commodity: c }));
-    expect(summarizeCommodities(many, 4)).toHaveLength(4);
+  it('is searched by crop', () => {
+    const rows = boardRows([row('Onion', [1]), row('Potato', [1])]);
+    expect(filterBoard(rows, { search: 'oni' }).map((r) => r.commodity)).toEqual(['Onion']);
+    expect(filterBoard(rows, { commodity: 'Potato' }).map((r) => r.commodity)).toEqual(['Potato']);
+    expect(filterBoard(rows, { commodity: ALL_COMMODITIES, search: ' ' })).toHaveLength(2);
   });
 });
 

@@ -26,7 +26,8 @@ import { fetchAllRows } from '@/lib/fetchAllRows';
 import type { RowValues } from '@/lib/outbox';
 import { toastSaved } from '@/lib/saveToast';
 import { animalLabel, upcomingHealthDue } from '@/lib/livestockRecords';
-import { summarizeCommodities, toMarketPrice } from '@/lib/marketPrices';
+import { mandiStateFor, useMandiBoard, useMandiStates } from '@/hooks/useMandiPrices';
+import { boardRows, pricesForToday } from '@/lib/marketPrices';
 import { dueState } from '@/lib/tasks';
 import { totalAreaIn } from '@/lib/yieldAnalytics';
 
@@ -205,15 +206,9 @@ const Dashboard = () => {
     },
   });
 
-  const { data: prices = [] } = useQuery({
-    queryKey: ['market_data', 'dashboard'],
-    staleTime: 1000 * 60 * 30,
-    queryFn: async () => {
-      const { data, error } = await supabase.from('market_data').select('*').order('price_date', { ascending: false }).limit(300);
-      if (error) throw error;
-      return summarizeCommodities((data ?? []).map(toMarketPrice), 4);
-    },
-  });
+  const { data: mandiStates = [], isSuccess: statesKnown } = useMandiStates();
+  const { data: mandi = [] } = useMandiBoard(mandiStateFor(farms.find((f) => f.id === farmId)?.state, mandiStates).state, enabled && statesKnown);
+  const prices = pricesForToday(boardRows(mandi, plantings.map((p) => p.crop?.name ?? p.name ?? '')));
 
   const { data: teamSize = 1 } = useQuery({
     queryKey: ['organization_members', currentOrganization?.id, 'count'],

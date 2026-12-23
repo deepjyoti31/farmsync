@@ -9,7 +9,7 @@ If you would like to work on something, comment on (or open) the matching issue 
 | --- | --- |
 | Translations reviewed by native speakers | Every screen is translated, but the Hindi, Spanish, French, Chinese and Arabic texts were written by a machine and nobody who farms in those languages has checked them yet |
 
-Recently completed: saving without a signal, alerts, profit by crop, all screens in six languages, browser tests, task manager with repeating tasks, livestock health records with due reminders, livestock production tracking, crop calendar, equipment maintenance logging and scheduling, audit-ready PDF report, and profile picture upload.
+Recently completed: alerts on phones, real mandi prices, loan and insurance records, regional bigha sizes, names in every script in the PDF report, saving without a signal, alerts, profit by crop, all screens in six languages, browser tests, task manager with repeating tasks, livestock health records with due reminders, livestock production tracking, crop calendar, equipment maintenance logging and scheduling, audit-ready PDF report, and profile picture upload.
 
 ## Next: high-impact features
 
@@ -21,7 +21,7 @@ Recently completed: saving without a signal, alerts, profit by crop, all screens
 
 - Satellite vegetation index (NDVI) overlays on field boundaries
 - Irrigation scheduling from evapotranspiration estimates and soil moisture
-- Market price alerts and automatic import of official mandi prices
+- Alerts when the price of a crop you grow passes a limit
 - Carbon footprint estimates from input and fuel logs
 - SMS or WhatsApp alerts for low-connectivity users
 - Livestock genealogy and breeding planner
@@ -29,5 +29,5 @@ Recently completed: saving without a signal, alerts, profit by crop, all screens
 ## Known limitations
 
 - Adding or editing farms, fields, machines and animals, and deleting anything, requires a network connection. Everyday records can be saved offline.
-- The mandi price board shows labelled sample data until `market_data` is populated.
+- Mandi prices cover India, from Agmarknet. The board shows labelled sample data until they are set up (`docs/deployment.md`).
 - Compliance checks automate banned-input rules only; other rule types are flagged for manual review.

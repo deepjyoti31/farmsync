@@ -39,6 +39,7 @@ flowchart LR
 | Auth and tenancy | `src/contexts/AuthContext.tsx` | Session, the user's organizations, the selected organization and the user's role in it |
 | Data access | `@tanstack/react-query` + `src/integrations/supabase/client.ts` | Queries call Supabase directly; query keys include the selected farm so switching farms refetches |
 | Money per crop | `src/lib/cropProfit.ts` | An entry can be linked to a planting (`financial_transactions.field_crop_id`); Analytics adds them up per planting, crop or field. Entries without a link belong to the farm as a whole and are listed separately, not spread over the crops |
+| Mandi prices | `src/hooks/useMandiPrices.ts`, `src/components/market/MandiPrices.tsx` | A state has over a thousand prices a day, so the database sums them up per crop (`mandi_board()`), and single markets are loaded 200 at a time |
 | Pure logic | `src/lib` | Unit conversion, yield maths, market price summaries, telemetry shaping, CSV export, date ranges, compliance checks. Covered by Vitest |
 | UI primitives | `src/components/ui` | shadcn/ui components. Treat as vendored code; prefer composing over editing |
 
@@ -94,6 +95,7 @@ Every text on screen comes from `public/locales/<lang>/translation.json`, in Eng
 | --- | --- | --- |
 | `get-weather` | Weather page and dashboard widget, with the user's JWT | Proxies WeatherAPI.com so the API key never reaches the browser |
 | `send-alerts` | A schedule in the database, every hour | Brings the alerts of people who want them on a device up to date, and sends what is new. See [below](#alerts-while-the-app-is-closed) |
+| `fetch-mandi-prices` | A schedule in the database, three times a day | Loads the government's mandi prices for the states people farm in. See [deployment.md](deployment.md#5-mandi-prices) |
 | `ingest-telemetry` | IoT devices | Authenticates a device by its API key and inserts a telemetry row using the service role. See [iot-integration.md](iot-integration.md) |
 
 ### Alerts while the app is closed

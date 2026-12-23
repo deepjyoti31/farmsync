@@ -4,7 +4,7 @@ import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { CalendarClock, HeartPulse, Package, Tractor, TrendingDown, TrendingUp } from 'lucide-react';
 import { formatMoney, type AttentionItem, type MonthTotals } from '@/lib/dashboard';
-import type { CommoditySummary } from '@/lib/marketPrices';
+import type { BoardRow } from '@/lib/marketPrices';
 import { cn } from '@/lib/utils';
 import DashboardCard from './DashboardCard';
 
@@ -100,7 +100,7 @@ export const NeedsAttention = ({ items }: { items: AttentionItem[] }) => {
 };
 
 /** Latest mandi modal prices with the change from the previous day. */
-export const MandiToday = ({ prices }: { prices: CommoditySummary[] }) => {
+export const MandiToday = ({ prices }: { prices: BoardRow[] }) => {
   const { t } = useTranslation();
   if (prices.length === 0) return null;
   return (
@@ -109,19 +109,19 @@ export const MandiToday = ({ prices }: { prices: CommoditySummary[] }) => {
         <caption className="sr-only">{t('today.mandi.title', 'Mandi prices')}</caption>
         <tbody>
           {prices.map((p) => {
-            const up = (p.trendPercent ?? 0) >= 0;
+            const up = (p.changePercent ?? 0) >= 0;
             return (
               <tr key={p.commodity} className="border-t border-muted first:border-t-0">
                 <th scope="row" className="py-2.5 text-start font-medium">{named(p.commodity)}</th>
-                <td className="px-3 py-2.5 text-end font-mono">{formatMoney(p.avgPrice)}</td>
-                <td className={cn('whitespace-nowrap py-2.5 text-end font-mono text-[13px]', p.trendPercent === null ? 'text-muted-foreground' : up ? 'text-[#1A5C33] dark:text-leaf' : 'text-rust')}>
-                  {p.trendPercent === null ? (
+                <td className="px-3 py-2.5 text-end font-mono">{formatMoney(p.modal)}</td>
+                <td className={cn('whitespace-nowrap py-2.5 text-end font-mono text-[13px]', p.changePercent === null ? 'text-muted-foreground' : up ? 'text-[#1A5C33] dark:text-leaf' : 'text-rust')}>
+                  {p.changePercent === null ? (
                     '·'
                   ) : (
                     <span className="inline-flex items-center gap-1">
                       {up ? <TrendingUp className="h-3.5 w-3.5" aria-hidden="true" /> : <TrendingDown className="h-3.5 w-3.5" aria-hidden="true" />}
                       <span className="sr-only">{up ? t('today.mandi.up', 'up') : t('today.mandi.down', 'down')}</span>
-                      {Math.abs(p.trendPercent).toFixed(1)}%
+                      {Math.abs(p.changePercent).toFixed(1)}%
                     </span>
                   )}
                 </td>

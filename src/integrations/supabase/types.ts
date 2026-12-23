@@ -1358,6 +1358,7 @@ export type Database = {
           created_at: string
           crop_name: string
           district: string | null
+          grade: string | null
           id: string
           market_location: string | null
           max_price: number | null
@@ -1375,6 +1376,7 @@ export type Database = {
           created_at?: string
           crop_name: string
           district?: string | null
+          grade?: string | null
           id?: string
           market_location?: string | null
           max_price?: number | null
@@ -1392,6 +1394,7 @@ export type Database = {
           created_at?: string
           crop_name?: string
           district?: string | null
+          grade?: string | null
           id?: string
           market_location?: string | null
           max_price?: number | null
@@ -2215,6 +2218,24 @@ export type Database = {
       migrate_users_to_organizations: {
         Args: Record<PropertyKey, never>
         Returns: undefined
+      }
+      mandi_board: {
+        Args: {
+          p_state?: string
+        }
+        Returns: {
+          crop_name: string
+          price_date: string
+          min_price: number
+          modal_price: number
+          max_price: number
+          markets: number
+          series: number[]
+        }[]
+      }
+      mandi_states: {
+        Args: Record<PropertyKey, never>
+        Returns: string[]
       }
       refresh_alerts: {
         Args: {
